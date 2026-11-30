@@ -1,5 +1,5 @@
 // When a manager must leave a comment on a validation. Mirrors client/src/lib/evidence.ts.
-// The rating is the 1-3 manager band: lowest = 1, highest = 3. Nothing ticked means optional.
+// The rating is the 1-4 manager band: lowest = 1, highest = 4. Nothing ticked means optional.
 
 const DEFAULT = { always: false, lowest: true, highest: false }
 
@@ -15,7 +15,7 @@ export function normalizeEvidence(raw) {
   return { ...DEFAULT }
 }
 
-export const commentRequired = (rule, score, lowest = 1, highest = 3) =>
+export const commentRequired = (rule, score, lowest = 1, highest = 4) =>
   rule.always || (score != null && ((rule.lowest && score === lowest) || (rule.highest && score === highest)))
 
 export function describeEvidence(rule) {

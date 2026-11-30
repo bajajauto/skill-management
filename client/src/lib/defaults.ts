@@ -15,6 +15,8 @@ export const defaultConfig = (): Config => ({
     { id: 'lvl-advanced', name: 'Advanced' },
   ],
   scale: { type: 'binary', yesLabel: 'Yes', noLabel: 'No', allowNA: true },
+  scoreNames: ['Basic', 'Basic', 'Intermediate', 'Advanced'],
+  selfNames: ['Limited exposure', 'Beginner', 'Competent', 'Confident'],
   evidence: { always: false, lowest: true, highest: false },
   calibrationDeadline: '',
   evaluationDeadline: '',

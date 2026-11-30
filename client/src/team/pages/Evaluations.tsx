@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowRight, Check } from 'lucide-react'
 import { Badge, Card, Empty, Segmented } from '../../components/ui'
 import { ScoreChip } from '../../employee/shared'
-import { SCORE_NAME, fmtDate, outOf } from '../../employee/logic'
+import { fmtDate, nameOf, outOf } from '../../employee/logic'
 import { memberStats, type PublishedMember } from '../logic'
 
 const STATE = {
@@ -54,7 +54,7 @@ export function Evaluations({ members }: { members: PublishedMember[] }) {
                   </span>
                   <span className="eval-skills" aria-label="Result for each skill">
                     {m.snapshot.clusters.map((c) => (
-                      <span key={c.id} className="eval-skill" title={c.manager.status === 'calibrated' ? `${c.name}: ${SCORE_NAME[c.manager.calibrated]}` : `${c.name}: not evaluated yet`}>
+                      <span key={c.id} className="eval-skill" title={c.manager.status === 'calibrated' ? `${c.name}: ${nameOf(m.snapshot, c.manager.calibrated)}` : `${c.name}: not evaluated yet`}>
                         <ScoreChip score={c.manager.status === 'calibrated' ? c.manager.calibrated : null} />
                       </span>
                     ))}

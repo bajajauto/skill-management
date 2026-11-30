@@ -63,6 +63,7 @@ function parse(): EmpRoute {
     case 'team':
       if (a === 'member' && b) return { page: 'team', team: { view: 'member', empId: b } }
       if (a === 'validate' && b) return { page: 'team', team: { view: 'validate', empId: b } }
+      if (a === 'calibration') return { page: 'team', team: { view: 'calibration', empId: b } }
       return { page: 'team', team: { view: a === 'validations' ? 'validations' : a === 'tracking' ? 'tracking' : 'overview' } }
     case 'cards':
       return { page: 'cards', id: a }

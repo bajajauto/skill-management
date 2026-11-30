@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { ArrowLeft, Check } from 'lucide-react'
 import { teamApi } from '../../api'
 import { Button, Card, useToast } from '../../components/ui'
-import { SCORE_NAME, fmtDate, outOf } from '../../employee/logic'
+import { fmtDate, nameOf, outOf } from '../../employee/logic'
 import { ScoreChip } from '../../employee/shared'
 import type { TaskAnswer } from '../../employee/types'
 import { commentRequired, describeEvidence } from '../../lib/evidence'
@@ -153,7 +153,7 @@ export function EvaluationEditor({ empId }: { empId: string }) {
                 <span className="muted">{s.applicable ? `${outOf(s.yes, s.applicable)} applicable tasks` : 'Answer the tasks to see this section’s result.'}</span>
                 <span className="eval-score">
                   <ScoreChip score={s.score} />
-                  {s.score ? SCORE_NAME[s.score] : ''}
+                  {nameOf(snap, s.score)}
                 </span>
               </div>
 

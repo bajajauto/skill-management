@@ -3,7 +3,7 @@ import { ArrowRight, Check, RotateCcw } from 'lucide-react'
 import { meApi } from '../../api'
 import { Badge, Button, Card, ConfirmDialog, useToast } from '../../components/ui'
 import { useMe, usePublishedMe } from '../MeContext'
-import { SELF_LABEL, daysUntil, evaluationOf, fmtDate, summarize } from '../logic'
+import { daysUntil, evaluationOf, fmtDate, summarize } from '../logic'
 import { NotPublished, PageHead, ProgressBar, ScoreChip } from '../shared'
 import { TestPage } from './TestPage'
 import type { PublishedMe } from '../types'
@@ -170,9 +170,9 @@ function SelfAssessment({ m }: { m: PublishedMe }) {
         }
       >
         <div className="scale-key">
-          {SELF_LABEL.map((l, i) => (
-            <span key={l}>
-              <ScoreChip score={i || null} /> {i} · {l}
+          {m.selfNames.map((l, i) => (
+            <span key={i}>
+              <ScoreChip score={i + 1} /> {l}
             </span>
           ))}
         </div>
@@ -188,17 +188,17 @@ function SelfAssessment({ m }: { m: PublishedMe }) {
               <p className="field-hint">{c.tasks.length} tasks at this level</p>
             </div>
             <div className="rate" role="radiogroup" aria-label={`Rating for ${c.name}`}>
-              {SELF_LABEL.map((label, i) => (
+              {m.selfNames.map((label, i) => (
                 <button
-                  key={label}
+                  key={i}
                   type="button"
                   role="radio"
-                  aria-checked={d.rating === i}
+                  aria-checked={d.rating === i + 1}
                   disabled={locked}
                   className="rate-opt"
-                  onClick={() => setDraft({ ...draft, [c.id]: { ...d, rating: i } })}
+                  onClick={() => setDraft({ ...draft, [c.id]: { ...d, rating: i + 1 } })}
                 >
-                  <strong>{i}</strong>
+                  <strong>{i + 1}</strong>
                   <span>{label}</span>
                 </button>
               ))}

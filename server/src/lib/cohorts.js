@@ -11,6 +11,10 @@ export const LEVELS = [
   { id: 'lvl-advanced', name: 'Advanced' },
 ]
 
+/** What the four scores are called, on results and on the self assessment. The TD admin can rename them in the Framework step. */
+export const SCORE_NAMES = ['Basic', 'Basic', 'Intermediate', 'Advanced']
+export const SELF_NAMES = ['Limited exposure', 'Beginner', 'Competent', 'Confident']
+
 export const defaultConfig = (organization, businessUnit) => ({
   organization,
   businessUnit,
@@ -19,6 +23,8 @@ export const defaultConfig = (organization, businessUnit) => ({
   labels: { skill: 'Skill', subskill: 'Sub-skill', task: 'Task' },
   levels: LEVELS,
   scale: { type: 'binary', yesLabel: 'Yes', noLabel: 'No', allowNA: true },
+  scoreNames: [...SCORE_NAMES],
+  selfNames: [...SELF_NAMES],
   evidence: { always: false, lowest: true, highest: false },
   // Last day (YYYY-MM-DD) the skip-level manager can calibrate. Until then employees can't see their manager's scores.
   calibrationDeadline: '',
@@ -66,6 +72,11 @@ export function normalizeScoring(scoring) {
 function normalizeCohort(c) {
   if (!c) return c
   if (c.draft?.config) normalizeScoring(c.draft.config.scoring)
+  for (const cfg of [c.draft?.config, ...(c.versions ?? []).map((v) => v.state?.config)]) {
+    if (!cfg) continue
+    if (cfg.scoreNames?.length !== 4) cfg.scoreNames = [...SCORE_NAMES]
+    if (cfg.selfNames?.length !== 4 || cfg.selfNames.join('|') === 'Limited exposure|Basic|Intermediate|Advanced') cfg.selfNames = [...SELF_NAMES]
+  }
   for (const v of c.versions ?? []) normalizeScoring(v.state?.config?.scoring)
   // A cohort that is already published without a calibration deadline gets the cycle's, so it isn't left without one.
   if (c.versions?.length) {

@@ -82,6 +82,10 @@ export interface Config {
   levels: Level[]
   scale: Scale
   evidence: EvidenceRule
+  /** Names of the scores 1 to 4 on manager and test results. */
+  scoreNames: string[]
+  /** Names of the choices 1 to 4 on the self assessment. */
+  selfNames: string[]
   /** Last day (YYYY-MM-DD) the skip-level manager can calibrate. Employees see their manager's scores after it. */
   calibrationDeadline: string
   /** Last day (YYYY-MM-DD) managers can evaluate their team. */

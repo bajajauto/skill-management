@@ -1,5 +1,5 @@
 import { readDoc, writeDoc } from '../storage.js'
-import { publishedFor } from './cohorts.js'
+import { SCORE_NAMES, SELF_NAMES, publishedFor } from './cohorts.js'
 import { normalizeEvidence } from './evidence.js'
 import { CYCLE, EMPLOYEES, PREVIOUS_CYCLE, PEOPLE, demoManager, demoPrevious, percentToScore, profileOf, rand } from './demoEmployee.js'
 import { REAL, realPerson } from './realData.js'
@@ -37,6 +37,13 @@ export const MAX_ATTEMPTS = 1 // per level per cycle; retake rules are still an 
 /** Strikes for leaving the test (tab switch, leaving full screen, screenshot or print keys) before it submits itself. */
 export const MAX_VIOLATIONS = 3
 export const VIOLATION_TYPES = ['tab-hidden', 'window-blur', 'fullscreen-exit', 'screenshot-key', 'print', 'copy']
+
+/**
+ * Self ratings are on a 1-4 scale like every other score. Ratings saved on the earlier 0-3 scale (no `scale` marker)
+ * move up one place, so their order is kept.
+ */
+export const selfOnFourScale = (self) =>
+  self?.scale === 4 ? (self.ratings ?? {}) : Object.fromEntries(Object.entries(self?.ratings ?? {}).map(([id, r]) => [id, { ...r, rating: Math.min(4, r.rating + 1) }]))
 
 export const blankDoc = () => ({
   currentLevelId: null,
@@ -216,12 +223,13 @@ export async function buildSnapshot(empId, opts = {}) {
   // Each cohort sets its own calibration deadline in the TD admin setup.
   const window = calibrationWindow(setup?.config.calibrationDeadline)
   const hide = opts.hideManager === true && window.open
-  const base = { employee: { ...employee, validated: undefined }, cycle: CYCLE, previousCycle: PREVIOUS_CYCLE, calibration: { ...window, managerHidden: hide }, evaluation: evaluationWindow(setup?.config.evaluationDeadline) }
+  const base = { employee: { ...employee, validated: undefined }, cycle: CYCLE, previousCycle: PREVIOUS_CYCLE, calibration: { ...window, managerHidden: hide }, evaluation: evaluationWindow(setup?.config.evaluationDeadline), scoreNames: setup?.config.scoreNames ?? SCORE_NAMES, selfNames: setup?.config.selfNames ?? SELF_NAMES }
   if (!fw) return { ...base, published: false }
 
   const src = await loadSource(empId, setup)
   const { doc, validated } = src
   const validations = await loadValidations(empId)
+  const selfRatings = selfOnFourScale(doc.self)
   const calibrations = await loadCalibrations(empId)
   const employeeViewOnly = opts.hideManager === true
   const { config, questions } = setup
@@ -318,7 +326,7 @@ export async function buildSnapshot(empId, opts = {}) {
       critical: skill.critical,
       // `managerAnswer` is the final answer. `managerOriginal` is the manager's own, shown to managers only.
       tasks: tasks.map((t) => ({ ...t, managerAnswer: hide ? null : (finalMarks[t.id] ?? null), ...(employeeView ? {} : { managerOriginal: managerMarks[t.id] ?? null }) })),
-      self: doc.self.ratings[skill.id] ?? null,
+      self: selfRatings[skill.id] ?? null,
       // The manager (and the skip manager) still see the original score, the new one and the reason.
       manager: hide ? HIDDEN_MANAGER : employeeView && manager.calibration ? { ...manager, original: manager.calibrated, reason: null, calibration: null } : manager,
       validation: hide ? { status: 'none', answers: {}, comment: '', at: null } : employeeView ? { ...validation, answers: {}, comment: '' } : validation,

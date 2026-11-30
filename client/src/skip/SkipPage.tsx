@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import { skipApi } from '../api'
 import { Badge, Button, Card, Dialog, Empty, useToast } from '../components/ui'
-import { SCORE_NAME, fmtDate, outOf } from '../employee/logic'
+import { fmtDate, nameOf, outOf } from '../employee/logic'
 import { NotPublished, PageHead, ScoreChip } from '../employee/shared'
 import type { PublishedMe, TaskAnswer } from '../employee/types'
 import { percentToScore } from '../lib/scale'
@@ -278,12 +278,12 @@ function Calibrate({ empId }: { empId: string }) {
                     'The manager did not evaluate this skill'
                   ) : (
                     <>
-                      Manager: <ScoreChip score={r.managerScore} /> {SCORE_NAME[r.managerScore]} ({outOf(r.managerYes, r.managerApplicable)} tasks)
+                      Manager: <ScoreChip score={r.managerScore} /> {nameOf(snap, r.managerScore)} ({outOf(r.managerYes, r.managerApplicable)} tasks)
                     </>
                   )}
                 </span>
                 <span className="eval-score">
-                  You: <ScoreChip score={r.score} /> {r.score ? SCORE_NAME[r.score] : ''}
+                  You: <ScoreChip score={r.score} /> {nameOf(snap, r.score)}
                   {r.unrated ? r.touched && <Badge tone="warn">Rated by you</Badge> : r.changed === 0 ? <Badge tone="good">Agree</Badge> : <Badge tone="warn">{r.changed} changed</Badge>}
                 </span>
               </div>

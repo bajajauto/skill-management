@@ -2,8 +2,10 @@ import type { Cluster, PublishedMe } from './types'
 
 export type ClusterStatus = 'incomplete' | 'gap' | 'cleared'
 
-export const SCORE_NAME: Record<number, string> = { 1: 'Basic', 2: 'Basic', 3: 'Intermediate', 4: 'Advanced' }
-export const SELF_LABEL = ['No exposure', 'Beginner', 'Competent', 'Confident'] as const
+/** The name of a manager or test score from 1 to 4, as the cohort's framework calls it. */
+export const nameOf = (m: { scoreNames: string[] }, score: number | null | undefined) => (score ? (m.scoreNames[score - 1] ?? '') : '')
+/** The name of a self rating from 1 to 4. */
+export const selfNameOf = (m: { selfNames: string[] }, rating: number | null | undefined) => (rating ? (m.selfNames[rating - 1] ?? '') : '')
 
 export const managerScore = (c: Cluster): number | null => (c.manager.status === 'pending' ? null : c.manager.calibrated)
 export const testScore = (c: Cluster): number | null => c.test.latest?.score ?? null
@@ -105,7 +107,7 @@ export function gapSources(c: Cluster, s: PublishedMe['scoring']) {
   return out
 }
 
-/** Self-rating (0-3) against the average of the evidence scores (1-3). */
+/** Self-rating against the average of the evidence scores, both on a 1-4 scale. */
 export function selfView(c: Cluster): 'aligned' | 'over' | 'under' | 'unknown' {
   const m = managerScore(c)
   const t = testScore(c)

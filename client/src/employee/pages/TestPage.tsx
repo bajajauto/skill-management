@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Check, Clock, ShieldAlert, X } from 'lucide-reac
 import { meApi } from '../../api'
 import { Button, ConfirmDialog, useToast } from '../../components/ui'
 import { useMe, usePublishedMe } from '../MeContext'
-import { SCORE_NAME, outOf, testText } from '../logic'
+import { nameOf, outOf, testText } from '../logic'
 import { NotPublished, ProgressBar, ScoreChip } from '../shared'
 import { REASON, Watermark, enterFullscreen, fullscreenSupported, useTestGuard } from '../testGuard'
 import type { ReviewItem, TestResult, TestStart } from '../types'
@@ -303,6 +303,7 @@ function Runner({ test, watermark, onDone }: { test: TestStart; watermark: strin
 const LETTER = ['A', 'B', 'C', 'D']
 
 function Result({ result }: { result: TestResult }) {
+  const { me } = useMe()
   const { attempt, review, breakdown } = result
 
   // Group the review by section, keeping the order the sections came in.
@@ -359,7 +360,7 @@ function Result({ result }: { result: TestResult }) {
               <span className="muted">
                 {outOf(b.correct ?? 0, b.total)} correct{b.possible != null && b.earned != null ? ` · ${testText(b)}` : ''}
               </span>
-              <span className="section-score-name">{b.score ? SCORE_NAME[b.score] : ''}</span>
+              <span className="section-score-name">{nameOf(me, b.score)}</span>
             </li>
           ))}
         </ul>

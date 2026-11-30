@@ -7,7 +7,7 @@ export function StatusBadge({ status }: { status: ClusterStatus }) {
   return <Badge tone={s.tone}>{s.label}</Badge>
 }
 
-/** A 1-3 score as a coloured chip. `null` renders a quiet dash. */
+/** A 1-4 score as a coloured chip. `null` renders a quiet dash. */
 export function ScoreChip({ score, label }: { score: number | null; label?: string }) {
   if (score == null) return <span className="score-chip score-chip-empty">–</span>
   return (

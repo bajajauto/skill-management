@@ -41,12 +41,12 @@ meRouter.put('/self-assessment', async (req, res) => {
   for (const c of snap.clusters) {
     const r = incoming[c.id]
     if (!r || r.rating == null) continue
-    if (!Number.isInteger(r.rating) || r.rating < 0 || r.rating > 3) throw fail(400, 'Ratings must be whole numbers from 0 to 3.')
+    if (!Number.isInteger(r.rating) || r.rating < 1 || r.rating > 4) throw fail(400, 'Ratings must be whole numbers from 1 to 4.')
     ratings[c.id] = { rating: r.rating, comment: String(r.comment ?? '').slice(0, 1000) }
   }
   const submit = req.body?.submit === true
   if (submit && snap.clusters.some((c) => !ratings[c.id])) throw fail(400, 'Rate every skill before submitting.')
-  doc.self = { ratings, submittedAt: submit ? new Date().toISOString() : null }
+  doc.self = { ratings, submittedAt: submit ? new Date().toISOString() : null, scale: 4 }
   await saveDoc(req.userId, doc)
   res.json(await buildSnapshot(req.userId, { hideManager: true }))
 })

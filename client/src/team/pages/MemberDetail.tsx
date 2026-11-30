@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Badge, Card } from '../../components/ui'
-import { SCORE_NAME, SELF_LABEL, clusterStatus, fmtDate, managerScore, outOf, testScore, testText } from '../../employee/logic'
+import { clusterStatus, fmtDate, managerScore, selfNameOf, outOf, testScore, testText } from '../../employee/logic'
 import { ScoreChip, StatusBadge } from '../../employee/shared'
 import { useTeam } from '../TeamContext'
 import { isPublished, memberStats, timeAgo, type PublishedMember } from '../logic'
@@ -73,7 +73,7 @@ export function PersonView({ member, backHref, backLabel, canValidate }: { membe
                 <tr key={c.id}>
                   <td className="strong">{c.name}</td>
                   <td>
-                    <ScoreChip score={c.self?.rating ?? null} label={c.self ? SELF_LABEL[c.self.rating] : undefined} />
+                    <ScoreChip score={c.self?.rating ?? null} label={c.self ? selfNameOf(m, c.self.rating) : undefined} />
                   </td>
                   <td>
                     <ScoreChip score={managerScore(c)} />
@@ -108,7 +108,7 @@ export function PersonView({ member, backHref, backLabel, canValidate }: { membe
             </tbody>
           </table>
         </div>
-        <p className="field-hint">Scores: {Object.entries(SCORE_NAME).map(([k, v]) => `${k} ${v}`).join(' · ')}</p>
+        <p className="field-hint">Scores: {m.scoreNames.map((v, i) => `${i + 1} ${v}`).join(' · ')}</p>
       </Card>
     </div>
   )

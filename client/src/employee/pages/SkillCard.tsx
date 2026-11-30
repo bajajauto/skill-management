@@ -1,7 +1,7 @@
 import { ArrowLeft, Printer, Sparkles, Target } from 'lucide-react'
 import { Button } from '../../components/ui'
 import { usePublishedMe } from '../MeContext'
-import { SCORE_NAME, STATUS_COPY, fmtDate, managerScore, summarize, testScore } from '../logic'
+import { STATUS_COPY, fmtDate, managerScore, nameOf, summarize, testScore } from '../logic'
 import { NotPublished, PageHead, ProgressBar, ScoreChip } from '../shared'
 import type { PublishedMe } from '../types'
 
@@ -129,10 +129,10 @@ export function SkillCardView({ m, title, sub, back }: { m: PublishedMe; title: 
                 <tr key={c.id}>
                   <td>{c.name}</td>
                   <td>
-                    <ScoreChip score={managerScore(c)} /> {managerScore(c) ? SCORE_NAME[managerScore(c)!] : ''}
+                    <ScoreChip score={managerScore(c)} /> {nameOf(m, managerScore(c))}
                   </td>
                   <td>
-                    <ScoreChip score={testScore(c)} /> {testScore(c) ? SCORE_NAME[testScore(c)!] : ''}
+                    <ScoreChip score={testScore(c)} /> {nameOf(m, testScore(c))}
                   </td>
                   <td>
                     <span className="status-pill" data-status={status}>

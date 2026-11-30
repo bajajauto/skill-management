@@ -20,7 +20,7 @@ export function Scoring() {
       <ReviewChoice area="scoring" subject="scoring rules" />
       <Card
         title="Score bands"
-        description="Convert a 0–100% result into a 1–4 proficiency score: 1 and 2 are Basic, 3 is Intermediate and 4 is Advanced. 0 is reserved for “not assessed”."
+        description="Convert a 0–100% result into a 1–4 proficiency score: named as set on the Framework step. 0 is reserved for “not assessed”."
       >
         <div className="bands">
           <BandEditor
@@ -127,12 +127,13 @@ export function Scoring() {
 }
 
 function BandEditor({ title, hint, bands, onChange }: { title: string; hint: string; bands: Bands; onChange: (b: Bands) => void }) {
+  const names = useStore().config.scoreNames
   const clamp = (n: number) => Math.max(0, Math.min(99, Math.round(Number.isFinite(n) ? n : 0)))
   const invalid = !(bands.s1Max < bands.s2Max && bands.s2Max < bands.s3Max && bands.s3Max < 100)
   const rows = [
-    { score: 1, name: 'Basic', key: 's1Max', from: 0 },
-    { score: 2, name: 'Basic', key: 's2Max', from: bands.s1Max + 1 },
-    { score: 3, name: 'Intermediate', key: 's3Max', from: bands.s2Max + 1 },
+    { score: 1, name: names[0], key: 's1Max', from: 0 },
+    { score: 2, name: names[1], key: 's2Max', from: bands.s1Max + 1 },
+    { score: 3, name: names[2], key: 's3Max', from: bands.s2Max + 1 },
   ] as const
   return (
     <div className="band-editor">
@@ -157,7 +158,7 @@ function BandEditor({ title, hint, bands, onChange }: { title: string; hint: str
         ))}
         <div className="band-row">
           <span className="band-chip" data-score="4">4</span>
-          <span className="band-range-label"><strong>Score 4 · Advanced</strong><small>{bands.s3Max + 1}% through 100%</small></span>
+          <span className="band-range-label"><strong>Score 4 · {names[3]}</strong><small>{bands.s3Max + 1}% through 100%</small></span>
           <span className="auto-value">Calculated automatically</span>
         </div>
       </div>

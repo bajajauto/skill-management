@@ -120,6 +120,30 @@ export function Framework() {
         </Field>
       </Card>
 
+      <Card title="Proficiency scale (1 to 4)" description="Name the four points the way people should read them: one set for manager and test results, one for the employee's self assessment.">
+        <div className="stack-xs">
+          {([['scoreNames', 'Manager and test results'], ['selfNames', 'Self assessment']] as const).map(([key, title]) => (
+            <fieldset key={key} className="field" style={{ border: 0, padding: 0, margin: 0 }}>
+              <legend className="field-label">{title}</legend>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10 }}>
+                {[0, 1, 2, 3].map((i) => (
+                  <label key={i} className="stack-xs">
+                    <span className="field-hint">{i + 1}</span>
+                    <input
+                      className="input"
+                      maxLength={30}
+                      aria-label={`${title}: name for ${i + 1}`}
+                      value={config[key]?.[i] ?? ''}
+                      onChange={(e) => dispatch({ type: 'config', update: (c) => ({ ...c, [key]: [0, 1, 2, 3].map((n) => (n === i ? e.target.value : (c[key]?.[n] ?? ''))) }) })}
+                    />
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ))}
+        </div>
+      </Card>
+
       <Card title="Rating scale" description="What a rater picks for each item. Every scale is converted to a 0–100% before scoring bands apply.">
         <Segmented
           label="Scale type"
@@ -231,7 +255,7 @@ function EvidenceChoice() {
     { key: 'optional', label: 'Optional', hint: 'A comment is never required', checked: isOptional(rule), locked: false },
     { key: 'always', label: 'Always required', hint: 'Every rating needs a comment', checked: rule.always, locked: false },
     { key: 'lowest', label: 'Lowest rating', hint: 'Needs a comment when the manager band is 1', checked: rule.lowest, locked: rule.always },
-    { key: 'highest', label: 'Highest rating', hint: 'Needs a comment when the manager band is 3', checked: rule.highest, locked: rule.always },
+    { key: 'highest', label: 'Highest rating', hint: 'Needs a comment when the manager band is 4', checked: rule.highest, locked: rule.always },
   ]
 
   const toggle = (key: EvidenceKey, on: boolean) => {

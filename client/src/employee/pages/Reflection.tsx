@@ -3,7 +3,7 @@ import { ArrowDownRight, ArrowRight, ArrowUpRight, Minus } from 'lucide-react'
 import { meApi } from '../../api'
 import { Button, Card, useToast } from '../../components/ui'
 import { useMe, usePublishedMe } from '../MeContext'
-import { SELF_LABEL, fmtDate, fmtNum, gapSources, managerScore, outOf, selfView, summarize, testMeasure, testScore } from '../logic'
+import { fmtDate, fmtNum, gapSources, managerScore, outOf, selfView, summarize, testMeasure, testScore } from '../logic'
 import { NotPublished, PageHead } from '../shared'
 import type { PublishedMe } from '../types'
 
@@ -140,7 +140,7 @@ function Growth({ m }: { m: PublishedMe }) {
 }
 /* ---------------------------- Self vs evidence ---------------------------- */
 
-function ScoreBar({ label, value, max = 3 }: { label: string; value: number | null; max?: number }) {
+function ScoreBar({ label, value, max = 4 }: { label: string; value: number | null; max?: number }) {
   return (
     <div className="sbar">
       <span>{label}</span>
@@ -178,7 +178,7 @@ function SelfVsEvidence({ m }: { m: PublishedMe }) {
           )
         })}
       </ul>
-      <p className="field-hint">Self rating scale: {SELF_LABEL.map((l, i) => `${i} ${l}`).join(' · ')}</p>
+      <p className="field-hint">Self rating scale: {m.selfNames.map((l, i) => `${i + 1} ${l}`).join(' · ')}</p>
     </Card>
   )
 }

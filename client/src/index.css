@@ -4133,3 +4133,104 @@ button.module-card {
   background: var(--warn-soft);
   color: var(--warn);
 }
+
+/* Skip manager calibration, in the manager's view: your rating in amber, the skip manager's and their reasons in red, agreement in green. */
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 10px;
+}
+.cal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cal-you {
+  background: #ffecb3;
+  border-color: #f2b300;
+  color: #6b4700;
+}
+.cal-skip {
+  background: #fcdcdc;
+  border-color: #e04444;
+  color: #9b1414;
+}
+.cal-agree {
+  background: #d6f1e0;
+  border-color: #35a862;
+  color: #0f6034;
+}
+.cal-reason {
+  display: block;
+  padding: 7px 10px;
+  border-left: 3px solid #d93636;
+  border-radius: 6px;
+  background: #fdeded;
+  color: #7a1212;
+}
+.cal-scores {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cal-skill {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line, #e3e8f0);
+}
+.cal-skill:first-child {
+  border-top: 0;
+}
+.cal-table td {
+  vertical-align: top;
+}
+
+/* One square tile per employee on the skip manager calibration tab. It opens that person's own screen. */
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+.cal-square {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  aspect-ratio: 1 / 1;
+  padding: 16px;
+  border: 1px solid var(--line, #e3e8f0);
+  border-radius: 16px;
+  background: #fff;
+  text-align: center;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+.cal-square:hover {
+  transform: translateY(-2px);
+  border-color: #bcd2f1;
+  box-shadow: 0 10px 26px rgb(28 79 156 / 12%);
+}
+.cal-square[data-differs='true'] {
+  border-color: #e04444;
+}
+.cal-square-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  color: var(--accent, #1c4f9c);
+  font-size: 13px;
+  font-weight: 600;
+}

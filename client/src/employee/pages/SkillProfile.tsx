@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Check, Minus, Star, X } from 'lucide-react'
 import { usePublishedMe } from '../MeContext'
-import { SCORE_NAME, SELF_LABEL, clusterStatus, fmtDate, gapSources, outOf, testText } from '../logic'
+import { clusterStatus, fmtDate, gapSources, nameOf, outOf, selfNameOf, testText } from '../logic'
 import { NotPublished, PageHead, ScoreChip, StatusBadge } from '../shared'
 import { Badge, Card } from '../../components/ui'
 import type { Cluster, PublishedMe } from '../types'
@@ -111,7 +111,7 @@ function SkillCardBlock({ c, m }: { c: Cluster; m: PublishedMe }) {
           <span className="score-col-label">Self rating</span>
           <span className="score-col-value">
             <ScoreChip score={c.self?.rating ?? null} />
-            {c.self ? SELF_LABEL[c.self.rating] : 'Not rated'}
+            {c.self ? selfNameOf(m, c.self.rating) : 'Not rated'}
           </span>
           <small className="muted">Reflection only. Not used in results.</small>
         </div>
@@ -119,7 +119,7 @@ function SkillCardBlock({ c, m }: { c: Cluster; m: PublishedMe }) {
           <span className="score-col-label">Manager evaluation</span>
           <span className="score-col-value">
             <ScoreChip score={c.manager.status === 'pending' ? null : c.manager.calibrated} />
-            {m.calibration.managerHidden ? 'Under review' : c.manager.status === 'pending' ? 'Pending' : SCORE_NAME[c.manager.calibrated]}
+            {m.calibration.managerHidden ? 'Under review' : c.manager.status === 'pending' ? 'Pending' : nameOf(m, c.manager.calibrated)}
           </span>
           <small className="muted">
             {m.calibration.managerHidden ? `Shown after ${fmtDate(m.calibration.deadline)}` : c.manager.applicable ?`${outOf(c.manager.yes, c.manager.applicable)} tasks` : c.manager.status === 'pending' ? 'No applicable tasks' : `${outOf(c.manager.calibrated, 4)}`}
@@ -129,7 +129,7 @@ function SkillCardBlock({ c, m }: { c: Cluster; m: PublishedMe }) {
           <span className="score-col-label">Objective test</span>
           <span className="score-col-value">
             <ScoreChip score={c.test.latest?.score ?? null} />
-            {c.test.latest?.score ? SCORE_NAME[c.test.latest.score] : 'Not taken'}
+            {c.test.latest?.score ? nameOf(m, c.test.latest.score) : 'Not taken'}
           </span>
           <small className="muted">
             {c.test.latest ? `${testText(c.test.latest)} · ${fmtDate(c.test.latest.submittedAt)}` : c.test.questionCount ? <a href="#/assessments/tests">Take the objective test</a> : 'No test available yet'}

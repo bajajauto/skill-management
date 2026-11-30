@@ -114,7 +114,7 @@ export interface Reflection {
 }
 
 export type MeSnapshot =
-  | { published: false; employee: MeEmployee; cycle: Cycle; previousCycle: Cycle; calibration: CalibrationWindow; evaluation: Deadline }
+  | { published: false; employee: MeEmployee; cycle: Cycle; previousCycle: Cycle; calibration: CalibrationWindow; evaluation: Deadline; scoreNames: string[]; selfNames: string[] }
   | {
       published: true
       employee: MeEmployee
@@ -122,6 +122,9 @@ export type MeSnapshot =
       previousCycle: Cycle
       calibration: CalibrationWindow
       evaluation: Deadline
+      /** Names of the points 1 to 4, as set in the cohort's framework: for results, and for the self assessment. */
+      scoreNames: string[]
+      selfNames: string[]
       /** True once the skip manager has given input: the manager's evaluation can no longer be changed. Managers only. */
       evaluationLocked?: boolean
       version: number

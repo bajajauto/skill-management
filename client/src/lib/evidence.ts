@@ -1,7 +1,7 @@
 import type { EvidenceRule } from '../types'
 
 /**
- * When a manager must leave a comment on a validation. The rating is the 1-3 manager band.
+ * When a manager must leave a comment on a validation. The rating is the 1-4 manager band.
  * Nothing ticked means comments are optional.
  */
 export const OPTIONAL: EvidenceRule = { always: false, lowest: false, highest: false }
@@ -23,7 +23,7 @@ export function normalizeEvidence(raw: unknown): EvidenceRule {
   return DEFAULT
 }
 
-export const commentRequired = (rule: EvidenceRule, score: number | null, lowest = 1, highest = 3) =>
+export const commentRequired = (rule: EvidenceRule, score: number | null, lowest = 1, highest = 4) =>
   rule.always || (score != null && ((rule.lowest && score === lowest) || (rule.highest && score === highest)))
 
 export function describeEvidence(rule: EvidenceRule): string {

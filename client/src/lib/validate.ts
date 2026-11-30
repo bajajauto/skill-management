@@ -63,6 +63,9 @@ export function validate(state: AppState): Issue[] {
     }
   }
 
+  const named = (list: string[] | undefined) => list?.length === 4 && list.every((n) => n.trim())
+  if (!named(config.scoreNames) || !named(config.selfNames)) add('error', 'framework', 'score-names', 'Name all four points on the result scale and the self assessment scale.')
+
   // Scoring
   const isDate = (d: string | undefined) => /^\d{4}-\d{2}-\d{2}$/.test(d ?? '')
   if (!isDate(config.evaluationDeadline)) add('error', 'scoring', 'evaluation-deadline', 'Set the last day for manager evaluations.')
