@@ -82,7 +82,13 @@ export function Scoring() {
         </Field>
       </Card>
 
-      <Card title="Evaluation and calibration deadlines" description="Managers evaluate their team up to the first date. The skip-level manager can then review and change the manager's answers up to the second. Until the end of that day employees do not see their manager's scores. After it, every score is shown, as given or as calibrated.">
+      <Card title="Deadlines" description="Employees fill in the self assessment and take the test up to their dates. Managers evaluate their team up to the evaluation date, and the skip-level manager can then review and change the answers up to the calibration date. Until the end of that last day employees do not see their manager's scores. After it, every score is shown, as given or as calibrated.">
+        <Field label="Self assessment deadline" htmlFor="self-deadline" hint="Optional. The last day employees can fill in and submit the self assessment.">
+          <input id="self-deadline" className="input" style={{ width: 'auto' }} type="date" value={config.selfAssessmentDeadline ?? ''} onChange={(e) => dispatch({ type: 'config', update: (c) => ({ ...c, selfAssessmentDeadline: e.target.value }) })} />
+        </Field>
+        <Field label="Objective test deadline" htmlFor="test-deadline" hint="Optional. The last day employees can start the objective test.">
+          <input id="test-deadline" className="input" style={{ width: 'auto' }} type="date" value={config.testDeadline ?? ''} onChange={(e) => dispatch({ type: 'config', update: (c) => ({ ...c, testDeadline: e.target.value }) })} />
+        </Field>
         <Field label="Manager evaluation deadline" htmlFor="eval-deadline" hint="The last day managers can evaluate or change an evaluation.">
           <input
             id="eval-deadline"

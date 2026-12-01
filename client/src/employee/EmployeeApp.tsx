@@ -100,7 +100,7 @@ function TeamBadge() {
   // One evaluation per person, so this counts the people still waiting on one.
   const n = members?.filter((m) => m.snapshot.published && evaluationOf(m.snapshot).state !== 'done').length ?? 0
   return n > 0 ? (
-    <span className="nav-count" title={`${n} evaluation${n === 1 ? '' : 's'} waiting`}>
+    <span className="nav-count nav-count-alert" title={`${n} evaluation${n === 1 ? '' : 's'} waiting`}>
       {n}
     </span>
   ) : null
@@ -122,7 +122,7 @@ function CalibrationBadge() {
   const { members } = useSkip()
   const n = members?.filter((m) => calibrationOf(m.snapshot).state === 'todo').length ?? 0
   return n > 0 ? (
-    <span className="nav-count" title={`${n} waiting for your review`}>
+    <span className="nav-count nav-count-alert" title={`${n} waiting for your review`}>
       {n}
     </span>
   ) : null

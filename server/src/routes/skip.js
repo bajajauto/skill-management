@@ -66,8 +66,8 @@ skipRouter.get('/:empId', async (req, res) => {
 
 // The skip manager rates the same tasks as the manager, Yes / No / N/A, and the skill score follows from those answers.
 // Where they agree they can say so; tasks they leave alone keep the manager's answer.
-// Body: { agreeAll?: true, skills?: { [skillId]: { answers: { [taskId]: 'yes' | 'no' | 'na' }, taskReasons: { [taskId]: reason }, reason } | null } }
-// Every task answer changed from the manager's needs its own reason (`taskReasons`). `reason` is a comment on a skill the manager left out.
+// Body: { agreeAll?: true, skills?: { [skillId]: { answers: { [taskId]: 'yes' | 'no' | 'na' }, reason? } | null } }
+// `reason` is one note per skill. It is optional.
 // null takes a calibration back, so the manager's own answers flow through again.
 skipRouter.put('/:empId/calibration', async (req, res) => {
   const empId = reportOf(req, req.params.empId)
@@ -81,10 +81,10 @@ skipRouter.put('/:empId/calibration', async (req, res) => {
   const at = new Date().toISOString()
   const taskIdsOf = (c) => c.tasks.map((t) => t.id)
   const managersOf = (c) => Object.fromEntries(c.tasks.map((t) => [t.id, t.managerOriginal]))
-  const record = (c, answers, reason, taskReasons = {}) => {
+  const record = (c, answers, reason) => {
     const managers = managersOf(c)
     const same = taskIdsOf(c).every((id) => answers[id] === managers[id])
-    cals[c.id] = { answers, reason: same ? '' : reason, taskReasons: same ? {} : taskReasons, by: req.userId, byName: req.me.name, at, basedOn: calSignature(taskIdsOf(c), managers) }
+    cals[c.id] = { answers, reason: same ? '' : reason, by: req.userId, byName: req.me.name, at, basedOn: calSignature(taskIdsOf(c), managers) }
   }
   const evaluated = snap.clusters.filter((c) => c.manager.status === 'calibrated')
 
@@ -110,20 +110,7 @@ skipRouter.put('/:empId/calibration', async (req, res) => {
     }
     for (const id of Object.keys(entry.answers ?? {})) if (!(id in answers)) throw fail(400, `${c.name}: unknown task.`)
     if (!Object.values(answers).some((a) => a === 'yes' || a === 'no')) throw fail(400, `${c.name}: at least one task must apply.`)
-    let reason = String(entry.reason ?? '').trim().slice(0, 1000)
-    const changedIds = taskIdsOf(c).filter((id) => answers[id] !== managers[id])
-    const taskReasons = {}
-    if (!unrated) {
-      // Changing a manager's answer needs a reason on that task.
-      for (const id of changedIds) {
-        const why = String(entry.taskReasons?.[id] ?? '').trim().slice(0, 1000)
-        if (!why) throw fail(400, `${c.name}: say why you are changing "${c.tasks.find((t) => t.id === id).name}".`)
-        taskReasons[id] = why
-      }
-      // A short summary of those reasons for the manager to read.
-      reason = changedIds.map((id) => `${c.tasks.find((t) => t.id === id).name}: ${taskReasons[id]}`).join('; ')
-    }
-    record(c, answers, reason, taskReasons)
+    record(c, answers, String(entry.reason ?? '').trim().slice(0, 1000))
   }
   await saveCalibrations(empId, cals)
   res.json({ snapshot: await buildSnapshot(empId) })

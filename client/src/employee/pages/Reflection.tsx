@@ -90,15 +90,18 @@ function growthOf(c: PublishedMe['clusters'][number]) {
 }
 
 function Growth({ m }: { m: PublishedMe }) {
-  const rows = m.clusters.map((c) => ({ c, g: growthOf(c) }))
+  // A level is taken once a year and cleared people move on, so only a skill being repeated has a year to compare with.
+  const rows = m.clusters.filter((c) => c.previous.managerPct != null || c.previous.testPct != null).map((c) => ({ c, g: growthOf(c) }))
   const mgrCompared = rows.filter(({ g }) => g.mgrNow != null && g.mgrBefore != null)
   const testCompared = rows.filter(({ g }) => g.test != null && g.testBefore != null)
   const mgrUp = mgrCompared.filter(({ g }) => (g.mgrNow as number) > (g.mgrBefore as number)).length
   const testUp = testCompared.filter(({ g }) => (g.test!.value as number) > (g.testBefore as number)).length
   const improved = rows.filter(({ g }) => ((g.mgrNow ?? 0) > (g.mgrBefore ?? Infinity)) || ((g.test?.value ?? 0) > (g.testBefore ?? Infinity))).length
 
+  if (rows.length === 0) return null
+
   return (
-    <Card title="Your growth" description={`Compared with ${m.previousCycle.name}.`}>
+    <Card title="Your growth" description={`You are taking these skills again. Compared with ${m.previousCycle.name}.`}>
       <div className="tally">
         <div className="tally-item" data-tone={mgrCompared.length && mgrUp === 0 ? 'bad' : 'good'}>
           <strong>{mgrCompared.length ? outOf(mgrUp, mgrCompared.length) : '–'}</strong>
@@ -109,7 +112,7 @@ function Growth({ m }: { m: PublishedMe }) {
           <span>Skills with a higher test score</span>
         </div>
         <div className="tally-item" data-tone="good">
-          <strong>{outOf(improved, m.clusters.length)}</strong>
+          <strong>{outOf(improved, rows.length)}</strong>
           <span>Skills improved</span>
         </div>
       </div>

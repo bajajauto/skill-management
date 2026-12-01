@@ -1,5 +1,6 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { Card, Empty } from '../../components/ui'
+import { useState } from 'react'
+import { ArrowLeft, ArrowRight, MessageSquareText } from 'lucide-react'
+import { Button, Card, Dialog, Empty } from '../../components/ui'
 import { nameOf } from '../../employee/logic'
 import { ScoreChip } from '../../employee/shared'
 import type { Cluster, PublishedMe, TaskAnswer } from '../../employee/types'
@@ -12,67 +13,116 @@ const label = (a: TaskAnswer | null | undefined, m: PublishedMe) => {
   return a === 'yes' ? 'Yes' : 'No'
 }
 
-/** One skill the skip manager has looked at: what you rated, what they rated, and why they differ. */
+/** One skill the skip manager has looked at: every task, with your rating beside theirs, and their reason a click away. */
 function SkillDiff({ c, m }: { c: Cluster; m: PublishedMe }) {
+  const [showReason, setShowReason] = useState(false)
   const cal = c.manager.calibration
   if (!cal) return null
-  const changed = c.tasks.filter((t) => t.managerAnswer !== t.managerOriginal)
+  const by = cal.by || 'Your manager'
   return (
     <div className="cal-skill">
-      <div className="row-between">
+      <div className="cal-skill-head">
         <p className="strong">{c.name}</p>
-        <span className="cal-scores">
-          {cal.ratedBySkip ? (
-            <span className="cal-pill cal-skip">Rated by {cal.by || 'skip manager'}</span>
-          ) : (
-            <>
-              <span className="cal-pill cal-you">
-                You <ScoreChip score={c.manager.original} /> {nameOf(m, c.manager.original)}
-              </span>
-              <ArrowRight size={14} aria-hidden />
-              <span className={`cal-pill ${cal.agreed ? 'cal-agree' : 'cal-skip'}`}>
-                Skip manager <ScoreChip score={c.manager.calibrated} /> {nameOf(m, c.manager.calibrated)}
-              </span>
-            </>
-          )}
+        <span className="cal-skill-reason">
+          {!cal.agreed &&
+            (cal.reason ? (
+              <button type="button" className="cal-reason-btn" onClick={() => setShowReason(true)}>
+                <MessageSquareText size={15} aria-hidden /> View reason
+              </button>
+            ) : (
+              <span className="muted">No reason given</span>
+            ))}
         </span>
       </div>
 
-      {cal.agreed ? (
-        <p className="muted">Your skip manager agreed with all your answers on this skill.</p>
-      ) : (
+      <div className="table-wrap">
+        <table className="table cal-table">
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th>Your rating</th>
+              <th>Your manager's rating</th>
+            </tr>
+          </thead>
+          <tbody>
+            {c.tasks.map((t) => {
+              const differs = t.managerAnswer !== t.managerOriginal
+              return (
+                <tr key={t.id} data-differs={differs}>
+                  <td>{t.name}</td>
+                  <td>
+                    <span className={`cal-pill ${differs ? 'cal-you' : 'cal-plain'}`}>{label(t.managerOriginal, m)}</span>
+                  </td>
+                  <td>
+                    <span className={`cal-pill ${differs ? 'cal-skip' : 'cal-plain'}`}>{label(t.managerAnswer, m)}</span>
+                  </td>
+                </tr>
+              )
+            })}
+            <tr className="cal-final">
+              <th scope="row">FINAL RATING</th>
+              <td>
+                {cal.ratedBySkip ? (
+                  <span className="cal-pill cal-you">Not rated</span>
+                ) : (
+                  <span className={`cal-pill ${c.manager.original === c.manager.calibrated ? 'cal-plain' : 'cal-you'}`}>
+                    <ScoreChip score={c.manager.original} /> {nameOf(m, c.manager.original)}
+                  </span>
+                )}
+              </td>
+              <td>
+                <span className={`cal-pill ${!cal.ratedBySkip && c.manager.original === c.manager.calibrated ? 'cal-plain' : 'cal-skip'}`}>
+                  <ScoreChip score={c.manager.calibrated} /> {nameOf(m, c.manager.calibrated)}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <Dialog
+        open={showReason}
+        onClose={() => setShowReason(false)}
+        title={`Reason for ${c.name}`}
+        wide
+        footer={
+          <Button variant="primary" onClick={() => setShowReason(false)}>
+            Close
+          </Button>
+        }
+      >
+        <p className="muted">From {by}</p>
+        {/* Every task rated differently, then the reason given for the skill. */}
         <div className="table-wrap">
           <table className="table cal-table">
             <thead>
               <tr>
                 <th>Task</th>
-                <th>You rated</th>
-                <th>Skip manager rated</th>
-                <th>Their reason</th>
+                <th>Your rating</th>
+                <th>Your manager's rating</th>
               </tr>
             </thead>
             <tbody>
-              {(cal.ratedBySkip ? c.tasks : changed).map((t) => (
-                <tr key={t.id}>
-                  <td>{t.name}</td>
-                  <td>
-                    <span className="cal-pill cal-you">{label(t.managerOriginal, m)}</span>
-                  </td>
-                  <td>
-                    <span className="cal-pill cal-skip">{label(t.managerAnswer, m)}</span>
-                  </td>
-                  <td>{cal.ratedBySkip ? '' : cal.taskReasons?.[t.id] ? <span className="cal-reason">{cal.taskReasons[t.id]}</span> : <span className="muted">No reason recorded</span>}</td>
-                </tr>
-              ))}
+              {c.tasks
+                .filter((t) => t.managerAnswer !== t.managerOriginal)
+                .map((t) => (
+                  <tr key={t.id}>
+                    <td>{t.name}</td>
+                    <td>
+                      <span className="cal-pill cal-you">{label(t.managerOriginal, m)}</span>
+                    </td>
+                    <td>
+                      <span className="cal-pill cal-skip">{label(t.managerAnswer, m)}</span>
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
         </div>
-      )}
-      {cal.ratedBySkip && cal.reason && (
         <p className="cal-reason">
-          <strong>{cal.by || 'Skip manager'}'s comment:</strong> {cal.reason}
+          <strong>Reason:</strong> {cal.reason}
         </p>
-      )}
+      </Dialog>
     </div>
   )
 }
@@ -88,16 +138,15 @@ export function SkipCalibration({ members }: { members: PublishedMember[] }) {
   return (
     <div className="stack">
       <Card
-        title="Skip manager calibration"
-        description="Where your skip manager rated a task differently from you, or rated a skill you did not evaluate. Open a person to see it. Your rating is shown in amber, theirs and their reasons in red, and agreement in green. Employees can't see any of this."
+        title="Manager calibration"
+        description="Where your manager rated a task differently from you, or rated a skill you did not evaluate. Open a person to see it. Only differences are coloured: your rating in amber, theirs and their reasons in red. Employees can't see any of this."
       >
         <div className="cal-legend" aria-label="Colour key">
           <span className="cal-pill cal-you">You rated</span>
-          <span className="cal-pill cal-skip">Skip manager rated</span>
-          <span className="cal-pill cal-agree">Agreed</span>
+          <span className="cal-pill cal-skip">Your manager rated</span>
         </div>
         {reviewed.length === 0 ? (
-          <Empty title="No calibration yet">When your skip manager reviews your evaluations, any differences show up here.</Empty>
+          <Empty title="No calibration yet">When your manager reviews your evaluations, any differences show up here.</Empty>
         ) : (
           <p className="muted">
             {differences} {differences === 1 ? 'skill differs' : 'skills differ'} across {reviewed.length} {reviewed.length === 1 ? 'person' : 'people'}.
@@ -134,14 +183,14 @@ export function SkipCalibrationPerson({ members, id }: { members: PublishedMembe
   const found = reviewedOf(members).find((x) => x.m.id === id)
   const back = (
     <a className="back-link" href="#/team/calibration">
-      <ArrowLeft size={14} /> Skip manager calibration
+      <ArrowLeft size={14} /> Manager calibration
     </a>
   )
   if (!found) {
     return (
       <div className="stack">
         {back}
-        <p className="muted">Your skip manager hasn't reviewed this person yet.</p>
+        <p className="muted">Your manager hasn't reviewed this person yet.</p>
       </div>
     )
   }
@@ -157,15 +206,14 @@ export function SkipCalibrationPerson({ members, id }: { members: PublishedMembe
           <div>
             <h2 className="card-title">{e.name}</h2>
             <p className="muted">
-              {e.designation} · reviewed by {clusters[0].manager.calibration?.by || 'skip manager'}
+              {e.designation} · reviewed by {clusters[0].manager.calibration?.by || 'your manager'}
             </p>
           </div>
           {differs > 0 ? <span className="cal-pill cal-skip">{differs} differ</span> : <span className="cal-pill cal-agree">Agreed</span>}
         </div>
         <div className="cal-legend" aria-label="Colour key">
           <span className="cal-pill cal-you">You rated</span>
-          <span className="cal-pill cal-skip">Skip manager rated</span>
-          <span className="cal-pill cal-agree">Agreed</span>
+          <span className="cal-pill cal-skip">Your manager rated</span>
         </div>
         {clusters.map((c) => (
           <SkillDiff key={c.id} c={c} m={m.snapshot} />

@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Check, Clock, ShieldAlert, X } from 'lucide-reac
 import { meApi } from '../../api'
 import { Button, ConfirmDialog, useToast } from '../../components/ui'
 import { useMe, usePublishedMe } from '../MeContext'
-import { nameOf, outOf, testText } from '../logic'
+import { fmtDate, nameOf, outOf, testText } from '../logic'
 import { NotPublished, ProgressBar, ScoreChip } from '../shared'
 import { REASON, Watermark, enterFullscreen, fullscreenSupported, useTestGuard } from '../testGuard'
 import type { ReviewItem, TestResult, TestStart } from '../types'
@@ -104,7 +104,12 @@ export function TestPage() {
             </ul>
           </div>
           <div>
-            <Button variant="primary" disabled={!test.questionCount || test.attemptsLeft === 0} onClick={start}>
+            {me.testWindow.deadline && (
+              <p className={`callout ${me.testWindow.open ? '' : 'callout-warn'}`}>
+                {me.testWindow.open ? `Start the test by ${fmtDate(me.testWindow.deadline)}.` : `The objective test closed on ${fmtDate(me.testWindow.deadline)}.`}
+              </p>
+            )}
+            <Button variant="primary" disabled={!test.questionCount || test.attemptsLeft === 0 || (!me.testWindow.open && !test.inProgressId)} onClick={start}>
               {test.inProgressId ? 'Resume test' : 'Start test'} <ArrowRight size={15} />
             </Button>
           </div>

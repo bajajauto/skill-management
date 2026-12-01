@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { ArrowRight, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowRight, CalendarClock, Pencil, Plus, Trash2 } from 'lucide-react'
 import { cohortApi } from '../api'
 import { Badge, Button, Card, ConfirmDialog, Empty, useToast } from '../components/ui'
 import { cohortLabel, isBlankDraft, useCohorts } from '../cohorts/CohortsContext'
 import { useNewCohort } from '../cohorts/useNewCohort'
+import { DeadlinesDialog } from '../cohorts/DeadlinesDialog'
 import type { CohortSummary } from '../types'
 
 export type CohortView = 'all' | 'drafts' | 'manage'
@@ -163,6 +164,7 @@ function ManageView({ cohorts, refresh }: { cohorts: CohortSummary[]; refresh: (
   const toast = useToast()
   const { select } = useCohorts()
   const [pending, setPending] = useState<Pending | null>(null)
+  const [dating, setDating] = useState<CohortSummary | null>(null)
 
   const run = async (p: Pending) => {
     try {
@@ -210,6 +212,11 @@ function ManageView({ cohorts, refresh }: { cohorts: CohortSummary[]; refresh: (
                     <a className="btn btn-sm" href="#/admin/overview" onClick={() => select(c.id)}>
                       Open
                     </a>
+                    {c.status !== 'completed' && !isBlankDraft(c) && (
+                      <Button size="sm" onClick={() => setDating(c)}>
+                        <CalendarClock size={13} aria-hidden /> Edit deadlines
+                      </Button>
+                    )}
                     {c.status === 'live' && (
                       <Button size="sm" onClick={() => setPending({ kind: 'complete', cohort: c })}>
                         Mark completed
@@ -233,6 +240,8 @@ function ManageView({ cohorts, refresh }: { cohorts: CohortSummary[]; refresh: (
         </div>
         <p className="field-hint">A live cohort has to be marked completed before it can be deleted.</p>
       </Card>
+
+      <DeadlinesDialog cohort={dating} onClose={() => setDating(null)} />
 
       <ConfirmDialog
         open={pending !== null}

@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { ArrowRight, FilePen, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowRight, CalendarClock, FilePen, Pencil, Plus, Trash2 } from 'lucide-react'
 import { cohortApi } from '../api'
 import { Badge, Button, ConfirmDialog, useToast } from '../components/ui'
 import { cohortLabel, isBlankDraft, useCohorts } from '../cohorts/CohortsContext'
 import { useNewCohort } from '../cohorts/useNewCohort'
+import { DeadlinesDialog } from '../cohorts/DeadlinesDialog'
 import type { CohortSummary } from '../types'
 
 const STATUS: Record<CohortSummary['status'], { label: string; tone?: 'good' | 'warn' }> = {
@@ -19,6 +20,7 @@ export function SetupStart() {
   // What is waiting on a yes: one draft, or every draft.
   const [deleting, setDeleting] = useState<CohortSummary | 'all' | null>(null)
   const newCohort = useNewCohort()
+  const [dating, setDating] = useState<CohortSummary | null>(null)
   const [picking, setPicking] = useState<'drafts' | 'existing' | null>(null)
   const drafts = cohorts?.filter((c) => c.status === 'draft' && !isBlankDraft(c)) ?? []
   const existing = cohorts?.filter((c) => c.status !== 'draft') ?? []
@@ -126,6 +128,11 @@ export function SetupStart() {
                           <a className="icon-btn" href="#/admin/overview" onClick={() => select(c.id)} aria-label={picking === 'drafts' ? 'Continue this draft' : 'Edit this cohort'} title={picking === 'drafts' ? 'Continue this draft' : 'Edit this cohort'}>
                             <Pencil size={16} aria-hidden />
                           </a>
+                          {picking === 'existing' && c.status === 'live' && (
+                            <Button size="sm" onClick={() => setDating(c)}>
+                              <CalendarClock size={13} aria-hidden /> Edit deadlines
+                            </Button>
+                          )}
                           {picking === 'drafts' && (
                             <button type="button" className="icon-btn" onClick={() => setDeleting(c)} aria-label="Delete this draft" title="Delete this draft">
                               <Trash2 size={16} aria-hidden />
@@ -140,6 +147,7 @@ export function SetupStart() {
           )}
         </section>
       )}
+      <DeadlinesDialog cohort={dating} onClose={() => setDating(null)} />
       <ConfirmDialog
         open={deleting !== null}
         danger

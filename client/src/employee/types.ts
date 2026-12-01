@@ -95,7 +95,7 @@ export interface Cluster {
     status: 'pending' | 'calibrated'
     comment: string
     /** The skip-level manager's review of this score, once they have made one. */
-    calibration: { by: string; at: string; agreed: boolean; reason: string | null; taskReasons: Record<string, string>; changedTasks: number; managerYes: number; managerApplicable: number; ratedBySkip: boolean } | null
+    calibration: { by: string; at: string; agreed: boolean; reason: string | null; changedTasks: number; managerYes: number; managerApplicable: number; ratedBySkip: boolean } | null
   }
   validation: { status: 'none' | 'draft' | 'submitted'; answers: Record<string, TaskAnswer>; comment: string; at: string | null }
   /** This skill's section of the objective test. */
@@ -114,7 +114,7 @@ export interface Reflection {
 }
 
 export type MeSnapshot =
-  | { published: false; employee: MeEmployee; cycle: Cycle; previousCycle: Cycle; calibration: CalibrationWindow; evaluation: Deadline; scoreNames: string[]; selfNames: string[] }
+  | { published: false; employee: MeEmployee; cycle: Cycle; previousCycle: Cycle; calibration: CalibrationWindow; evaluation: Deadline; selfWindow: Deadline; testWindow: Deadline; scoreNames: string[]; selfNames: string[] }
   | {
       published: true
       employee: MeEmployee
@@ -122,6 +122,9 @@ export type MeSnapshot =
       previousCycle: Cycle
       calibration: CalibrationWindow
       evaluation: Deadline
+      /** Self assessment and test deadlines. `deadline` is empty when none is set. */
+      selfWindow: Deadline
+      testWindow: Deadline
       /** Names of the points 1 to 4, as set in the cohort's framework: for results, and for the self assessment. */
       scoreNames: string[]
       selfNames: string[]

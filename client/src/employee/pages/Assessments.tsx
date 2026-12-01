@@ -55,7 +55,7 @@ function Overview({ m }: { m: PublishedMe }) {
   const cards = [
     {
       title: 'Self assessment',
-      body: 'Rate how confident you feel in each skill. It is for your own reflection and does not affect your results.',
+      body: `Rate how confident you feel in each skill. It is for your own reflection and does not affect your results.${m.selfWindow.deadline ? ` ${m.selfWindow.open ? 'Closes' : 'Closed'} on ${fmtDate(m.selfWindow.deadline)}.` : ''}`,
       status: s.selfDone ? 'Submitted' : s.selfDraftCount ? 'In progress' : 'Not started',
       tone: s.selfDone ? 'good' : s.selfDraftCount ? 'warn' : 'neutral',
       value: s.selfDraftCount,
@@ -75,7 +75,7 @@ function Overview({ m }: { m: PublishedMe }) {
     },
     {
       title: 'Objective test',
-      body: 'One multiple-choice test with a section for each skill. One attempt each cycle.',
+      body: `One multiple-choice test with a section for each skill. One attempt each cycle.${m.testWindow.deadline ? ` ${m.testWindow.open ? 'Start it by' : 'Closed on'} ${fmtDate(m.testWindow.deadline)}.` : ''}`,
       status: s.testDone && s.testableCount > 0 ? 'Complete' : s.testStarted ? 'In progress' : 'Not taken',
       tone: s.testDone && s.testableCount > 0 ? 'good' : s.testStarted ? 'warn' : 'neutral',
       value: s.testsTaken,
@@ -134,7 +134,8 @@ function Overview({ m }: { m: PublishedMe }) {
 function SelfAssessment({ m }: { m: PublishedMe }) {
   const { setMe } = useMe()
   const toast = useToast()
-  const locked = m.self.submittedAt != null
+  const closed = !m.selfWindow.open && m.self.submittedAt == null
+  const locked = m.self.submittedAt != null || closed
   const [draft, setDraft] = useState<Record<string, { rating: number | null; comment: string }>>(() =>
     Object.fromEntries(m.clusters.map((c) => [c.id, { rating: c.self?.rating ?? null, comment: c.self?.comment ?? '' }])),
   )
@@ -162,11 +163,13 @@ function SelfAssessment({ m }: { m: PublishedMe }) {
   return (
     <div className="stack">
       <Card
-        title={locked ? 'Submitted' : 'How confident are you?'}
+        title={closed ? 'Closed' : locked ? 'Submitted' : 'How confident are you?'}
         description={
-          locked
-            ? `You submitted on ${fmtDate(m.self.submittedAt)}. You can revisit it in your reflection.`
-            : 'Be honest. This is only for you: it is shown beside your manager and test results, but never changes them.'
+          closed
+            ? `The self assessment closed on ${fmtDate(m.selfWindow.deadline)}.`
+            : locked
+              ? `You submitted on ${fmtDate(m.self.submittedAt)}. You can revisit it in your reflection.`
+              : `Be honest. This is only for you: it is shown beside your manager and test results, but never changes them.${m.selfWindow.deadline ? ` You can submit until ${fmtDate(m.selfWindow.deadline)}.` : ''}`
         }
       >
         <div className="scale-key">

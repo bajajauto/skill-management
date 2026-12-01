@@ -1,4 +1,4 @@
-import type { AppState, CohortSummary } from './types'
+import type { AppState, CohortDeadlines, CohortSummary } from './types'
 import type { BuPersonDetail, BuTracking } from './buhr/types'
 
 import type { SkipMember } from './skip/SkipContext'
@@ -56,7 +56,7 @@ export const teamApi = {
 
 export const skipApi = {
   list: () => json<{ members: SkipMember[] }>(request('/skip')),
-  calibrate: (empId: string, body: { agreeAll?: boolean; skills?: Record<string, { answers: Record<string, TaskAnswer>; taskReasons: Record<string, string>; reason: string } | null> }) =>
+  calibrate: (empId: string, body: { agreeAll?: boolean; skills?: Record<string, { answers: Record<string, TaskAnswer>; reason: string } | null> }) =>
     json<{ snapshot: MeSnapshot }>(request(`/skip/${empId}/calibration`, send('PUT', body))),
 }
 
@@ -74,6 +74,7 @@ export const cohortApi = {
     await request(`/cohorts/${id}`, send('PUT', { config: state.config, nodes: state.nodes, questions: state.questions }))
   },
   publish: (id: string) => json<{ state: AppState; cohort: CohortSummary }>(request(`/cohorts/${id}/publish`, send('POST'))),
+  setDeadlines: (id: string, deadlines: CohortDeadlines) => json<{ cohort: CohortSummary }>(request(`/cohorts/${id}/deadlines`, send('PUT', deadlines))).then((r) => r.cohort),
   complete: (id: string) => json<{ cohort: CohortSummary }>(request(`/cohorts/${id}/complete`, send('POST'))).then((r) => r.cohort),
   reopen: (id: string) => json<{ cohort: CohortSummary }>(request(`/cohorts/${id}/reopen`, send('POST'))).then((r) => r.cohort),
   remove: async (id: string) => {

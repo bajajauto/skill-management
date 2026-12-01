@@ -36,6 +36,7 @@ meRouter.put('/self-assessment', async (req, res) => {
   if (doc.self.submittedAt) throw fail(409, 'Your self assessment is already submitted.')
   const snap = await buildSnapshot(req.userId)
   if (!snap.published) throw fail(409, 'The framework is not published yet.')
+  if (!snap.selfWindow.open) throw fail(409, `The self assessment closed on ${snap.selfWindow.deadline}.`)
   const incoming = req.body?.ratings ?? {}
   const ratings = {}
   for (const c of snap.clusters) {
@@ -65,6 +66,8 @@ meRouter.post('/tests/start', async (req, res) => {
 
   let attempt = doc.attempts.find((a) => a.id === snap.test.inProgressId)
   if (!attempt) {
+    // The deadline stops new tests. One already started carries on within its own time limit.
+    if (!snap.testWindow.open) throw fail(409, `The objective test closed on ${snap.testWindow.deadline}.`)
     // Sections follow the framework's skill order; questions are shuffled within a section, not across them.
     const pools = snap.clusters.map((c) => setup.questions.filter((q) => q.active && q.skillId === c.id && q.levelId === snap.currentLevelId))
     const share = allocate(pools.map((p) => p.length))

@@ -72,6 +72,8 @@ export interface Reviewed {
   scoring: boolean
 }
 
+export type CohortDeadlines = Pick<Config, 'selfAssessmentDeadline' | 'testDeadline' | 'evaluationDeadline' | 'calibrationDeadline'>
+
 export interface Config {
   reviewed: Reviewed
   organization: Organization | ''
@@ -90,6 +92,9 @@ export interface Config {
   calibrationDeadline: string
   /** Last day (YYYY-MM-DD) managers can evaluate their team. */
   evaluationDeadline: string
+  /** Last day for the self assessment, and for starting the objective test. Empty means no deadline. */
+  selfAssessmentDeadline: string
+  testDeadline: string
   scoring: ScoringConfig
 }
 

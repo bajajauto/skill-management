@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { completeCohort, createCohort, deleteCohort, editorState, listCohorts, loadCohort, publishCohort, reopenCohort, saveCohort, summarize, validateDraft } from '../lib/cohorts.js'
+import { completeCohort, createCohort, deleteCohort, editorState, listCohorts, loadCohort, publishCohort, reopenCohort, saveCohort, setDeadlines, summarize, validateDraft } from '../lib/cohorts.js'
 
 export const cohortsRouter = Router()
 
@@ -33,6 +33,8 @@ cohortsRouter.put('/:id', async (req, res) => {
   await saveCohort(c)
   res.json({ ok: true, savedAt: c.updatedAt })
 })
+
+cohortsRouter.put('/:id/deadlines', async (req, res) => res.json({ cohort: summarize(await setDeadlines(req.params.id, req.body)) }))
 
 cohortsRouter.post('/:id/publish', async (req, res) => {
   await load(req.params.id)

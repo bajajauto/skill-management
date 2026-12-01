@@ -282,6 +282,9 @@ export const useStoreMaybe = () => useContext(StateCtx)
 
 export const useSaveNow = () => useContext(SaveNowCtx)
 
+/** Like useDispatch, but null when no cohort is open. */
+export const useDispatchMaybe = () => useContext(DispatchCtx)
+
 export function usePublish() {
   return useContext(PublishCtx)
 }

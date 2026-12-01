@@ -18,7 +18,8 @@ export function TeamOverview({ members }: { members: PublishedMember[] }) {
   const gaps = sum((st) => st.s.gaps.length)
   const pending = stats.filter(({ st }) => st.evaluation.state !== 'done')
 
-  const columns = members[0].snapshot.clusters
+  // People can have different skills (someone repeating a level takes only some), so show every skill anyone has.
+  const columns = [...new Map(members.flatMap((m) => m.snapshot.clusters).map((c) => [c.id, c])).values()]
   const bySkill = columns.map((col) => {
     const counts: Record<ClusterStatus, number> = { cleared: 0, gap: 0, incomplete: 0 }
     for (const m of members) {

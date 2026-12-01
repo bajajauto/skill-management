@@ -89,7 +89,7 @@ export function SkillCardView({ m, title, sub, back }: { m: PublishedMe; title: 
                 ))}
               </ul>
             ) : (
-              <p className="muted">{waiting === s.rows.length ? waitingText : 'None yet.'}</p>
+              <p className="muted">{waiting === s.rows.length ? waitingText : 'Your strengths are taking shape. Each skill you clear will show up here.'}</p>
             )}
           </section>
           <section>

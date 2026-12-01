@@ -2,7 +2,7 @@ import { Router } from 'express'
 import { readDoc, writeDoc } from '../storage.js'
 import { TEAMS } from '../lib/demoEmployee.js'
 import { realTeam } from '../lib/realData.js'
-import { buildSnapshot, clustersFor, evaluationWindow, getEmployeeFramework, loadCalibrations, managerFromAnswers, saveValidations } from '../lib/employeeData.js'
+import { assignedClusters, buildSnapshot, evaluationWindow, getEmployeeFramework, loadCalibrations, managerFromAnswers, saveValidations } from '../lib/employeeData.js'
 import { commentRequired, describeEvidence, normalizeEvidence } from '../lib/evidence.js'
 
 export const teamRouter = Router()
@@ -54,11 +54,11 @@ teamRouter.put('/:empId/evaluation', async (req, res) => {
   const window = evaluationWindow(setup.config.evaluationDeadline)
   if (!window.open) throw fail(409, `Evaluations closed on ${window.deadline}. They can no longer be changed.`)
   // Once the skip manager has given input on this evaluation it is locked, so what they reviewed can't change under them.
-  if (hasSkipInput(await loadCalibrations(empId))) throw fail(409, 'Your skip manager has already reviewed this evaluation, so it is locked and can no longer be changed.')
+  if (hasSkipInput(await loadCalibrations(empId))) throw fail(409, 'Your manager has already reviewed this evaluation, so it is locked and can no longer be changed.')
   const snap = await buildSnapshot(empId)
   if (!snap.clusters.length) throw fail(409, 'There are no skills to evaluate at this person\'s level.')
 
-  const sections = clustersFor(setup, snap.currentLevelId, snap.employee.jobProfile).map(({ skill, tasks }) => ({ id: skill.id, name: skill.name, taskIds: tasks.map((t) => t.id) }))
+  const sections = assignedClusters(setup, snap.currentLevelId, snap.employee).map(({ skill, tasks }) => ({ id: skill.id, name: skill.name, taskIds: tasks.map((t) => t.id) }))
   const incoming = req.body?.answers ?? {}
   const comments = req.body?.comments ?? {}
   const submit = req.body?.submit === true

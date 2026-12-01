@@ -18,6 +18,9 @@ export const EMPLOYEES = {
     joined: '2021-06-14',
     manager: 'Vikram Shah',
     skipManager: 'Rohan Iyer',
+    // Skills not cleared last year. Only these are taken again this year, so only these are assigned and compared.
+    // With real history this comes from last year's result. Leave it out for someone on a fresh level: all its skills apply.
+    repeatingSkills: ['sk-cnc', 'sk-quality', 'sk-tpm'],
     // Clusters whose manager evaluation is already done. Any other cluster is waiting on the manager.
     validated: ['cnc', 'quality', 'lean', 'tpm', 'safety'],
   },
@@ -113,14 +116,14 @@ export const ROSTER = {
   },
   e4: {
     profile: mockProfile({ employeeId: 'BA-22105', name: 'Arjun Patil', email: 'arjun.patil@bajajauto.co.in', designation: 'Graduate Engineer Trainee', jobProfile: 'CNC Manufacturing Engineer', joined: '2026-07-01' }),
-    self: 'draft',
-    tests: {},
+    self: 'submitted',
+    tests: { cnc: 48, quality: 55, lean: 62, tpm: 41, safety: 83, comm: 66 },
     validated: [],
   },
   e5: {
     profile: mockProfile({ employeeId: 'BA-20288', name: 'Divya Pillai', email: 'divya.pillai@bajajauto.co.in', designation: 'Senior Technician', jobProfile: 'CNC Machine Operator', joined: '2019-11-04' }),
-    self: 'none',
-    tests: {},
+    self: 'submitted',
+    tests: { cnc: 78, quality: 64, lean: 58, tpm: 73, safety: 91, comm: 62 },
     validated: ['cnc', 'safety'],
   },
   e6: {
@@ -138,8 +141,8 @@ export const ROSTER = {
   },
   e8: {
     profile: mockProfile({ employeeId: 'BA-21702', name: 'Manoj Bhosale', email: 'manoj.bhosale@bajajauto.co.in', designation: 'Talent Development Executive', jobProfile: 'Talent Development Executive', function: 'Human Resources', manager: 'Priya Nair', skipManager: 'Meera Kulkarni', joined: '2023-09-04' }),
-    self: 'draft',
-    tests: {},
+    self: 'submitted',
+    tests: { lean: 76, tpm: 61, safety: 84, comm: 89 },
     validated: [],
   },
   e9: {
@@ -248,8 +251,10 @@ export const scopePeopleIds = (organization, businessUnits) => {
   })
 }
 
-export const CYCLE = { id: 'c-h2-fy26', name: 'H2 FY26 Skills Cycle', opens: '2026-10-01', due: '2026-11-15', calibrationDeadline: '2026-11-30' }
-export const PREVIOUS_CYCLE = { id: 'c-h1-fy26', name: 'H1 FY26 Skills Cycle', closed: '2026-04-30' }
+// A skills cycle runs for a whole financial year (April to March). The ids are only keys that saved test attempts
+// refer to, so they stay as they are.
+export const CYCLE = { id: 'c-h2-fy26', name: 'FY27 Skills Cycle', opens: '2026-04-01', due: '2027-03-31', calibrationDeadline: '2026-11-30' }
+export const PREVIOUS_CYCLE = { id: 'c-h1-fy26', name: 'FY26 Skills Cycle', closed: '2026-03-31' }
 
 /** Stable pseudo-random number in [0, 1) from a string, so demo numbers don't change between requests. */
 export function rand(key) {

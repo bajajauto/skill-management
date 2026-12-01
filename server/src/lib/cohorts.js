@@ -30,6 +30,9 @@ export const defaultConfig = (organization, businessUnit) => ({
   calibrationDeadline: '',
   // Last day (YYYY-MM-DD) managers can evaluate their team. After it the evaluations are closed.
   evaluationDeadline: '',
+  // Last day employees can fill in the self assessment, and start the objective test. Empty means no deadline.
+  selfAssessmentDeadline: '',
+  testDeadline: '',
   scoring: {
     // Four scores: 1 and 2 are Basic, 3 Intermediate, 4 Advanced. Each score runs up to its maximum percentage.
     manager: { s1Max: 25, s2Max: 50, s3Max: 75 },
@@ -141,6 +144,26 @@ export function validateDraft(b) {
   if (!Array.isArray(b.config.levels)) throw fail(400, 'config.levels must be an array')
   if (!Array.isArray(b.nodes)) throw fail(400, 'nodes must be an array')
   if (!Array.isArray(b.questions)) throw fail(400, 'questions must be an array')
+}
+
+/**
+ * Change just the deadlines. They are operational dates, so they apply at once: they are written to the draft and to
+ * the latest published version, without publishing anything else that is waiting in the draft.
+ */
+export async function setDeadlines(id, body) {
+  const c = await loadCohort(id)
+  if (!c) throw fail(404, 'Cohort not found.')
+  const next = {}
+  for (const key of ['selfAssessmentDeadline', 'testDeadline', 'evaluationDeadline', 'calibrationDeadline']) {
+    const value = String(body?.[key] ?? '')
+    if (value && !(/^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)))) throw fail(400, 'Dates must be in the form YYYY-MM-DD.')
+    next[key] = value
+  }
+  if (!next.evaluationDeadline || !next.calibrationDeadline) throw fail(400, 'Set both the manager evaluation and the calibration date.')
+  if (next.calibrationDeadline <= next.evaluationDeadline) throw fail(400, 'Skip manager calibration must close after manager evaluations do.')
+  for (const config of [c.draft?.config, latestVersion(c)?.state.config]) if (config) Object.assign(config, next)
+  await saveCohort(c)
+  return c
 }
 
 export async function createCohort({ organization, businessUnit }) {

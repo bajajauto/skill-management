@@ -123,7 +123,18 @@ export function clustersFor(setup, levelId, jobProfile = null) {
     .map((s) => ({ skill: s, tasks: tasksBySkill.get(s.id) ?? [] }))
 }
 
-const daysAgo = (n) => new Date(Date.now() - n * 86_400_000).toISOString()
+/**
+ * The skills a person takes this year. Someone who didn't clear their level last year takes only the skills they
+ * haven't cleared; everyone else takes every skill at their level.
+ */
+export function assignedClusters(setup, levelId, person) {
+  const all = clustersFor(setup, levelId, person.jobProfile)
+  return person.repeatingSkills?.length ? all.filter(({ skill }) => person.repeatingSkills.includes(skill.id)) : all
+}
+
+// When demo people sent their responses: inside the cycle's self assessment and test deadline.
+const DEMO_SELF_AT = '2026-11-10T06:30:00.000Z'
+const DEMO_TEST_AT = '2026-11-12T08:30:00.000Z'
 
 /** A stored-document equivalent for a demo person who has no login. */
 function mockDoc(id, setup) {
@@ -159,9 +170,9 @@ function mockDoc(id, setup) {
     }
     const count = Object.keys(perSkill).length
     const overall = count ? pctSum / count : 0
-    attempts.push({ id: `mock-${id}-test`, levelId, cycleId: CYCLE.id, questionIds: Array(total).fill('-'), status: 'submitted', submittedAt: daysAgo(3), pct: overall, score: percentToScore(overall, bands), correct: correctSum, earned: earnedAll, possible: possibleAll, perSkill })
+    attempts.push({ id: `mock-${id}-test`, levelId, cycleId: CYCLE.id, questionIds: Array(total).fill('-'), status: 'submitted', submittedAt: DEMO_TEST_AT, pct: overall, score: percentToScore(overall, bands), correct: correctSum, earned: earnedAll, possible: possibleAll, perSkill })
   }
-  return { ...blankDoc(), currentLevelId: levelId, self: { ratings, submittedAt: r.self === 'submitted' ? daysAgo(6) : null }, attempts }
+  return { ...blankDoc(), currentLevelId: levelId, self: { ratings, submittedAt: r.self === 'submitted' ? DEMO_SELF_AT : null }, attempts }
 }
 
 /** The employee's own stored data, or the generated equivalent for demo reports. */
@@ -209,6 +220,12 @@ export function evaluationWindow(configured, now = Date.now()) {
   return { deadline, open: now <= new Date(`${deadline}T23:59:59+05:30`).getTime() }
 }
 
+/** A deadline that is only enforced once it has been set. */
+export function optionalWindow(configured, now = Date.now()) {
+  const deadline = configured || ''
+  return { deadline, open: !deadline || now <= new Date(`${deadline}T23:59:59+05:30`).getTime() }
+}
+
 /** What an employee sees in place of the manager's result while calibration is still open. */
 const HIDDEN_MANAGER = { pct: null, yes: 0, applicable: 0, original: 0, calibrated: 0, reason: null, status: 'pending', comment: '', calibration: null }
 
@@ -223,7 +240,7 @@ export async function buildSnapshot(empId, opts = {}) {
   // Each cohort sets its own calibration deadline in the TD admin setup.
   const window = calibrationWindow(setup?.config.calibrationDeadline)
   const hide = opts.hideManager === true && window.open
-  const base = { employee: { ...employee, validated: undefined }, cycle: CYCLE, previousCycle: PREVIOUS_CYCLE, calibration: { ...window, managerHidden: hide }, evaluation: evaluationWindow(setup?.config.evaluationDeadline), scoreNames: setup?.config.scoreNames ?? SCORE_NAMES, selfNames: setup?.config.selfNames ?? SELF_NAMES }
+  const base = { employee: { ...employee, validated: undefined }, cycle: CYCLE, previousCycle: PREVIOUS_CYCLE, calibration: { ...window, managerHidden: hide }, evaluation: evaluationWindow(setup?.config.evaluationDeadline), selfWindow: optionalWindow(setup?.config.selfAssessmentDeadline), testWindow: optionalWindow(setup?.config.testDeadline), scoreNames: setup?.config.scoreNames ?? SCORE_NAMES, selfNames: setup?.config.selfNames ?? SELF_NAMES }
   if (!fw) return { ...base, published: false }
 
   const src = await loadSource(empId, setup)
@@ -268,7 +285,7 @@ export async function buildSnapshot(empId, opts = {}) {
   }
 
   const real = realPerson(empId)
-  const clusters = clustersFor(setup, currentLevelId, employee.jobProfile).map(({ skill, tasks: setupTasks }) => {
+  const clusters = assignedClusters(setup, currentLevelId, employee).map(({ skill, tasks: setupTasks }) => {
     // An imported person has no task-by-task answers, only the tasks their manager marked as not yet met.
     const given = real?.results[skill.id]
     const tasks = real ? (given?.noTasks ?? []).map((name, i) => ({ id: `rt-${skill.id}-${i}`, name, description: '', group: null })) : setupTasks
@@ -311,8 +328,11 @@ export async function buildSnapshot(empId, opts = {}) {
       finalMarks = Object.fromEntries(taskIds.map((id) => [id, cal.answers?.[id] ?? managerMarks[id]]))
       const r = managerFromAnswers(taskIds, finalMarks, scoring.manager)
       const changedTasks = taskIds.filter((id) => finalMarks[id] !== managerMarks[id]).length
-      manager.calibration = { by: cal.byName ?? '', at: cal.at, agreed: changedTasks === 0, reason: cal.reason || null, taskReasons: cal.taskReasons ?? {}, changedTasks, managerYes: manager.yes, managerApplicable: manager.applicable, ratedBySkip }
-      Object.assign(manager, { pct: r.pct, yes: r.yes, applicable: r.applicable, calibrated: r.original, reason: changedTasks ? cal.reason || null : null, ...(ratedBySkip ? { status: r.original ? 'calibrated' : 'pending' } : {}) })
+      // Reasons saved while there was one per task were stored with the task's name in front; show only what was typed.
+      const perTask = [...new Set(Object.values(cal.taskReasons ?? {}))].join('; ')
+      const reason = perTask || cal.reason || null
+      manager.calibration = { by: cal.byName ?? '', at: cal.at, agreed: changedTasks === 0, reason, changedTasks, managerYes: manager.yes, managerApplicable: manager.applicable, ratedBySkip }
+      Object.assign(manager, { pct: r.pct, yes: r.yes, applicable: r.applicable, calibrated: r.original, reason: changedTasks ? reason : null, ...(ratedBySkip ? { status: r.original ? 'calibrated' : 'pending' } : {}) })
     }
     // The employee never learns that a skip manager changed anything: they get the final answers and score as the manager's.
     const employeeView = opts.hideManager === true
@@ -333,7 +353,8 @@ export async function buildSnapshot(empId, opts = {}) {
       // This skill's slice of the combined objective test.
       test: { questionCount, latest },
       // No history was imported, so an imported person has nothing to compare against.
-      previous: real ? { managerPct: null, testPct: null } : { ...demoPrevious(empId, skill.id, { managerPct: manager.pct, testPct: latest?.pct ?? null }), ...(hide ? { managerPct: null } : {}) },
+      // Last year's results exist only for a skill being taken again: a cleared skill isn't repeated.
+      previous: real || !employee.repeatingSkills?.includes(skill.id) ? { managerPct: null, testPct: null } : { ...demoPrevious(empId, skill.id, { managerPct: manager.pct, testPct: latest?.pct ?? null }), ...(hide ? { managerPct: null } : {}) },
     }
   })
 

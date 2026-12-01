@@ -98,7 +98,7 @@ export function EvaluationEditor({ empId }: { empId: string }) {
       {closed ? (
         <p className="callout callout-warn">Evaluations closed on {fmtDate(snap.evaluation.deadline)}. You can read this one but no longer change it.</p>
       ) : (
-        locked && <p className="callout callout-warn">Your skip manager has reviewed this evaluation, so it is locked. You can read it but no longer change it.</p>
+        locked && <p className="callout callout-warn">Your manager has reviewed this evaluation, so it is locked. You can read it but no longer change it.</p>
       )}
       {!closed && !locked && <p className="muted">You can evaluate until {fmtDate(snap.evaluation.deadline)}.</p>}
       {revising && !locked && <p className="callout callout-warn">You've already evaluated {first}. Submitting again replaces the earlier result.</p>}
