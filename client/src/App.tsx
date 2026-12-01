@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { FilePen, LayoutList, LogOut, Plus, Settings2, type LucideIcon } from 'lucide-react'
 import { Login } from './pages/Login'
-import { setApiUser, type User } from './api'
+import { cohortApi, setApiUser, type User } from './api'
 import { EmployeeApp } from './employee/EmployeeApp'
-import { StoreProvider, useStoreMaybe } from './store'
+import { StoreProvider, useSaveNow, useStoreMaybe } from './store'
 import { AppIcon, ToastProvider } from './components/ui'
 import { CohortsProvider, isBlankDraft, useCohorts } from './cohorts/CohortsContext'
 import { useNewCohort } from './cohorts/useNewCohort'
@@ -35,7 +35,8 @@ function Shell({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   const isAdmin = user.role === 'td-admin'
   const [route, setRoute] = useState<Route>(parseHash)
   const state = useStoreMaybe()
-  const { cohorts } = useCohorts()
+  const { cohorts, refresh } = useCohorts()
+  const saveNow = useSaveNow()
   const newCohort = useNewCohort()
   const live = cohorts?.filter((c) => c.status === 'live') ?? []
   const drafts = cohorts?.filter((c) => c.status === 'draft' && !isBlankDraft(c)).length ?? 0
@@ -45,10 +46,21 @@ function Shell({ user, onSignOut }: { user: User; onSignOut: () => void }) {
       const next = parseHash()
       setRoute(next)
       window.scrollTo({ top: 0 })
+      // Out of the setup steps: a cohort left without an organization or business unit isn't kept as a draft.
+      if (isAdmin && next.page !== 'admin') void discardBlank()
+    }
+    // Waiting edits are written first, so a choice made just before leaving still counts.
+    const discardBlank = async () => {
+      try {
+        await saveNow()
+        if (await cohortApi.discardBlank()) await refresh()
+      } catch {
+        /* the next move away from the setup tries again */
+      }
     }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
-  }, [])
+  }, [isAdmin, saveNow, refresh])
 
   return (
     <div className="app">

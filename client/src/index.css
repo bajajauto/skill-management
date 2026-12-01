@@ -3312,14 +3312,6 @@ a.heat-cell:active {
   min-width: 18px;
   font-size: 11px;
 }
-.manage-actions {
-  display: flex;
-  gap: 6px;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  width: auto;
-  white-space: nowrap;
-}
 .new-cohort {
   max-width: 640px;
 }
@@ -4483,19 +4475,6 @@ button.module-card {
   color: #5b16b8;
 }
 
-/* The buttons for a cohort sit side by side on one line. */
-td.col-actions.manage-actions {
-  display: table-cell;
-  width: 1%;
-  white-space: nowrap;
-  text-align: right;
-}
-td.manage-actions > * {
-  display: inline-flex;
-  vertical-align: middle;
-  margin-left: 6px;
-}
-
 /* Things waiting on you: just the number, quietly in red, with no bubble around it. */
 .nav-count.nav-count-alert {
   background: transparent;
@@ -4515,4 +4494,293 @@ td.manage-actions > * {
   color: #7a4d00;
   font-size: 12px;
   font-weight: 700;
+}
+
+/* Manage cohorts: search and filters, then one table. Colour marks the status, the organization and each action. */
+.manage-filters {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.manage-bar {
+  position: relative;
+  display: flex;
+  gap: 10px;
+}
+.manage-search {
+  flex: 1;
+  min-width: 0;
+}
+.manage-search .input {
+  width: 100%;
+  border-color: #b9d2f2;
+  background: #f5f9ff;
+}
+.manage-search > svg {
+  color: #1d6fd6;
+}
+.manage-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  border: 1px solid #b9d2f2;
+  border-radius: var(--radius-sm);
+  background: #e6f0ff;
+  color: #1553a8;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.manage-filter-btn[aria-expanded='true'] {
+  border-color: #1d6fd6;
+}
+.manage-filter-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 12px;
+}
+.manage-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  width: min(640px, 100%);
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid #d5e2f3;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: 0 14px 36px rgb(20 40 80 / 18%);
+}
+.manage-menu fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.manage-menu legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: #1c4a86;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.manage-menu-groups {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.7fr;
+  gap: 16px;
+}
+.manage-options {
+  max-height: 190px;
+  overflow-y: auto;
+}
+.manage-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.manage-options label:hover {
+  background: #f1f6fe;
+}
+.manage-options input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  accent-color: #1d6fd6;
+}
+.manage-menu .manage-dates {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  align-items: end;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #eeebe5;
+}
+.manage-dates legend {
+  float: left;
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+}
+.manage-dates label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.manage-dates .input {
+  width: 100%;
+  min-width: 0;
+}
+.manage-menu-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.manage-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.manage-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px 3px 11px;
+  border-radius: 999px;
+  background: #e6f0ff;
+  color: #1553a8;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.manage-chips button {
+  display: inline-grid;
+  place-items: center;
+  padding: 2px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.manage-chips button:hover {
+  background: #cfe0fb;
+}
+.manage-chips li.manage-chips-clear {
+  padding: 0;
+  background: transparent;
+}
+.manage-chips-clear button {
+  padding: 2px 8px;
+  text-decoration: underline;
+}
+@media (max-width: 640px) {
+  .manage-menu-groups,
+  .manage-menu .manage-dates {
+    grid-template-columns: 1fr;
+  }
+}
+.manage-table thead th {
+  background: #eaf2fd;
+  color: #1c4a86;
+}
+.manage-table tbody tr {
+  --status: #1c9a5b;
+  --status-soft: #daf5e6;
+  cursor: pointer;
+}
+.manage-table tbody tr[data-status='draft'] {
+  --status: #b26b00;
+  --status-soft: #ffeec2;
+}
+.manage-table tbody tr[data-status='completed'] {
+  --status: #1d6fd6;
+  --status-soft: #dceaff;
+}
+.manage-table tbody tr td:first-child {
+  box-shadow: inset 4px 0 0 var(--status);
+}
+.manage-table tbody tr:hover td {
+  background: #f6f9fd;
+}
+.manage-table tbody tr.manage-none {
+  cursor: default;
+}
+.manage-table tbody tr.manage-none td {
+  box-shadow: none;
+  background: transparent;
+  color: var(--muted);
+  text-align: center;
+  padding-block: 22px;
+}
+.manage-status {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--status-soft);
+  color: var(--status);
+  font-size: 12px;
+  font-weight: 700;
+}
+.manage-org {
+  display: inline-block;
+  min-width: 54px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+.manage-org[data-org='BAL'] {
+  background: #dceaff;
+  color: #1553a8;
+}
+.manage-org[data-org='BACL'] {
+  background: #eedfff;
+  color: #6420b8;
+}
+.manage-org[data-org='BATL'] {
+  background: #d3f4f1;
+  color: #0b6e68;
+}
+.manage-org[data-org='BAF'] {
+  background: #ffe3d1;
+  color: #a8450b;
+}
+.manage-table th.manage-act,
+.manage-table td.manage-act {
+  width: 1%;
+  padding-inline: 10px;
+  text-align: center;
+  white-space: nowrap;
+}
+.manage-table td.manage-act .icon-btn {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+}
+.manage-table .icon-btn[data-tool] {
+  --tool: #1d6fd6;
+  --tool-soft: #e6f0ff;
+  color: var(--tool);
+  background: var(--tool-soft);
+}
+.manage-table .icon-btn[data-tool='delete'] {
+  --tool: #d13b32;
+  --tool-soft: #fde8e6;
+}
+.manage-table .icon-btn[data-tool='complete'] {
+  --tool: #1c8a52;
+  --tool-soft: #e0f5e9;
+}
+.manage-table .icon-btn[data-tool='reopen'] {
+  --tool: #7a35c9;
+  --tool-soft: #f1e6ff;
+}
+.manage-table .icon-btn[data-tool]:hover {
+  color: var(--tool);
+  background: var(--tool-soft);
+  box-shadow: 0 0 0 1px var(--tool);
+}
+.manage-table tbody tr:hover .manage-go {
+  color: var(--accent);
 }

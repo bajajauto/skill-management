@@ -129,4 +129,6 @@ export interface CohortSummary {
   tasks: number
   questions: number
   updatedAt: string
+  /** YYYY-MM-DD, or empty where no date is set. */
+  deadlines: Record<'selfAssessmentDeadline' | 'testDeadline' | 'evaluationDeadline' | 'calibrationDeadline', string>
 }

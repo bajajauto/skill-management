@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { ArrowRight, CalendarClock, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowRight, CalendarClock, Check, ChevronRight, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { cohortApi } from '../api'
 import { Badge, Button, Card, ConfirmDialog, Empty, useToast } from '../components/ui'
 import { cohortLabel, isBlankDraft, useCohorts } from '../cohorts/CohortsContext'
 import { useNewCohort } from '../cohorts/useNewCohort'
 import { DeadlinesDialog } from '../cohorts/DeadlinesDialog'
+import { CohortFilters, DATE_FIELDS, NO_FILTERS, STATUS_LABEL, dayOf, filterCohorts } from '../cohorts/CohortFilters'
 import type { CohortSummary } from '../types'
 
 export type CohortView = 'all' | 'drafts' | 'manage'
@@ -16,12 +17,6 @@ const HEAD: Record<CohortView, { title: string; sub: string }> = {
 }
 
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString() : '–')
-
-function StatusBadge({ c }: { c: CohortSummary }) {
-  if (c.status === 'draft') return <Badge>Draft</Badge>
-  if (c.status === 'completed') return <Badge tone="accent">Completed</Badge>
-  return c.dirty ? <Badge tone="warn">Live · unpublished changes</Badge> : <Badge tone="good">Live</Badge>
-}
 
 function Identity({ c }: { c: CohortSummary }) {
   return (
@@ -74,7 +69,7 @@ function CohortTable({ rows, kind, onDelete }: { rows: CohortSummary[]; kind: 'l
               <td className="col-actions">
                 {kind === 'draft' ? (
                   <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-                    <a className="icon-btn" href="#/admin/overview" onClick={() => select(c.id)} aria-label="Continue this draft" title="Continue this draft">
+                    <a className="icon-btn" href="#/admin/framework" onClick={() => select(c.id)} aria-label="Continue this draft" title="Continue this draft">
                       <Pencil size={16} aria-hidden />
                     </a>
                     <button type="button" className="icon-btn" onClick={() => onDelete?.(c)} aria-label="Delete this draft" title="Delete this draft">
@@ -82,7 +77,7 @@ function CohortTable({ rows, kind, onDelete }: { rows: CohortSummary[]; kind: 'l
                     </button>
                   </div>
                 ) : (
-                  <a className="btn btn-sm" href="#/admin/overview" onClick={() => select(c.id)}>
+                  <a className="btn btn-sm" href="#/admin/framework" onClick={() => select(c.id)}>
                     Open <ArrowRight size={13} />
                   </a>
                 )}
@@ -101,7 +96,7 @@ function AllView({ cohorts }: { cohorts: CohortSummary[] }) {
   return (
     <>
       <Card title={`Live (${live.length})`} description="Published and in use. Employees in these cohorts are being assessed against them.">
-        {live.length ? <CohortTable rows={live} kind="live" /> : <p className="muted">Nothing is live right now.{cohorts.some((c) => c.status === 'draft' && !isBlankDraft(c)) ? ' Finish a draft and publish it.' : ''}</p>}
+        {live.length ? <CohortTable rows={live} kind="live" /> : <p className="muted">Nothing is live right now.{cohorts.some((c) => c.status === 'draft') ? ' Finish a draft and publish it.' : ''}</p>}
       </Card>
       <Card title={`Completed (${completed.length})`} description="Cycle finished. Results and history are kept, but employees are no longer assessed against these.">
         {completed.length ? <CohortTable rows={completed} kind="completed" /> : <p className="muted">No cohort has been completed yet.</p>}
@@ -122,7 +117,7 @@ function NewCohortButton() {
 function DraftsView({ cohorts, refresh }: { cohorts: CohortSummary[]; refresh: () => Promise<void> }) {
   const toast = useToast()
   const [deleting, setDeleting] = useState<CohortSummary | null>(null)
-  const drafts = cohorts.filter((c) => c.status === 'draft' && !isBlankDraft(c))
+  const drafts = cohorts.filter((c) => c.status === 'draft')
   const remove = async () => {
     if (!deleting) return
     try {
@@ -160,11 +155,19 @@ function DraftsView({ cohorts, refresh }: { cohorts: CohortSummary[]; refresh: (
 
 type Pending = { kind: 'complete' | 'reopen' | 'delete'; cohort: CohortSummary }
 
+/** Manage lists live cohorts first, then drafts, then completed ones. */
+const STATUS_ORDER: Record<CohortSummary['status'], number> = { live: 0, draft: 1, completed: 2 }
+
 function ManageView({ cohorts, refresh }: { cohorts: CohortSummary[]; refresh: () => Promise<void> }) {
   const toast = useToast()
   const { select } = useCohorts()
   const [pending, setPending] = useState<Pending | null>(null)
   const [dating, setDating] = useState<CohortSummary | null>(null)
+  const [filters, setFilters] = useState(NO_FILTERS)
+  const rows = filterCohorts(cohorts, filters).sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status])
+  const byDate = Boolean(filters.from || filters.to)
+  const filtering = rows.length !== cohorts.length
+  const dateLabel = DATE_FIELDS.find((d) => d.key === filters.dateKey)?.label
 
   const run = async (p: Pending) => {
     try {
@@ -186,54 +189,81 @@ function ManageView({ cohorts, refresh }: { cohorts: CohortSummary[]; refresh: (
 
   return (
     <>
-      <Card title={`All cohorts (${cohorts.length})`}>
+      <Card title={filtering ? `Cohorts (${rows.length} of ${cohorts.length})` : `All cohorts (${cohorts.length})`}>
+        <CohortFilters cohorts={cohorts} filters={filters} onChange={setFilters} />
         <div className="table-wrap">
-          <table className="table">
+          <table className="table manage-table">
             <thead>
               <tr>
+                <th>Status</th>
                 <th>Organization</th>
                 <th>Business unit</th>
-                <th>Status</th>
-                <th>Version</th>
-                <th>Last edited</th>
-                <th className="col-actions" />
+                {byDate && <th>{dateLabel}</th>}
+                <th className="manage-act">Edit deadlines</th>
+                <th className="manage-act">Delete</th>
+                <th className="manage-act">Reopen / Complete</th>
+                <th className="manage-act" aria-label="Open" />
               </tr>
             </thead>
             <tbody>
-              {cohorts.map((c) => (
-                <tr key={c.id}>
-                  <Identity c={c} />
-                  <td>
-                    <StatusBadge c={c} />
-                  </td>
-                  <td>{c.version != null ? `v${c.version}` : '–'}</td>
-                  <td className="muted">{fmt(c.updatedAt)}</td>
-                  <td className="col-actions manage-actions">
-                    <a className="btn btn-sm" href="#/admin/overview" onClick={() => select(c.id)}>
-                      Open
-                    </a>
-                    {c.status !== 'completed' && !isBlankDraft(c) && (
-                      <Button size="sm" onClick={() => setDating(c)}>
-                        <CalendarClock size={13} aria-hidden /> Edit deadlines
-                      </Button>
-                    )}
-                    {c.status === 'live' && (
-                      <Button size="sm" onClick={() => setPending({ kind: 'complete', cohort: c })}>
-                        Mark completed
-                      </Button>
-                    )}
-                    {c.status === 'completed' && (
-                      <Button size="sm" onClick={() => setPending({ kind: 'reopen', cohort: c })}>
-                        Reopen
-                      </Button>
-                    )}
-                    {c.status !== 'live' && (
-                      <Button size="sm" variant="danger" onClick={() => setPending({ kind: 'delete', cohort: c })}>
-                        Delete
-                      </Button>
-                    )}
-                  </td>
+              {rows.length === 0 && (
+                <tr className="manage-none">
+                  <td colSpan={byDate ? 8 : 7}>No cohort matches these filters.</td>
                 </tr>
+              )}
+              {rows.map((c) => (
+                  <tr
+                    key={c.id}
+                    data-status={c.status}
+                    onClick={(e) => {
+                      // A click anywhere on the row opens the cohort; the buttons and the arrow handle their own.
+                      if ((e.target as HTMLElement).closest('a, button')) return
+                      select(c.id)
+                      location.hash = '/admin/framework'
+                    }}
+                  >
+                    <td>
+                      <span className="manage-status">{STATUS_LABEL[c.status]}</span>
+                    </td>
+                    <td>
+                      <span className="manage-org" data-org={c.organization}>
+                        {c.organization || '–'}
+                      </span>
+                    </td>
+                    <td className="strong">{c.businessUnit || '–'}</td>
+                    {byDate && <td>{new Date(`${dayOf(c, filters.dateKey)}T00:00:00`).toLocaleDateString()}</td>}
+                    <td className="manage-act">
+                      {c.status !== 'completed' && (
+                        <button type="button" className="icon-btn" data-tool="dates" onClick={() => setDating(c)} aria-label="Edit deadlines" title="Edit deadlines">
+                          <CalendarClock size={16} aria-hidden />
+                        </button>
+                      )}
+                    </td>
+                    <td className="manage-act">
+                      {c.status !== 'live' && (
+                        <button type="button" className="icon-btn" data-tool="delete" onClick={() => setPending({ kind: 'delete', cohort: c })} aria-label="Delete" title="Delete">
+                          <Trash2 size={16} aria-hidden />
+                        </button>
+                      )}
+                    </td>
+                    <td className="manage-act">
+                      {c.status === 'completed' && (
+                        <button type="button" className="icon-btn" data-tool="reopen" onClick={() => setPending({ kind: 'reopen', cohort: c })} aria-label="Reopen" title="Reopen">
+                          <RotateCcw size={16} aria-hidden />
+                        </button>
+                      )}
+                      {c.status === 'live' && (
+                        <button type="button" className="icon-btn" data-tool="complete" onClick={() => setPending({ kind: 'complete', cohort: c })} aria-label="Mark completed" title="Mark completed">
+                          <Check size={16} aria-hidden />
+                        </button>
+                      )}
+                    </td>
+                    <td className="manage-act">
+                      <a className="icon-btn manage-go" href="#/admin/framework" onClick={() => select(c.id)} aria-label={`Open ${cohortLabel(c)}`} title="Open">
+                        <ChevronRight size={18} aria-hidden />
+                      </a>
+                    </td>
+                  </tr>
               ))}
             </tbody>
           </table>
@@ -257,7 +287,9 @@ function ManageView({ cohorts, refresh }: { cohorts: CohortSummary[]; refresh: (
 }
 
 export function Cohorts({ view }: { view: CohortView }) {
-  const { cohorts, refresh } = useCohorts()
+  const { cohorts: all, refresh } = useCohorts()
+  // A cohort with nothing chosen yet is not a draft, so no list shows it.
+  const cohorts = all?.filter((c) => !isBlankDraft(c))
   const head = HEAD[view]
 
   return (

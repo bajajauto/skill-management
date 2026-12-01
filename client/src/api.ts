@@ -68,6 +68,8 @@ export const buhrApi = {
 
 export const cohortApi = {
   list: () => json<{ cohorts: CohortSummary[] }>(request('/cohorts')).then((r) => r.cohorts),
+  /** Removes cohorts left with no organization, business unit or content. Returns how many went. */
+  discardBlank: () => json<{ removed: number }>(request('/cohorts/discard-blank', send('POST', {}))).then((r) => r.removed),
   create: (organization: string, businessUnit: string) => json<{ cohort: CohortSummary }>(request('/cohorts', send('POST', { organization, businessUnit }))).then((r) => r.cohort),
   get: (id: string) => json<{ state: AppState }>(request(`/cohorts/${id}`)).then((r) => r.state),
   save: async (id: string, state: AppState) => {

@@ -129,6 +129,7 @@ export function summarize(c) {
     tasks: nodes.filter((n) => n.type === 'task').length,
     questions: (c.draft.questions ?? []).length,
     updatedAt: c.updatedAt,
+    deadlines: Object.fromEntries(['selfAssessmentDeadline', 'testDeadline', 'evaluationDeadline', 'calibrationDeadline'].map((k) => [k, c.draft.config[k] ?? ''])),
   }
 }
 
@@ -215,6 +216,13 @@ export async function deleteCohort(id) {
   if (!c) throw fail(404, 'Cohort not found.')
   if (statusOf(c) === 'live') throw fail(409, 'Mark a live cohort completed before deleting it.')
   await deleteDoc(docName(id))
+}
+
+/** Removes drafts where no organization or business unit was chosen and nothing was added: they aren't worth keeping. */
+export async function discardBlankDrafts() {
+  const blank = (await listCohorts()).map(summarize).filter((c) => c.status === 'draft' && !c.organization && !c.businessUnit && c.skills === 0 && c.questions === 0)
+  for (const c of blank) await deleteDoc(docName(c.id))
+  return blank.length
 }
 
 /** The published framework that applies to a person, matched on organization and business unit. */
