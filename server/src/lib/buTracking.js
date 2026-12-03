@@ -1,6 +1,7 @@
 import { BUHR_SCOPE, CYCLE, EMPLOYEES, profileOf, scopePeopleIds } from './demoEmployee.js'
 import { buildSnapshot } from './employeeData.js'
 import { publishedFor } from './cohorts.js'
+import { skipWaived } from './skipMapping.js'
 
 /** Gap and progression use the calibrated manager score and the test score only. Self-rating never counts. */
 export function clusterStatusOf(c, s) {
@@ -13,7 +14,7 @@ export function clusterStatusOf(c, s) {
   return 'gap'
 }
 
-const PROFILE_FIELDS = ['employeeId', 'name', 'email', 'designation', 'jobProfile', 'function', 'businessUnit', 'location', 'manager', 'skipManager', 'joined', 'jobLevel', 'exception']
+const PROFILE_FIELDS = ['employeeId', 'name', 'email', 'designation', 'jobProfile', 'function', 'businessUnit', 'location', 'manager', 'skipManager', 'joined', 'jobLevel']
 const norm = (s) => String(s ?? '').trim().toLowerCase()
 
 /** The business units a BUHR looks after (within their own organization). */
@@ -22,6 +23,9 @@ export const unitsOf = (buhrId) => BUHR_SCOPE[buhrId] ?? [EMPLOYEES[buhrId].busi
 /** One row per person, small enough to ship forty or four hundred of them to the browser. */
 function compact(id, snap) {
   const employee = Object.fromEntries(PROFILE_FIELDS.map((k) => [k, snap.employee[k] ?? null]))
+  // Flagged on its own when the record has no skip-level manager, until a BU HR maps one or lets the person through.
+  employee.skipWaived = skipWaived(id)
+  employee.exception = !norm(employee.skipManager) && !employee.skipWaived ? 'Skip manager not mapped' : null
   const clusters = snap.clusters.map((c) => ({
     id: c.id,
     status: clusterStatusOf(c, snap.scoring),

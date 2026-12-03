@@ -63,6 +63,8 @@ export const skipApi = {
 export const buhrApi = {
   tracking: () => json<BuTracking>(request('/buhr/tracking')),
   person: (id: string) => json<BuPersonDetail>(request(`/buhr/people/${id}`)),
+  mapSkipManager: (id: string, skipManager: string) => json<{ ok: true }>(request(`/buhr/people/${id}/skip-manager`, send('POST', { skipManager }))),
+  waiveSkipManager: (id: string, waived: boolean) => json<{ ok: true }>(request(`/buhr/people/${id}/skip-waiver`, send('POST', { waived }))),
   remind: (ids: string[], managers: string[]) => json<{ remindedAt: string; count: number }>(request('/buhr/remind', send('POST', { ids, managers }))),
 }
 

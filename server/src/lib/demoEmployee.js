@@ -1,5 +1,6 @@
 // Demo-only employee data. Replace with HRMS sync (profile) and the manager / calibration workflow (scores).
 import { realProfile } from './realData.js'
+import { mappedSkipManager } from './skipMapping.js'
 
 export const EMPLOYEES = {
   u1: {
@@ -181,8 +182,8 @@ const GEN_MANAGERS = [
   { name: 'Meenal Apte', businessUnit: 'Exports', function: 'Supply Chain', location: 'Akurdi, Pune', skip: 'Deepak Sinha', diligence: 0.7, size: 4 },
   { name: 'Farid Khan', businessUnit: 'Exports', function: 'Quality Assurance', location: 'Akurdi, Pune', skip: 'Deepak Sinha', diligence: 0.45, size: 4 },
 ]
-// A few people the campaign can't process normally (governance exceptions).
-const EXCEPTIONS = { g07: 'Missing skip manager', g15: 'No job profile mapped', g23: 'On long leave, workflow paused', g38: 'No job profile mapped', g47: 'Missing skip manager' }
+// A couple of people with no skip-level manager on record, so the BU HR has something to map.
+const NO_SKIP_MANAGER = new Set(['g07', 'g47'])
 
 const clamp01 = (v) => Math.max(0.05, Math.min(1, v))
 
@@ -216,9 +217,8 @@ function buildGenerated() {
           businessUnit: m.businessUnit,
           location: m.location,
           manager: m.name,
-          skipManager: EXCEPTIONS[id] === 'Missing skip manager' ? '' : m.skip,
+          skipManager: NO_SKIP_MANAGER.has(id) ? '' : m.skip,
           joined: `20${19 + (n % 7)}-${String(1 + (n % 12)).padStart(2, '0')}-${String(1 + ((n * 5) % 27)).padStart(2, '0')}`,
-          exception: EXCEPTIONS[id] ?? null,
         }),
         self: r < p ? 'submitted' : r < p + 0.15 ? 'draft' : 'none',
         tests,
@@ -236,7 +236,12 @@ export const PEOPLE = { ...ROSTER, ...GENERATED }
 /** Everyone whose skip-level manager is this person: employees in the demo and the generated population. */
 export const skipReportIds = (name) => [...Object.keys(EMPLOYEES), ...Object.keys(PEOPLE)].filter((id) => norm(profileOf(id)?.skipManager) === norm(name) && norm(name))
 
-export const profileOf = (id) => EMPLOYEES[id] ?? PEOPLE[id]?.profile ?? realProfile(id)
+/** A person's profile, with the skip-level manager a BU HR mapped filled in where the record had none. */
+export function profileOf(id) {
+  const base = EMPLOYEES[id] ?? PEOPLE[id]?.profile ?? realProfile(id)
+  const mapped = mappedSkipManager(id)
+  return base && mapped && !base.skipManager ? { ...base, skipManager: mapped } : base
+}
 
 const norm = (s) => String(s ?? '').trim().toLowerCase()
 /** Every person in an organization + business unit, logins and demo people alike. */

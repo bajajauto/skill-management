@@ -27,7 +27,10 @@ export interface BuPerson {
     skipManager: string
     joined: string
     jobLevel: string
+    /** Set when the record has no skip-level manager and nobody has mapped or waived it. */
     exception: string | null
+    /** A BU HR chose to let this person through without a skip-level manager. */
+    skipWaived: boolean
   }
   level: string
   self: 'submitted' | 'draft' | 'none'

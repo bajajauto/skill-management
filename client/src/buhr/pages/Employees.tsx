@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, Bell, Download } from 'lucide-react'
 import { Badge, Button, Card, Segmented, useToast } from '../../components/ui'
-import { downloadText, toCsv } from '../../lib/importers'
 import { timeAgo } from '../../team/logic'
 import { useBu } from '../BuContext'
 import { outOf } from '../../employee/logic'
+import { exportPeople, exportUnit } from '../exportPeople'
 import { STEPS_PER_PERSON, countStatuses, evalState, owes, progressOf, testDone } from '../logic'
 import type { BuPerson, PublishedBu } from '../types'
 
@@ -65,13 +65,7 @@ export function BuEmployees({ data }: { data: PublishedBu }) {
   const owing = rows.filter((p) => owes(p).length)
 
   const exportCsv = () => {
-    const head = ['Employee ID', 'Name', 'Email', 'Business unit', 'Function', 'Location', 'Reporting manager', 'Skip manager', 'Level', 'Self assessment', 'Objective test taken', 'Skills evaluated', 'Skills in evaluation', 'Steps done (out of 3)', 'Cleared', 'Gaps', 'Awaiting', 'Exception']
-    const body = rows.map((p) => {
-      const s = countStatuses(p)
-      return [p.employee.employeeId, p.employee.name, p.employee.email, p.employee.businessUnit, p.employee.function, p.employee.location, p.employee.manager, p.employee.skipManager, p.level, p.self, testDone(p) ? 'Yes' : 'No', p.validation.done, p.validation.total, progressOf(p).steps, s.cleared, s.gap, s.incomplete, p.employee.exception ?? ''].map(String)
-    })
-    const unit = filters.businessUnit || (data.scope.businessUnits.length === 1 ? data.scope.businessUnits[0] : 'all-units')
-    downloadText(`${data.scope.organization}-${unit}-skills-tracking.csv`.toLowerCase().replace(/\s+/g, '-'), toCsv([head, ...body]))
+    exportPeople(data, rows, exportUnit(data, filters.businessUnit))
     toast(`Exported ${rows.length} ${rows.length === 1 ? 'person' : 'people'}`)
   }
 
@@ -91,7 +85,7 @@ export function BuEmployees({ data }: { data: PublishedBu }) {
       action={
         <div className="btn-row">
           <Button size="sm" onClick={exportCsv} disabled={!rows.length}>
-            <Download size={14} /> Export CSV
+            <Download size={14} /> Export progress
           </Button>
           <Button size="sm" variant="primary" onClick={remindAll} disabled={!owing.length} title="Remind everyone listed who still has a self assessment or test to do">
             <Bell size={14} /> Remind {owing.length || ''}

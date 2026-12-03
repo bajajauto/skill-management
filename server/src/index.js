@@ -6,6 +6,7 @@ import { teamRouter } from './routes/team.js'
 import { buhrRouter } from './routes/buhr.js'
 import { skipRouter } from './routes/skip.js'
 import { ensureSeed } from './lib/demoSetup.js'
+import { loadSkipMapping } from './lib/skipMapping.js'
 
 const app = express()
 const PORT = Number(process.env.PORT ?? 3001)
@@ -28,5 +29,6 @@ app.use((err, _req, res, _next) => {
   res.status(err.status ?? 500).json({ error: err.expose ? err.message : 'Internal server error' })
 })
 
+await loadSkipMapping()
 if (await ensureSeed()) console.log('Seeded demo framework, questions and employee progress')
 app.listen(PORT, () => console.log(`API listening on http://localhost:${PORT}`))

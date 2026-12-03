@@ -2843,6 +2843,34 @@ a.btn {
   flex-direction: column;
   gap: 4px;
 }
+.skillcard-cols > section {
+  padding: 14px 16px;
+  border: 1px solid var(--tone-border);
+  border-left: 4px solid var(--tone);
+  border-radius: var(--radius-sm);
+  background: var(--tone-bg);
+}
+.skillcard-cols > section h3 {
+  color: var(--tone-ink);
+}
+.skillcard-cols > section h3 svg {
+  color: var(--tone);
+}
+.skillcard-cols li::marker {
+  color: var(--tone);
+}
+.skillcard-cols > [data-tone='strength'] {
+  --tone: #1f9d55;
+  --tone-ink: #176c3b;
+  --tone-bg: #f0faf4;
+  --tone-border: #cdebd9;
+}
+.skillcard-cols > [data-tone='develop'] {
+  --tone: #d98a0b;
+  --tone-ink: #8a5600;
+  --tone-bg: #fff8ec;
+  --tone-border: #f3dcae;
+}
 .skillcard-table {
   border: 1px solid var(--border);
 }
@@ -2877,7 +2905,8 @@ a.btn {
 /* Dashboard layout + participant card */
 .dash {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
+  /* Wide enough for the longest participant detail to sit on one line. */
+  grid-template-columns: minmax(0, 1fr) minmax(360px, max-content);
   gap: 18px;
   align-items: start;
 }
@@ -2885,7 +2914,7 @@ a.btn {
   position: sticky;
   top: 20px;
 }
-@media (max-width: 1100px) {
+@media (max-width: 1180px) {
   .dash {
     grid-template-columns: 1fr;
   }
@@ -2921,6 +2950,12 @@ a.btn {
   text-align: end;
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+/* One line per detail, so they all end at the same edge. Phones still wrap rather than overflow. */
+@media (min-width: 521px) {
+  .participant dd {
+    white-space: nowrap;
+  }
 }
 
 /* ------------------------------- Manager / team ------------------------------- */
@@ -3577,6 +3612,18 @@ a.segmented-item {
 .exception-list li > span:first-child {
   display: flex;
   flex-direction: column;
+}
+.exception-map li {
+  grid-template-columns: 1fr minmax(180px, 260px) auto auto;
+}
+@media (max-width: 760px) {
+  .exception-map li {
+    grid-template-columns: 1fr auto auto;
+  }
+  .exception-map li .input {
+    grid-column: 1 / -1;
+    order: 3;
+  }
 }
 
 /* Skill cards gallery */

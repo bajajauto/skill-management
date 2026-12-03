@@ -1,4 +1,6 @@
-import { ArrowLeft, Printer, Sparkles, Target } from 'lucide-react'
+import { ArrowLeft, Printer } from 'lucide-react'
+import { DevelopmentIcon } from '../DevelopmentIcon'
+import { StrengthIcon } from '../StrengthIcon'
 import { Button } from '../../components/ui'
 import { usePublishedMe } from '../MeContext'
 import { STATUS_COPY, fmtDate, managerScore, nameOf, summarize, testScore } from '../logic'
@@ -78,9 +80,9 @@ export function SkillCardView({ m, title, sub, back }: { m: PublishedMe; title: 
         </section>
 
         <div className="skillcard-cols">
-          <section>
+          <section data-tone="strength">
             <h3>
-              <Sparkles size={15} /> Strengths
+              <StrengthIcon size={44} /> Strengths
             </h3>
             {strengths.length ? (
               <ul>
@@ -92,9 +94,9 @@ export function SkillCardView({ m, title, sub, back }: { m: PublishedMe; title: 
               <p className="muted">{waiting === s.rows.length ? waitingText : 'Your strengths are taking shape. Each skill you clear will show up here.'}</p>
             )}
           </section>
-          <section>
+          <section data-tone="develop">
             <h3>
-              <Target size={15} /> Development areas
+              <DevelopmentIcon size={44} /> Development areas
             </h3>
             {devAreas.length ? (
               <ul>

@@ -3,6 +3,7 @@ import { readDoc, writeDoc } from '../storage.js'
 import { BUHRS } from '../lib/demoEmployee.js'
 import { buildSnapshot } from '../lib/employeeData.js'
 import { buildTracking, personInBu } from '../lib/buTracking.js'
+import { mapSkipManager, setSkipWaived } from '../lib/skipMapping.js'
 
 export const buhrRouter = Router()
 
@@ -42,4 +43,19 @@ buhrRouter.post('/remind', async (req, res) => {
   for (const m of managers) reminders[`mgr:${m}`] = at
   await writeDoc(reminderDoc(req.userId), reminders)
   res.json({ remindedAt: at, count: ids.length + managers.length })
+})
+
+// A person with no skip-level manager on record: the BU HR either maps one or lets the person through without.
+buhrRouter.post('/people/:empId/skip-manager', async (req, res) => {
+  if (!personInBu(req.userId, req.params.empId)) throw fail(404, 'That person is not in your business unit.')
+  const name = typeof req.body?.skipManager === 'string' ? req.body.skipManager.trim().replace(/\s+/g, ' ') : ''
+  if (!name || name.length > 120) throw fail(400, 'Enter the skip manager’s name.')
+  await mapSkipManager(req.params.empId, name, req.userId)
+  res.json({ ok: true })
+})
+
+buhrRouter.post('/people/:empId/skip-waiver', async (req, res) => {
+  if (!personInBu(req.userId, req.params.empId)) throw fail(404, 'That person is not in your business unit.')
+  await setSkipWaived(req.params.empId, req.body?.waived !== false, req.userId)
+  res.json({ ok: true })
 })

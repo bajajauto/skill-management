@@ -1,5 +1,6 @@
-import { X } from 'lucide-react'
-import { Button } from '../components/ui'
+import { Download, X } from 'lucide-react'
+import { Button, useToast } from '../components/ui'
+import { exportPeople, exportUnit } from './exportPeople'
 import { distinct, emptyFilters, type Filters } from './logic'
 import { useBu } from './BuContext'
 
@@ -38,5 +39,25 @@ export function FilterBar() {
         </Button>
       )}
     </div>
+  )
+}
+
+/** Downloads everyone the filters leave, with the level they are at and their progress in every part of the cycle. */
+export function ExportButton() {
+  const { data, filters, filtered } = useBu()
+  const toast = useToast()
+  if (!data?.published) return null
+  return (
+    <Button
+      variant="primary"
+      disabled={!filtered.length}
+      title="Download everyone shown, with the level they are at and their progress in every part of the cycle"
+      onClick={() => {
+        exportPeople(data, filtered, exportUnit(data, filters.businessUnit))
+        toast(`Exported ${filtered.length} ${filtered.length === 1 ? 'person' : 'people'}`)
+      }}
+    >
+      <Download size={15} /> Export progress
+    </Button>
   )
 }
