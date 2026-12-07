@@ -1,9 +1,12 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Pencil, Plus, Trash2, Upload } from 'lucide-react'
+import { Library, Pencil, Plus, Trash2, Upload } from 'lucide-react'
 import { useDispatch, useStore } from '../../store'
 import { Badge, Button, Card, ConfirmDialog, Dialog, Empty, Field, Segmented, SetupGuide, useToast } from '../../components/ui'
 import { ImportDialog } from '../../components/ImportDialog'
-import { downloadText, parseQuestionRows, questionTemplate } from '../../lib/importers'
+import { MultiSelect } from '../../components/MultiSelect'
+import { SavedQuestionnaire } from './SavedQuestionnaire'
+import { QUESTION_TEMPLATE_HEAD, parseQuestionRows } from '../../lib/importers'
+import { buildXlsx, downloadBlob } from '../../lib/xlsx'
 import { uid } from '../../lib/defaults'
 import type { Difficulty, Question } from '../../types'
 
@@ -18,10 +21,11 @@ export function Questions() {
   const skillName = (id: string | null) => skills.find((s) => s.id === id)?.name
   const levelName = (id: string | null) => config.levels.find((l) => l.id === id)?.name
 
-  const [filter, setFilter] = useState({ q: '', skill: '', level: '', diff: '', mapping: '' })
+  const [filter, setFilter] = useState<{ q: string; skill: string[]; level: string[]; diff: string[]; mapping: string }>({ q: '', skill: [], level: [], diff: [], mapping: '' })
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [edit, setEdit] = useState<Question | null>(null)
   const [importing, setImporting] = useState(false)
+  const [savedOpen, setSavedOpen] = useState(false)
   const [delIds, setDelIds] = useState<string[] | null>(null)
   const [bulk, setBulk] = useState<{ skillId: string; levelId: string } | null>(null)
   const [target, setTarget] = useState({ skillId: '', levelId: '' })
@@ -30,10 +34,10 @@ export function Questions() {
     const q = filter.q.trim().toLowerCase()
     return questions.filter(
       (x) =>
-        (!q || x.text.toLowerCase().includes(q) || x.topic.toLowerCase().includes(q)) &&
-        (!filter.skill || x.skillId === filter.skill) &&
-        (!filter.level || x.levelId === filter.level) &&
-        (!filter.diff || x.difficulty === filter.diff) &&
+        (!q || x.text.toLowerCase().includes(q) || x.topic.toLowerCase().includes(q) || (x.subSkill ?? '').toLowerCase().includes(q)) &&
+        (!filter.skill.length || (x.skillId !== null && filter.skill.includes(x.skillId))) &&
+        (!filter.level.length || (x.levelId !== null && filter.level.includes(x.levelId))) &&
+        (!filter.diff.length || filter.diff.includes(x.difficulty)) &&
         (!filter.mapping || (filter.mapping === 'unmapped' ? !x.skillId || !x.levelId : x.skillId && x.levelId)),
     )
   }, [questions, filter])
@@ -56,9 +60,13 @@ export function Questions() {
     explanation: '',
     difficulty: 'medium',
     topic: '',
-    skillId: filter.skill || null,
-    levelId: filter.level || null,
+    // A new question starts on the skill and level being filtered to, when that is just one of each.
+    skillId: filter.skill.length === 1 ? filter.skill[0] : null,
+    levelId: filter.level.length === 1 ? filter.level[0] : null,
     active: true,
+    subSkill: '',
+    type: 'MCQ',
+    score: 1,
   })
 
   return (
@@ -71,6 +79,9 @@ export function Questions() {
         description={`${questions.length} question${questions.length === 1 ? '' : 's'}${unmapped ? ` · ${unmapped} not yet mapped to a skill and level` : ''}`}
         action={
           <div className="btn-row">
+            <Button size="sm" onClick={() => setSavedOpen(true)}>
+              <Library size={14} /> Use saved questionnaire
+            </Button>
             <Button size="sm" onClick={() => setImporting(true)}>
               <Upload size={14} /> Upload file
             </Button>
@@ -82,9 +93,12 @@ export function Questions() {
       >
         {questions.length === 0 ? (
           <Empty title="No questions yet">
-            Upload your question bank using the template (difficulty, correct answer, question, options A–D, explanation, topic).
+            Upload your question bank using the template (skill, sub skill, question type, difficulty, question text, options A–D, key, answer explanation, score, topic).
             <div className="btn-row center">
-              <Button variant="primary" onClick={() => setImporting(true)}>
+              <Button variant="primary" onClick={() => setSavedOpen(true)}>
+                <Library size={14} /> Use saved questionnaire
+              </Button>
+              <Button onClick={() => setImporting(true)}>
                 <Upload size={14} /> Upload file
               </Button>
               <Button onClick={() => setEdit(newQuestion())}>Add manually</Button>
@@ -94,30 +108,16 @@ export function Questions() {
           <>
             <div className="filters">
               <input className="input" type="search" placeholder="Search questions or topics" aria-label="Search" value={filter.q} onChange={(e) => setFilter({ ...filter, q: e.target.value })} />
-              <select className="input" aria-label="Skill" value={filter.skill} onChange={(e) => setFilter({ ...filter, skill: e.target.value })}>
-                <option value="">All {config.labels.skill.toLowerCase()}s</option>
-                {skills.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-              <select className="input" aria-label="Level" value={filter.level} onChange={(e) => setFilter({ ...filter, level: e.target.value })}>
-                <option value="">All levels</option>
-                {config.levels.map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.name}
-                  </option>
-                ))}
-              </select>
-              <select className="input" aria-label="Difficulty" value={filter.diff} onChange={(e) => setFilter({ ...filter, diff: e.target.value })}>
-                <option value="">Any difficulty</option>
-                {DIFFS.map((d) => (
-                  <option key={d} value={d}>
-                    {cap(d)}
-                  </option>
-                ))}
-              </select>
+              <MultiSelect
+                label="Skill"
+                allLabel={`All ${config.labels.skill.toLowerCase()}s`}
+                noun={`${config.labels.skill.toLowerCase()}s`}
+                options={skills.map((x) => ({ value: x.id, label: x.name }))}
+                value={filter.skill}
+                onChange={(skill) => setFilter({ ...filter, skill })}
+              />
+              <MultiSelect label="Level" allLabel="All levels" noun="levels" options={config.levels.map((l) => ({ value: l.id, label: l.name }))} value={filter.level} onChange={(level) => setFilter({ ...filter, level })} />
+              <MultiSelect label="Difficulty" allLabel="Any difficulty" noun="difficulties" options={DIFFS.map((d) => ({ value: d, label: cap(d) }))} value={filter.diff} onChange={(diff) => setFilter({ ...filter, diff })} />
               <select className="input" aria-label="Mapping" value={filter.mapping} onChange={(e) => setFilter({ ...filter, mapping: e.target.value })}>
                 <option value="">Mapped &amp; unmapped</option>
                 <option value="unmapped">Unmapped only</option>
@@ -253,6 +253,7 @@ export function Questions() {
       </Dialog>
 
       <QuestionImport open={importing} onClose={() => setImporting(false)} />
+      <SavedQuestionnaire open={savedOpen} onClose={() => setSavedOpen(false)} />
     </div>
   )
 }
@@ -306,11 +307,11 @@ function QuestionImport({ open, onClose }: { open: boolean; onClose: () => void 
       title="Upload question bank"
       intro={
         <>
-          Uses the question bank template. A row's <strong>Topic</strong> (or an optional <strong>Skill</strong> column) is matched to your {config.labels.skill.toLowerCase()}s by name. Anything unmatched falls back to the defaults below, and you can
+          Uses the question bank template. A row's <strong>Skill</strong> (or, if that is blank, its <strong>Topic</strong>) is matched to your {config.labels.skill.toLowerCase()}s by name. Anything unmatched falls back to the defaults below, and you can
           remap later.
         </>
       }
-      onTemplate={() => downloadText('question-bank-template.csv', questionTemplate())}
+      onTemplate={() => downloadBlob('question-bank-template.xlsx', buildXlsx('Questions', [QUESTION_TEMPLATE_HEAD]))}
       extra={
         <div className="import-defaults">
           <p className="field-label">Default mapping for unmatched rows</p>
@@ -399,6 +400,24 @@ function QuestionDialog({ initial, onClose }: { initial: Question; onClose: () =
             options={DIFFS.map((d) => ({ value: d, label: `${cap(d)} (${config.scoring.weights[d]} pt)` }))}
           />
         </Field>
+        <div className="grid-2">
+          <Field label="Sub skill" htmlFor="q-sub">
+            <input id="q-sub" className="input" value={q.subSkill ?? ''} onChange={(e) => setQ({ ...q, subSkill: e.target.value })} />
+          </Field>
+          <Field label="Topic" htmlFor="q-topic">
+            <input id="q-topic" className="input" value={q.topic} onChange={(e) => setQ({ ...q, topic: e.target.value })} />
+          </Field>
+        </div>
+        <div className="grid-2">
+          <Field label="Question type" htmlFor="q-type">
+            <select id="q-type" className="input" value="MCQ" onChange={() => undefined}>
+              <option value="MCQ">MCQ</option>
+            </select>
+          </Field>
+          <Field label="Score" htmlFor="q-score" hint="Marks for a correct answer.">
+            <input id="q-score" className="input" type="number" min={1} step={1} value={q.score ?? 1} onChange={(e) => setQ({ ...q, score: Math.max(1, Number(e.target.value) || 1) })} />
+          </Field>
+        </div>
         <SkillLevelPicker value={{ skillId: q.skillId ?? '', levelId: q.levelId ?? '' }} onChange={(v) => setQ({ ...q, skillId: v.skillId || null, levelId: v.levelId || null })} />
       </div>
     </Dialog>

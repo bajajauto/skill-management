@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { readDoc, writeDoc } from '../storage.js'
+import { loadReminders, saveReminders } from '../repo/miscRepo.js'
 import { TEAMS } from '../lib/demoEmployee.js'
 import { realTeam } from '../lib/realData.js'
 import { assignedClusters, buildSnapshot, evaluationWindow, getEmployeeFramework, loadCalibrations, managerFromAnswers, saveValidations } from '../lib/employeeData.js'
@@ -21,7 +21,6 @@ teamRouter.use((req, _res, next) => {
 
 const hasSkipInput = (cals) => Object.keys(cals).length > 0
 
-const reminderDoc = (managerId) => `reminders/${managerId}`
 
 async function member(req, empId) {
   if (!req.team.includes(empId)) throw fail(404, 'That person is not in your team.')
@@ -30,14 +29,14 @@ async function member(req, empId) {
 
 // Team roster with everything needed for tracking. Answer keys are never part of a snapshot.
 teamRouter.get('/', async (req, res) => {
-  const reminders = (await readDoc(reminderDoc(req.userId))) ?? {}
+  const reminders = await loadReminders(req.userId)
   const members = await Promise.all(req.team.map(async (id) => ({ id, remindedAt: reminders[id] ?? null, snapshot: await buildSnapshot(id) })))
   res.json({ members })
 })
 
 teamRouter.get('/:empId', async (req, res) => {
   const id = await member(req, req.params.empId)
-  const reminders = (await readDoc(reminderDoc(req.userId))) ?? {}
+  const reminders = await loadReminders(req.userId)
   res.json({ id, remindedAt: reminders[id] ?? null, snapshot: await buildSnapshot(id) })
 })
 
@@ -96,8 +95,8 @@ teamRouter.put('/:empId/evaluation', async (req, res) => {
 // Demo: records that a reminder was sent. Delivery (email / in-app) is part of the notifications work.
 teamRouter.post('/:empId/remind', async (req, res) => {
   const empId = await member(req, req.params.empId)
-  const reminders = (await readDoc(reminderDoc(req.userId))) ?? {}
-  reminders[empId] = new Date().toISOString()
-  await writeDoc(reminderDoc(req.userId), reminders)
-  res.json({ remindedAt: reminders[empId] })
+  const reminders = await loadReminders(req.userId)
+  const remindedAt = new Date().toISOString()
+  await saveReminders(req.userId, [empId], remindedAt)
+  res.json({ remindedAt })
 })

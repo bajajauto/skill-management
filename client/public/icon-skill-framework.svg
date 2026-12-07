@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -5 1000 1000" width="360" height="360">
+  <defs>
+    <linearGradient id="green" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#63e3b0"/>
+      <stop offset="1" stop-color="#1fae7a"/>
+    </linearGradient>
+    <linearGradient id="purple" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#a98bfa"/>
+      <stop offset="1" stop-color="#6c48da"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#4a9dfb"/>
+      <stop offset="1" stop-color="#0a57d0"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- links from the person to the three skills -->
+  <path d="M370 355H225Q175 355 175 405V470M610 355H755Q805 355 805 405V470M490 420V690" fill="none" stroke="#8b6cf0" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- person -->
+  <circle cx="490" cy="112" r="94" fill="url(#green)"/>
+  <ellipse cx="478" cy="68" rx="54" ry="30" fill="url(#shine)"/>
+  <path d="M322 396C322 290 395 222 490 222S658 290 658 396Q658 446 608 446H372Q322 446 322 396Z" fill="url(#green)"/>
+  <ellipse cx="478" cy="272" rx="90" ry="36" fill="url(#shine)"/>
+
+  <!-- idea -->
+  <circle cx="175" cy="590" r="165" fill="url(#blue)"/>
+  <ellipse cx="160" cy="492" rx="102" ry="48" fill="url(#shine)"/>
+  <path d="M175 500C128 500 96 534 96 576C96 616 132 636 138 672H212C218 636 254 616 254 576C254 534 222 500 175 500Z" fill="#fff"/>
+  <rect x="142" y="686" width="66" height="22" rx="11" fill="#fff"/>
+  <rect x="154" y="716" width="42" height="18" rx="9" fill="#fff"/>
+
+  <!-- skill in practice -->
+  <circle cx="805" cy="590" r="165" fill="url(#green)"/>
+  <ellipse cx="790" cy="492" rx="102" ry="48" fill="url(#shine)"/>
+  <g stroke="#fff" stroke-width="42" stroke-linecap="round">
+    <path d="M805 504V676M719 590H891M744 529L866 651M866 529L744 651"/>
+  </g>
+  <circle cx="805" cy="590" r="68" fill="#fff"/>
+  <circle cx="805" cy="590" r="30" fill="#25b37e"/>
+
+  <!-- assessed -->
+  <circle cx="490" cy="805" r="170" fill="url(#purple)"/>
+  <ellipse cx="475" cy="704" rx="105" ry="50" fill="url(#shine)"/>
+  <path d="M412 808L468 862L574 752" fill="none" stroke="#fff" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

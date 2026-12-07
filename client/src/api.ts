@@ -86,6 +86,35 @@ export const cohortApi = {
   },
 }
 
+export interface SavedUpload {
+  id: number
+  /** 1 for the first upload of a kind, counting up in the order saved. */
+  version: number
+  /** A name the person gave this version; null shows it by its number. */
+  name: string | null
+  kind: string
+  fileName: string
+  uploadedBy: string
+  uploadedAt: string
+  sheets: number
+  records: number
+}
+
+/** What a saved upload is called: its name, or "v3" when it has none. */
+export const uploadTitle = (u: { name: string | null; version: number }) => u.name ?? `v${u.version}`
+
+export const uploadApi = {
+  /** Names a saved upload; an empty name goes back to its version number. Returns the name as kept. */
+  rename: (id: number, name: string) => json<{ ok: true; name: string | null }>(request(`/uploads/${id}`, send('PATCH', { name }))).then((r) => r.name),
+  list: (kind: string) => json<{ uploads: SavedUpload[] }>(request(`/uploads?kind=${encodeURIComponent(kind)}`)).then((r) => r.uploads),
+  /** One saved upload with its sheets: headings and rows as they were saved. */
+  get: (id: number) =>
+    json<{ upload: SavedUpload & { sheets: { name: string; headers: string[]; rows: unknown[][]; records: number }[] } }>(request(`/uploads/${id}`)).then((r) => r.upload),
+  /** Keeps the sheets as uploaded. Each has its headings, its rows and how many records it holds. */
+  save: (kind: string, fileName: string, sheets: { name: string; headers: string[]; rows: unknown[][]; records: number }[]) =>
+    json<{ id: number; records: number; version: number }>(request('/uploads', send('POST', { kind, fileName, sheets }))),
+}
+
 export const api = {
   async login(email: string, password: string): Promise<User> {
     return ((await (await request('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) })).json()) as { user: User }).user

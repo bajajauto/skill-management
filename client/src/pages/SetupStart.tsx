@@ -43,7 +43,7 @@ export function SetupStart() {
         <p className="muted">Start a new cohort, carry on with a draft, or open an existing live cohort to change it.</p>
       </header>
 
-      <div className="module-grid">
+      <div className="module-grid module-grid-setup">
         <button type="button" className="module-card" disabled={newCohort.busy} onClick={newCohort.start}>
           <span className="module-top">
             <span className="tile tile-3d" style={{ ['--tile' as string]: 'var(--tile-sage)' }}>

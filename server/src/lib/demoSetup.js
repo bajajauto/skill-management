@@ -1,7 +1,8 @@
 // Demo-only seed: a published framework, question bank and some starting progress for the demo employee.
 import { CYCLE, EMPLOYEES, percentToScore } from './demoEmployee.js'
 import { PER_SKILL_QUESTIONS } from './employeeData.js'
-import { readDoc, writeDoc } from '../storage.js'
+import { findEmployeeDoc, saveEmployeeDoc } from '../repo/employeeRepo.js'
+import { hasMeta, setMeta } from '../repo/miscRepo.js'
 import { LEVELS, defaultConfig, listCohorts, loadCohort, publishedFor, saveCohort } from './cohorts.js'
 
 const [B, I, A] = LEVELS.map((l) => l.id)
@@ -231,30 +232,26 @@ const clone = (x) => JSON.parse(JSON.stringify(x))
 export const DEMO_TEST_USER = 'u1'
 
 /**
- * First run: turn a pre-cohort single framework (the old setup document) into the BAL Powertrain cohort,
- * or seed the demo cohorts when there is nothing yet. Never overwrites cohorts that already exist.
+ * First run: seed the demo cohorts when there is nothing yet. Never overwrites cohorts that already exist.
  */
 export async function ensureSeed() {
   let seeded = false
   if (!(await listCohorts()).length) {
     const now = new Date().toISOString()
-    const old = await readDoc('setup')
-    const hasOld = old && (old.publication || old.nodes?.length || old.questions?.length)
-    const draft = hasOld ? { config: { ...old.config, organization: old.config?.organization || 'BAL', businessUnit: old.config?.businessUnit || 'Powertrain' }, nodes: old.nodes, questions: old.questions } : buildSeedSetup()
-    delete draft.config.department
+    const draft = buildSeedSetup()
     await saveCohort({
       id: 'bal-powertrain',
       createdAt: now,
       updatedAt: now,
       draft,
-      versions: !hasOld || old.publication ? [{ version: old?.publication?.version ?? 1, at: old?.publication?.at ?? now, state: clone(draft) }] : [],
+      versions: [{ version: 1, at: now, state: clone(draft) }],
     })
     // A second cohort that is still being set up, so the cohort list shows both states.
     await saveCohort({ id: 'bacl-sales', createdAt: new Date(Date.now() + 1000).toISOString(), updatedAt: now, draft: { config: defaultConfig('BACL', 'Sales'), nodes: [], questions: [] }, versions: [] })
     seeded = true
   }
   // One-time: a finished cohort so the Completed state has something to show. Deleting it later keeps it deleted.
-  if (!(await readDoc('meta/completed-demo'))) {
+  if (!(await hasMeta('completed-demo'))) {
     if (!(await loadCohort('baf-finance'))) {
       const draft = buildSeedSetup()
       draft.config.organization = 'BAF'
@@ -262,11 +259,11 @@ export async function ensureSeed() {
       const done = new Date(Date.now() - 20 * 86_400_000).toISOString()
       await saveCohort({ id: 'baf-finance', createdAt: new Date(Date.now() - 200 * 86_400_000).toISOString(), updatedAt: done, draft, versions: [{ version: 1, at: new Date(Date.now() - 120 * 86_400_000).toISOString(), state: clone(draft) }], closedAt: done })
     }
-    await writeDoc('meta/completed-demo', { at: new Date().toISOString() })
+    await setMeta('completed-demo')
   }
   // One-time: published frameworks for the other business units a BU HR looks after. They start from the same
   // template; Exports doesn't use CNC Machining, so its framework is a skill shorter.
-  if (!(await readDoc('meta/extra-bu-cohorts'))) {
+  if (!(await hasMeta('extra-bu-cohorts'))) {
     const extras = [
       { id: 'bal-commuter-motorcycles', unit: 'Commuter Motorcycles', drop: [] },
       { id: 'bal-exports', unit: 'Exports', drop: ['cnc'] },
@@ -281,7 +278,7 @@ export async function ensureSeed() {
       const now = new Date().toISOString()
       await saveCohort({ id: x.id, createdAt: now, updatedAt: now, draft, versions: [{ version: 1, at: now, state: clone(draft) }] })
     }
-    await writeDoc('meta/extra-bu-cohorts', { at: new Date().toISOString() })
+    await setMeta('extra-bu-cohorts')
   }
 
   // People added to the demo later (e.g. the manager) get starting progress without touching anyone else's.
@@ -289,9 +286,9 @@ export async function ensureSeed() {
     const fw = await publishedFor(profile)
     if (!fw?.state.nodes?.some((n) => n.id === 'sk-cnc')) continue
     const meta = { cohortId: fw.cohortId, version: fw.version, withTest: true }
-    const existing = seeded ? null : await readDoc(`employees/${userId}`)
+    const existing = seeded ? null : await findEmployeeDoc(userId)
     if (!existing) {
-      await writeDoc(`employees/${userId}`, buildSeedEmployeeDoc(fw.state, meta))
+      await saveEmployeeDoc(userId, buildSeedEmployeeDoc(fw.state, meta))
       continue
     }
     // The objective test used to be seeded as separate per-skill attempts. Swap just those for the combined test,
@@ -299,35 +296,35 @@ export async function ensureSeed() {
     const isOldSeed = (a) => typeof a.id === 'string' && a.id.startsWith('seed-attempt-') && a.skillId
     if (existing.attempts?.some(isOldSeed)) {
       existing.attempts = [...existing.attempts.filter((a) => !isOldSeed(a)), ...(meta.withTest ? seedTestAttempt(fw.state, meta) : [])]
-      await writeDoc(`employees/${userId}`, existing)
+      await saveEmployeeDoc(userId, existing)
     }
   }
 
   // One-time: add the high Maintenance & TPM self rating to demo logins that already have a document, so every
   // Reflection message (over, under, aligned, can't compare) shows for each of them. Existing ratings stay as they are.
-  if (!(await readDoc('meta/reflection-demo-cases'))) {
+  if (!(await hasMeta('reflection-demo-cases'))) {
     for (const userId of Object.keys(EMPLOYEES)) {
-      const doc = await readDoc(`employees/${userId}`)
+      const doc = await findEmployeeDoc(userId)
       if (doc && !doc.self?.submittedAt && !doc.self?.ratings?.['sk-tpm']) {
         doc.self = { ...doc.self, ratings: { ...doc.self?.ratings, 'sk-tpm': { rating: 3, comment: '' } } }
-        await writeDoc(`employees/${userId}`, doc)
+        await saveEmployeeDoc(userId, doc)
       }
     }
-    await writeDoc('meta/reflection-demo-cases', { at: new Date().toISOString() })
+    await setMeta('reflection-demo-cases')
   }
 
   // One-time: give the demo employee a finished test if they had none, so their skill card shows strengths and
   // development areas straight away. Anything they have started or taken themselves is left alone, and after a
   // reset (which clears the test on purpose) this does not run again.
-  if (!(await readDoc('meta/demo-employee-results'))) {
+  if (!(await hasMeta('demo-employee-results'))) {
     const profile = EMPLOYEES[DEMO_TEST_USER]
     const fw = await publishedFor(profile)
-    const doc = await readDoc(`employees/${DEMO_TEST_USER}`)
+    const doc = await findEmployeeDoc(DEMO_TEST_USER)
     if (fw && doc && !(doc.attempts ?? []).length) {
       doc.attempts = seedTestAttempt(fw.state, { cohortId: fw.cohortId, version: fw.version })
-      await writeDoc(`employees/${DEMO_TEST_USER}`, doc)
+      await saveEmployeeDoc(DEMO_TEST_USER, doc)
     }
-    await writeDoc('meta/demo-employee-results', { at: new Date().toISOString() })
+    await setMeta('demo-employee-results')
   }
   return seeded
 }

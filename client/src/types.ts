@@ -36,6 +36,12 @@ export interface Question {
   skillId: string | null
   levelId: string | null
   active: boolean
+  /** Sub-skill the question belongs to, as written in the question bank file. */
+  subSkill?: string
+  /** Only multiple choice is supported. */
+  type?: 'MCQ'
+  /** Marks for a correct answer. */
+  score?: number
 }
 
 /** Percent bands that convert to a 1-4 score (1 and 2 Basic, 3 Intermediate, 4 Advanced). 0 is reserved for "not assessed". */

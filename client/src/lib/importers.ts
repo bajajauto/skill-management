@@ -2,7 +2,7 @@ import { readSheet } from 'read-excel-file/browser'
 import type { Config, Difficulty, Question, SkillNode } from '../types'
 import { uid } from './defaults'
 
-type Row = (string | number | boolean | Date | null | undefined)[]
+export type Row = (string | number | boolean | Date | null | undefined)[]
 
 const str = (v: Row[number]) => (v == null ? '' : String(v).trim())
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
@@ -173,16 +173,19 @@ export interface QuestionImportOptions {
 export function parseQuestionRows(rows: Row[], opts: QuestionImportOptions): ImportResult<Question> {
   const out: ImportResult<Question> = { items: [], errors: [], warnings: [] }
   const map = mapColumns(rows, {
+    skill: ['skill', 'skillname', 'skillcluster'],
+    subSkill: ['subskill', 'subtopic'],
+    type: ['qstype', 'questiontype', 'questiontypemcq'],
     text: ['questiontext', 'question'],
     a: ['optiona', 'a'],
     b: ['optionb', 'b'],
     c: ['optionc', 'c'],
     d: ['optiond', 'd'],
-    correct: ['correctanswer', 'answer', 'correct'],
+    correct: ['key', 'correctanswer', 'correctanswerabcd', 'correctoptionabcd', 'correctoption', 'answer', 'correct'],
     difficulty: ['difficultylevel', 'difficulty'],
+    score: ['score', 'marks'],
     explanation: ['answerexplanation', 'explanation'],
-    topic: ['topic'],
-    skill: ['skill', 'skillcluster'],
+    topic: ['topic', 'topics'],
     level: ['level', 'proficiencylevel'],
   })
   if (!map || map.cols.text === undefined) {
@@ -219,6 +222,12 @@ export function parseQuestionRows(rows: Row[], opts: QuestionImportOptions): Imp
     }
     if (!correct) out.warnings.push(`Row ${line}: no valid correct answer (A-D).`)
 
+    const typeText = cell(row, 'type')
+    if (typeText && typeText.toUpperCase() !== 'MCQ') out.warnings.push(`Row ${line}: question type "${typeText}" is not supported, treated as MCQ.`)
+    const scoreText = cell(row, 'score')
+    const score = scoreText === '' ? 1 : Number(scoreText)
+    if (scoreText !== '' && !(score > 0)) out.warnings.push(`Row ${line}: score "${scoreText}" is not a positive number, defaulted to 1.`)
+
     const topic = cell(row, 'topic')
     const skillText = cell(row, 'skill') || topic
     const skillId = skillByName.get(norm(skillText)) ?? opts.defaultSkillId
@@ -236,6 +245,9 @@ export function parseQuestionRows(rows: Row[], opts: QuestionImportOptions): Imp
       skillId: skillId ?? null,
       levelId: levelId ?? null,
       active: true,
+      subSkill: cell(row, 'subSkill'),
+      type: 'MCQ',
+      score: score > 0 ? score : 1,
     })
   }
   if (!out.items.length && !out.errors.length) out.errors.push('No question rows found in this file.')
@@ -270,8 +282,5 @@ export function skillTemplate(config: Config): string {
   ])
 }
 
-export const questionTemplate = () =>
-  toCsv([
-    ['Difficulty Level', 'Correct Answer', 'Question Text', 'Option (A)', 'Option (B)', 'Option (C)', 'Option (D)', 'Answer Explanation', 'Topic'],
-    ['Easy', 'B', 'What does a work offset define?', 'Tool length', 'Part zero position', 'Spindle speed', 'Coolant flow', 'Offsets locate part zero.', 'Machining Operations'],
-  ])
+/** The columns of the question bank file, in order. The file is blank apart from these headings. */
+export const QUESTION_TEMPLATE_HEAD = ['Skill', 'Sub Skill', 'Qs Type', 'Difficulty Level', 'Question text', 'Option A', 'Option B', 'Option C', 'Option D', 'Key', 'Answer explanation', 'Score', 'Topic']

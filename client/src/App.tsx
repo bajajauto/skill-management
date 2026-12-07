@@ -10,6 +10,8 @@ import { useNewCohort } from './cohorts/useNewCohort'
 import { SetupStart } from './pages/SetupStart'
 import { Home } from './pages/Home'
 import { Cohorts, type CohortView } from './pages/Cohorts'
+import { Uploads, UploadsHome } from './pages/Uploads'
+import { KINDS } from './lib/masterUpload'
 import { ADMIN_SECTIONS, TdAdmin } from './pages/TdAdmin'
 import type { AdminSection } from './types'
 
@@ -19,13 +21,14 @@ const COHORT_VIEWS: { key: CohortView; label: string; icon: LucideIcon }[] = [
   { key: 'manage', label: 'Manage Cohorts', icon: Settings2 },
 ]
 
-type Route = { page: 'home' } | { page: 'start' } | { page: 'cohorts'; view: CohortView } | { page: 'admin'; section: AdminSection }
+type Route = { page: 'home' } | { page: 'start' } | { page: 'uploads'; kind: string | null } | { page: 'cohorts'; view: CohortView } | { page: 'admin'; section: AdminSection }
 
 /** Hash routes: #/, #/admin/<section> (Skill Framework Setup) and #/admin/cohorts/<all|drafts|manage|new>. */
 function parseHash(): Route {
   const [page, second, third] = location.hash.replace(/^#\/?/, '').split('/')
   if (page !== 'admin') return { page: 'home' }
   if (second === 'start') return { page: 'start' }
+  if (second === 'uploads') return { page: 'uploads', kind: KINDS.find((k) => k.id === third)?.id ?? null }
   if (second === 'cohorts') return { page: 'cohorts', view: COHORT_VIEWS.find((v) => v.key === third)?.key ?? 'all' }
   return { page: 'admin', section: ADMIN_SECTIONS.find((s) => s.key === second)?.key ?? 'overview' }
 }
@@ -74,6 +77,12 @@ function Shell({ user, onSignOut }: { user: User; onSignOut: () => void }) {
             <AppIcon name="home" size={30} />
             Home
           </a>
+          {isAdmin && (
+            <a href="#/admin/uploads" className="nav-item nav-group-title" data-active={route.page === 'uploads'}>
+              <AppIcon name="skills" size={30} />
+              Data Uploads
+            </a>
+          )}
           {isAdmin && (
             <a href="#/admin/start" className="nav-item nav-group-title" data-active={route.page === 'admin' || route.page === 'start'}>
               <AppIcon name="skill-framework" size={30} />
@@ -125,6 +134,7 @@ function Shell({ user, onSignOut }: { user: User; onSignOut: () => void }) {
       <main className="main">
         {(route.page === 'home' || !isAdmin) && <Home />}
         {route.page === 'start' && isAdmin && <SetupStart />}
+        {route.page === 'uploads' && isAdmin && (route.kind ? <Uploads key={route.kind} kind={route.kind} /> : <UploadsHome />)}
         {route.page === 'cohorts' && isAdmin && <Cohorts view={route.view} />}
         {route.page === 'admin' && isAdmin && state && <TdAdmin section={route.section} onNavigate={(s) => (location.hash = `/admin/${s}`)} />}
         {route.page === 'admin' && isAdmin && !state && (

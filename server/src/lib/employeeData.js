@@ -1,4 +1,4 @@
-import { readDoc, writeDoc } from '../storage.js'
+import { findEmployeeDoc, loadCalibrationRecords, loadEvaluations, saveCalibrationRecords, saveEmployeeDoc, saveEvaluations } from '../repo/employeeRepo.js'
 import { SCORE_NAMES, SELF_NAMES, publishedFor } from './cohorts.js'
 import { normalizeEvidence } from './evidence.js'
 import { CYCLE, EMPLOYEES, PREVIOUS_CYCLE, PEOPLE, demoManager, demoPrevious, percentToScore, profileOf, rand } from './demoEmployee.js'
@@ -51,12 +51,11 @@ export const blankDoc = () => ({
   attempts: [],
   reflection: { proud: '', focus: '', support: '', savedAt: null },
 })
-const docName = (id) => `employees/${id}`
-export const loadDoc = async (id) => ({ ...blankDoc(), ...((await readDoc(docName(id))) ?? {}) })
-export const saveDoc = (id, doc) => writeDoc(docName(id), doc)
+export const loadDoc = async (id) => ({ ...blankDoc(), ...((await findEmployeeDoc(id)) ?? {}) })
+export const saveDoc = (id, doc) => saveEmployeeDoc(id, doc)
 
-export const loadValidations = async (empId) => (await readDoc(`validations/${empId}`)) ?? {}
-export const saveValidations = (empId, v) => writeDoc(`validations/${empId}`, v)
+export const loadValidations = (empId) => loadEvaluations(empId)
+export const saveValidations = (empId, v) => saveEvaluations(empId, v)
 
 /** A fingerprint of the manager's answers on a skill's tasks, so a calibration knows what it was made against. */
 export const calSignature = (taskIds, marks) => taskIds.map((id) => marks[id] ?? '').join(',')
@@ -66,8 +65,8 @@ export const calSignature = (taskIds, marks) => taskIds.map((id) => marks[id] ??
  * manager's Yes / No / N/A on each task. It only counts while the manager's answers are still the ones it was made
  * against (`basedOn`); if the manager revises their evaluation, their new answers flow through until it is calibrated again.
  */
-export const loadCalibrations = async (empId) => (await readDoc(`calibrations/${empId}`)) ?? {}
-export const saveCalibrations = (empId, v) => writeDoc(`calibrations/${empId}`, v)
+export const loadCalibrations = (empId) => loadCalibrationRecords(empId)
+export const saveCalibrations = (empId, v) => saveCalibrationRecords(empId, v)
 
 /** An attempt as the browser sees it. The score is worked out again from the percentage on the bands in force. */
 export const publicAttempt = (a, bands) => ({

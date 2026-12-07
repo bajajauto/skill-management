@@ -188,3 +188,6 @@ const cells = withResults.reduce((n, p) => n + Object.keys(p.results).length, 0)
 console.log(`Cohort ${id}: ${organization} · ${businessUnit}, ${skills.size} skills across ${new Set([...skills.values()].map((s) => s.jobProfile)).size} job profiles`)
 console.log(`${withResults.length} people with results, ${nameOnly} manager profiles without results, ${real.filter((p) => p.reports.length).length} managers with a team`)
 console.log(`${cells} skill results: ${blank((r) => r.manager)} without a manager score, ${blank((r) => r.test)} without a test score`)
+
+const { closePool } = await import('../src/db.js')
+await closePool()

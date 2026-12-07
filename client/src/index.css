@@ -1480,44 +1480,24 @@ textarea.input {
 .module-card-disabled {
   background: color-mix(in srgb, var(--surface) 70%, var(--surface-2));
 }
-.module-grid > :nth-child(1) {
-  border-color: #2869b7;
-  background: linear-gradient(145deg, #173b75, #2768b8);
+/* Home: solid tiles coloured by status. Available modules are all the same blue. */
+.module-grid-home > .module-card {
+  --mc-from: #3873bb;
+  --mc-to: #1f5499;
+  border-color: var(--mc-to);
+  background: linear-gradient(145deg, var(--mc-from), var(--mc-to));
   color: #fff;
 }
-.module-grid > :nth-child(2) {
-  background: linear-gradient(145deg, var(--surface) 58%, var(--tint-blue));
-}
-.module-grid > :nth-child(3) {
-  background: linear-gradient(145deg, var(--surface) 58%, #f7f1e8);
-}
-.module-grid > :nth-child(4) {
-  background: linear-gradient(145deg, var(--surface) 58%, var(--tint-purple));
-}
-.module-grid > :nth-child(1) .module-title,
-.module-grid > :nth-child(1) .module-description,
-.module-grid > :nth-child(1) .module-action {
-  color: #fff;
-}
-.module-grid > :nth-child(1) .tile {
-  background: rgb(255 255 255 / 16%);
-  color: #fff;
-}
-.module-grid > :nth-child(1) .module-status {
-  background: rgb(255 255 255 / 92%);
-  color: #20599d;
-}
-.module-grid > :nth-child(2) .module-title {
-  color: #285f9d;
-}
-.module-grid > :nth-child(3) .module-title {
-  color: #287a59;
-}
-.module-grid > :nth-child(4) .module-title {
-  color: #70559b;
-}
-.module-card-disabled .module-action {
-  color: var(--muted);
+.module-grid-home > .module-card .module-title,
+.module-grid-home > .module-card .module-description,
+.module-grid-home > .module-card .module-action { color: #fff; }
+.module-grid-home > .module-card .module-description { color: rgb(255 255 255 / 90%); }
+.module-grid-home > .module-card .tile { background: rgb(255 255 255 / 16%); }
+.module-grid-home > .module-card .module-status { background: rgb(255 255 255 / 92%); color: var(--mc-to); }
+/* Coming soon: all in one muted slate, so status reads from the colour. */
+.module-grid-home > .module-card-disabled {
+  --mc-from: #7b86a0;
+  --mc-to: #5d6882;
 }
 @media (hover: hover) and (pointer: fine) {
   a.module-card:hover {
@@ -1527,9 +1507,7 @@ textarea.input {
   }
 }
 @media (max-width: 700px) {
-  .module-grid {
-    grid-template-columns: 1fr;
-  }
+  .module-grid { grid-template-columns: 1fr; }
 }
 .hero {
   display: flex;
@@ -4830,4 +4808,181 @@ button.module-card {
 }
 .manage-table tbody tr:hover .manage-go {
   color: var(--accent);
+}
+
+/* Home: the icon sits large on the right of each tile. */
+.module-grid-home > .module-card {
+  position: relative;
+  overflow: hidden;
+}
+.module-grid-home .module-top {
+  align-items: flex-start;
+}
+/* The text starts right under the status pill; the lines beside the icon are shortened so they never run under it. */
+.module-grid-home .module-top + span::before {
+  content: '';
+  float: right;
+  width: 120px;
+  height: 84px;
+}
+.module-icon-right {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  width: 104px;
+  height: 104px;
+  filter: drop-shadow(0 10px 12px rgb(10 20 50 / 28%));
+}
+.module-grid-home .module-description {
+  max-width: 100%;
+  text-align: justify;
+  hyphens: auto;
+}
+
+/* A page heading inside the page lines up with the content below it instead of centring on its own text. */
+.page > .page-head {
+  align-self: stretch;
+  margin-inline: 0;
+  max-width: none;
+}
+
+/* Skill Framework Setup: a deep-blue first card, the rest softly tinted. */
+.module-grid-setup > :nth-child(1) {
+  border-color: #2869b7;
+  background: linear-gradient(145deg, #173b75, #2768b8);
+  color: #fff;
+}
+.module-grid-setup > :nth-child(2) {
+  background: linear-gradient(145deg, var(--surface) 58%, var(--tint-blue));
+}
+.module-grid-setup > :nth-child(3) {
+  background: linear-gradient(145deg, var(--surface) 58%, #f7f1e8);
+}
+.module-grid-setup > :nth-child(1) .module-title,
+.module-grid-setup > :nth-child(1) .module-description,
+.module-grid-setup > :nth-child(1) .module-action {
+  color: #fff;
+}
+.module-grid-setup > :nth-child(1) .tile {
+  background: rgb(255 255 255 / 16%);
+  color: #fff;
+}
+.module-grid-setup > :nth-child(2) .module-title {
+  color: #285f9d;
+}
+.module-grid-setup > :nth-child(3) .module-title {
+  color: #287a59;
+}
+
+/* Multi-select dropdown used by the question bank filters. */
+.multi {
+  position: relative;
+  min-width: 0;
+}
+.multi-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: start;
+  cursor: pointer;
+}
+.multi-btn[data-active='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.multi-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.multi-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 100%;
+  width: max-content;
+  max-width: 320px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: 0 10px 28px rgb(20 30 60 / 16%);
+}
+.multi-list {
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 4px;
+}
+.multi-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.multi-opt:hover {
+  background: var(--surface-2);
+}
+.multi-opt-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.multi-box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface);
+  color: #fff;
+}
+.multi-opt[data-on='true'] .multi-box {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.multi-empty {
+  margin: 0;
+  padding: 8px 10px;
+}
+.multi-clear {
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 650;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* Data uploads uses the Home tiles as they are, in deep green and gold (deep enough for white text), alternating like
+   a checkerboard. */
+.module-grid-uploads > .module-card {
+  --mc-from: #35946b;
+  --mc-to: #1f7050;
+}
+.module-grid-uploads > :nth-child(4n + 2),
+.module-grid-uploads > :nth-child(4n + 3) {
+  --mc-from: #b4870f;
+  --mc-to: #8d6706;
+}
+/* The text sits beside the icon: one column of the same width on every line, justified. */
+.module-grid-uploads .module-top + span {
+  padding-right: 112px;
+}
+.module-grid-uploads .module-top + span::before {
+  content: none;
 }

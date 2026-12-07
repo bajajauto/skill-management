@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { readDoc, writeDoc } from '../storage.js'
+import { loadReminders, saveReminders } from '../repo/miscRepo.js'
 import { BUHRS } from '../lib/demoEmployee.js'
 import { buildSnapshot } from '../lib/employeeData.js'
 import { buildTracking, personInBu } from '../lib/buTracking.js'
@@ -17,11 +17,9 @@ buhrRouter.use((req, _res, next) => {
   next()
 })
 
-const reminderDoc = (id) => `reminders/${id}`
-
 // Whole-business-unit tracking, one compact row per person.
 buhrRouter.get('/tracking', async (req, res) => {
-  res.json(await buildTracking(req.userId, (await readDoc(reminderDoc(req.userId))) ?? {}))
+  res.json(await buildTracking(req.userId, await loadReminders(req.userId)))
 })
 
 // Full detail for one person in the business unit (read-only).
@@ -37,11 +35,8 @@ buhrRouter.post('/remind', async (req, res) => {
   const managers = Array.isArray(req.body?.managers) ? req.body.managers.filter((x) => typeof x === 'string') : []
   if (!ids.length && !managers.length) throw fail(400, 'Choose who to remind.')
   for (const id of ids) if (!personInBu(req.userId, id)) throw fail(404, 'That person is not in your business unit.')
-  const reminders = (await readDoc(reminderDoc(req.userId))) ?? {}
   const at = new Date().toISOString()
-  for (const id of ids) reminders[id] = at
-  for (const m of managers) reminders[`mgr:${m}`] = at
-  await writeDoc(reminderDoc(req.userId), reminders)
+  await saveReminders(req.userId, [...ids, ...managers.map((m) => `mgr:${m}`)], at)
   res.json({ remindedAt: at, count: ids.length + managers.length })
 })
 

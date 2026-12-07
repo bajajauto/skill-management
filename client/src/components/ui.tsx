@@ -15,7 +15,9 @@ import { Check, X } from 'lucide-react'
 export type AppIconName = 'home' | 'skill-framework' | 'talent-insights' | 'assessment-cycles' | 'learning-actions' | 'framework' | 'skills' | 'questions' | 'scoring' | 'publish' | 'validation' | 'department'
 
 export function AppIcon({ name, size = 28, className = '' }: { name: AppIconName; size?: number; className?: string }) {
-  return <img className={`app-icon ${className}`} src={`/icon-${name}.png`} width={size} height={size} alt="" aria-hidden />
+  // Skill framework is drawn as an SVG; the others are PNG artwork.
+  const file = name === 'skill-framework' ? `${name}.svg` : `${name}.png`
+  return <img className={`app-icon ${className}`} src={`/icon-${file}`} width={size} height={size} alt="" aria-hidden />
 }
 
 /* --------------------------------- Buttons --------------------------------- */

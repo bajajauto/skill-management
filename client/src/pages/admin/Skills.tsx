@@ -4,7 +4,7 @@ import { useDerived, useDispatch, useStore } from '../../store'
 import { Badge, Button, Card, ConfirmDialog, Dialog, Empty, Field, SetupGuide, Toggle } from '../../components/ui'
 import { ImportDialog } from '../../components/ImportDialog'
 import { downloadText, parseSkillRows, skillTemplate } from '../../lib/importers'
-import { childTypeOf, uid } from '../../lib/defaults'
+import { childTypeOf, nodeTypesFor, uid } from '../../lib/defaults'
 import type { SkillNode } from '../../types'
 
 interface EditTarget {
@@ -213,12 +213,53 @@ function NodeDialog({ target, onClose }: { target: EditTarget; onClose: () => vo
   const [node, setNode] = useState(target.node)
   const rated = node.type === config.ratedAt
   const label = config.labels[node.type]
-  const valid = node.name.trim().length > 0 && (!rated || node.levelId)
+
+  // A new skill (or sub-skill) is added together with every tier beneath it in the structure chosen in the Framework step:
+  // each tier is asked for by name, and the description and proficiency level are asked for once, for the tier that gets rated.
+  const chain = nodeTypesFor(config.structure)
+  const below = target.isNew ? chain.slice(chain.indexOf(node.type) + 1) : []
+  const withTiers = below.length > 0
+  const [names, setNames] = useState<Record<string, string>>({})
+  const ratedLabel = config.labels[config.ratedAt]
+
+  // Every item needs a proficiency level. An older item saved without one can still be edited, but it can't be cleared again.
+  const needsLevel = target.isNew || rated
+  const valid = withTiers
+    ? node.name.trim().length > 0 && below.every((t) => (names[t] ?? '').trim().length > 0) && !!node.levelId
+    : node.name.trim().length > 0 && (!needsLevel || !!node.levelId)
 
   const save = () => {
-    dispatch({ type: 'node/save', node: { ...node, name: node.name.trim() } })
+    if (!withTiers) {
+      dispatch({ type: 'node/save', node: { ...node, name: node.name.trim() } })
+      return onClose()
+    }
+    // The description and level go on the tier that gets rated; the others carry just their name.
+    const detail = { description: node.description, levelId: node.levelId }
+    const blank = { description: '', levelId: null }
+    dispatch({ type: 'node/save', node: { ...node, name: node.name.trim(), ...(node.type === config.ratedAt ? detail : blank) } })
+    let parentId = node.id
+    for (const t of below) {
+      const child: SkillNode = { id: uid(), type: t, parentId, name: names[t].trim(), critical: false, ...(t === config.ratedAt ? detail : blank) }
+      dispatch({ type: 'node/save', node: child })
+      parentId = child.id
+    }
     onClose()
   }
+
+  const levelField = (
+    <Field label="Proficiency level" hint={withTiers ? `Required: the level the ${ratedLabel.toLowerCase()} is rated at.` : rated ? 'Required: this is the level items are rated at.' : 'Required.'} htmlFor="node-level">
+      <select id="node-level" className="input" value={node.levelId ?? ''} required onChange={(e) => setNode({ ...node, levelId: e.target.value || null })}>
+        <option value="" disabled>
+          Select a level
+        </option>
+        {config.levels.map((l) => (
+          <option key={l.id} value={l.id}>
+            {l.name}
+          </option>
+        ))}
+      </select>
+    </Field>
+  )
 
   return (
     <Dialog
@@ -243,21 +284,8 @@ function NodeDialog({ target, onClose }: { target: EditTarget; onClose: () => vo
           if (valid) save()
         }}
       >
-        <Field label="Name" htmlFor="node-name">
+        <Field label={withTiers ? `${label} name` : 'Name'} htmlFor="node-name">
           <input id="node-name" className="input" autoFocus value={node.name} onChange={(e) => setNode({ ...node, name: e.target.value })} />
-        </Field>
-        <Field label="Expected proficiency description" htmlFor="node-desc">
-          <textarea id="node-desc" className="input" rows={3} value={node.description} onChange={(e) => setNode({ ...node, description: e.target.value })} />
-        </Field>
-        <Field label="Proficiency level" hint={rated ? 'Required: this is the level items are rated at.' : 'Optional at this tier.'} htmlFor="node-level">
-          <select id="node-level" className="input" value={node.levelId ?? ''} onChange={(e) => setNode({ ...node, levelId: e.target.value || null })}>
-            <option value="">{rated ? 'Select a level' : 'None'}</option>
-            {config.levels.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.name}
-              </option>
-            ))}
-          </select>
         </Field>
         {node.type === 'skill' && (
           <div className="row-between">
@@ -268,9 +296,17 @@ function NodeDialog({ target, onClose }: { target: EditTarget; onClose: () => vo
             <Toggle label="Critical skill" checked={node.critical} onChange={(critical) => setNode({ ...node, critical })} />
           </div>
         )}
+        {below.map((t) => (
+          <Field key={t} label={`${config.labels[t]} name`} htmlFor={`tier-name-${t}`}>
+            <input id={`tier-name-${t}`} className="input" value={names[t] ?? ''} onChange={(e) => setNames({ ...names, [t]: e.target.value })} />
+          </Field>
+        ))}
+        <Field label="Expected proficiency description" hint={withTiers ? `Describes the ${ratedLabel.toLowerCase()}.` : undefined} htmlFor="node-desc">
+          <textarea id="node-desc" className="input" rows={3} value={node.description} onChange={(e) => setNode({ ...node, description: e.target.value })} />
+        </Field>
+        {levelField}
         <button type="submit" hidden />
       </form>
     </Dialog>
   )
 }
-

@@ -1,7 +1,7 @@
 // A cohort is one organization + business unit with its own skill framework.
 // It keeps a working draft and an append-only list of published versions, so a published
 // version never changes underneath employees until the next version is published.
-import { deleteDoc, listDocs, readDoc, writeDoc } from '../storage.js'
+import { cohortIds, deleteCohortRow, listAllCohorts, loadCohortRow, saveCohort as storeCohort } from '../repo/cohortRepo.js'
 
 export const ORGANIZATIONS = ['BAL', 'BACL', 'BATL', 'BAF']
 
@@ -48,7 +48,6 @@ export const defaultConfig = (organization, businessUnit) => ({
 })
 
 const fail = (status, message) => Object.assign(new Error(message), { status, expose: true })
-const docName = (id) => `cohorts/${id}`
 const clone = (x) => JSON.parse(JSON.stringify(x))
 const norm = (s) => String(s ?? '').trim().toLowerCase()
 
@@ -93,15 +92,15 @@ function normalizeCohort(c) {
   }
   return c
 }
-export const loadCohort = async (id) => normalizeCohort(await readDoc(docName(id)))
+export const loadCohort = async (id) => normalizeCohort(await loadCohortRow(id))
 export async function saveCohort(c) {
   c.updatedAt = new Date().toISOString()
-  await writeDoc(docName(c.id), c)
+  await storeCohort(c)
 }
 
 export async function listCohorts() {
-  const all = await Promise.all((await listDocs('cohorts')).map(loadCohort))
-  return all.filter(Boolean).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+  const all = (await listAllCohorts()).map(normalizeCohort)
+  return all.sort((a, b) => a.createdAt.localeCompare(b.createdAt))
 }
 
 export const latestVersion = (c) => c.versions.at(-1) ?? null
@@ -174,7 +173,7 @@ export async function createCohort({ organization, businessUnit }) {
   if (organization && !ORGANIZATIONS.includes(organization)) throw fail(400, 'Select a valid organization.')
   const bu = String(businessUnit ?? '').trim()
   const base = `${organization}-${bu}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'new-cohort'
-  const taken = new Set(await listDocs('cohorts'))
+  const taken = new Set(await cohortIds())
   let id = base
   for (let n = 2; taken.has(id); n++) id = `${base}-${n}`
   const now = new Date().toISOString()
@@ -215,13 +214,13 @@ export async function deleteCohort(id) {
   const c = await loadCohort(id)
   if (!c) throw fail(404, 'Cohort not found.')
   if (statusOf(c) === 'live') throw fail(409, 'Mark a live cohort completed before deleting it.')
-  await deleteDoc(docName(id))
+  await deleteCohortRow(id)
 }
 
 /** Removes drafts where no organization or business unit was chosen and nothing was added: they aren't worth keeping. */
 export async function discardBlankDrafts() {
   const blank = (await listCohorts()).map(summarize).filter((c) => c.status === 'draft' && !c.organization && !c.businessUnit && c.skills === 0 && c.questions === 0)
-  for (const c of blank) await deleteDoc(docName(c.id))
+  for (const c of blank) await deleteCohortRow(c.id)
   return blank.length
 }
 

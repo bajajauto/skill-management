@@ -142,7 +142,9 @@ function StepFooter({ section, onNavigate }: { section: AdminSection; onNavigate
     setBusy(false)
     // This step still has something to finish, so the next one stays closed.
     if (next && lockedSteps(state)[next.key]) {
-      toast('Saved. Finish this step to move on to the next.')
+      // Say what is still missing, so the step doesn't just seem stuck.
+      const blocker = validate(state).find((x) => x.area === section && x.severity === 'error')
+      toast(blocker ? `Saved. To move on: ${blocker.message}` : 'Saved. Finish this step to move on to the next.')
       return
     }
     toast(toPublish ? `Published version ${(state.publication?.version ?? 0) + 1}` : 'Saved')
