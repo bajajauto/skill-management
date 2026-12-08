@@ -1,4 +1,5 @@
 import type { AppState, AdminSection } from '../types'
+import { cycleErrors } from './cycle'
 import { evidenceError } from './evidence'
 
 export interface Issue {
@@ -68,10 +69,11 @@ export function validate(state: AppState): Issue[] {
 
   // Scoring
   const isDate = (d: string | undefined) => /^\d{4}-\d{2}-\d{2}$/.test(d ?? '')
-  if (!isDate(config.evaluationDeadline)) add('error', 'scoring', 'evaluation-deadline', 'Set the last day for manager evaluations.')
+  if (!isDate(config.evaluationDeadline)) add('error', 'deadlines', 'evaluation-deadline', 'Set the last day for manager evaluations.')
   else if (isDate(config.calibrationDeadline) && config.calibrationDeadline <= config.evaluationDeadline)
-    add('error', 'scoring', 'deadline-order', 'Skip-level calibration must close after manager evaluations do.')
-  if (!isDate(config.calibrationDeadline)) add('error', 'scoring', 'calibration-deadline', 'Set the last day for skip-level calibration.')
+    add('error', 'deadlines', 'deadline-order', 'Skip-level calibration must close after manager evaluations do.')
+  if (!isDate(config.calibrationDeadline)) add('error', 'deadlines', 'calibration-deadline', 'Set the last day for skip-level calibration.')
+  cycleErrors(config).forEach((message, i) => add('error', 'deadlines', `cycle-${i}`, message))
   const { manager, test, weights } = config.scoring
   for (const [label, b] of [['Manager', manager], ['Test', test]] as const)
     if (!(b.s1Max >= 0 && b.s1Max < b.s2Max && b.s2Max < b.s3Max && b.s3Max < 100))

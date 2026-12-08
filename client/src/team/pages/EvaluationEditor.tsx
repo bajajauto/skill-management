@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { ArrowLeft, Check } from 'lucide-react'
 import { teamApi } from '../../api'
 import { Button, Card, useToast } from '../../components/ui'
+import { useAutosave } from '../../components/useAutosave'
 import { fmtDate, nameOf, outOf } from '../../employee/logic'
 import { ScoreChip } from '../../employee/shared'
 import type { TaskAnswer } from '../../employee/types'
@@ -23,6 +24,17 @@ export function EvaluationEditor({ empId }: { empId: string }) {
   const [answers, setAnswers] = useState<Record<string, TaskAnswer>>(() => Object.assign({}, ...(snap?.clusters.map((c) => c.validation.answers) ?? [])))
   const [comments, setComments] = useState<Record<string, string>>(() => Object.fromEntries((snap?.clusters ?? []).map((c) => [c.id, c.validation.comment ?? ''])))
   const [busy, setBusy] = useState(false)
+  // Drafts save themselves. An evaluation already submitted doesn't, because saving it as a draft would withdraw it
+  // before the manager chose to.
+  const drafting = !!snap && snap.evaluation.open && snap.evaluationLocked !== true && snap.clusters.every((c) => c.validation.status !== 'submitted')
+  const autosave = useAutosave(
+    { answers, comments },
+    async (v) => {
+      const r = await teamApi.saveEvaluation(empId, v.answers, v.comments, false)
+      patch(empId, r.snapshot)
+    },
+    { enabled: drafting },
+  )
 
   const sections = useMemo(() => {
     if (!snap) return []
@@ -67,7 +79,9 @@ export function EvaluationEditor({ empId }: { empId: string }) {
   const save = async (submit: boolean) => {
     setBusy(true)
     try {
+      await autosave.pause()
       const r = await teamApi.saveEvaluation(empId, answers, comments, submit)
+      autosave.done()
       patch(empId, r.snapshot)
       if (submit) {
         toast(`Evaluation submitted for ${first}`)
@@ -76,6 +90,7 @@ export function EvaluationEditor({ empId }: { empId: string }) {
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Could not save', 'error')
     } finally {
+      autosave.resume()
       setBusy(false)
     }
   }
@@ -183,6 +198,12 @@ export function EvaluationEditor({ empId }: { empId: string }) {
       <div className="sticky-bar">
         <span className="muted">
           {outOf(answeredTasks, totalTasks)} tasks answered · {outOf(completeSections, sections.length)} sections complete
+          {!locked && (
+            <span role="status">
+              {' · '}
+              {autosave.status === 'error' ? 'not saved, retrying' : !autosave.dirty ? 'saved' : drafting ? 'saving…' : 'changes not saved yet'}
+            </span>
+          )}
         </span>
         <div className="btn-row">
           <Button disabled={locked || busy || answeredTasks === 0} onClick={() => save(false)}>

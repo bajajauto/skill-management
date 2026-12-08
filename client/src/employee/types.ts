@@ -169,6 +169,8 @@ export interface TestStart {
   /** Sections in order, one per skill. Questions come grouped by section. */
   sections: { id: string; name: string; count: number }[]
   questions: { id: string; skillId: string; text: string; options: string[] }[]
+  /** Answers already saved, when a test is resumed. */
+  answers: Record<string, string>
 }
 
 export interface ReviewItem {
@@ -179,8 +181,9 @@ export interface ReviewItem {
   options: string[]
   difficulty: 'easy' | 'medium' | 'hard'
   chosen: string | null
-  correct: string
-  isCorrect: boolean
+  /** Null (with `isCorrect`, and an empty explanation) while the answers are held back until the test deadline. */
+  correct: string | null
+  isCorrect: boolean | null
   explanation: string
 }
 
@@ -200,6 +203,8 @@ export interface TestResult {
   attempt: TestAttempt
   review: ReviewItem[]
   breakdown: SectionResult[]
+  /** The test deadline, after which correct answers are shown. Null when they are already visible. */
+  answersAfter: string | null
 }
 
 export interface TeamMember {

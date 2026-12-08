@@ -34,7 +34,7 @@ export function Framework() {
 
   return (
     <div className="stack">
-      <SetupGuide step="Step 1 of 5 · Define rules" title="Decide what your business unit will assess" icon="framework">
+      <SetupGuide step="Step 2 of 6 · Define rules" title="Decide what your business unit will assess" icon="framework">
         Select the organization and business unit, choose whether ratings happen at sub-skill or task level, define the rating scale managers will use, and confirm the proficiency levels expected in your skill matrix.
       </SetupGuide>
       <ReviewChoice area="framework" subject="framework settings" />

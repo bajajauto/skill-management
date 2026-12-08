@@ -85,5 +85,5 @@ export function TeamCardDetail({ id }: { id: string }) {
       </div>
     )
   }
-  return <SkillCardView m={m.snapshot} title={`${m.snapshot.employee.name}'s skill card`} sub="A one-page summary of strengths and development areas." back={{ href: '#/cards', label: 'Team skill cards' }} />
+  return <SkillCardView key={m.id} m={m.snapshot} empId={m.id} title={`${m.snapshot.employee.name}'s skill card`} sub="A one-page summary of strengths and development areas." back={{ href: '#/cards', label: 'Team skill cards' }} />
 }

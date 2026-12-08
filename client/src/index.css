@@ -149,6 +149,17 @@ button {
   font-weight: 600;
   transition: background-color 120ms ease, color 120ms ease;
 }
+.nav-art {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin: -4px;
+  background: currentColor;
+  mask: var(--art) center / contain no-repeat;
+}
+.nav-art-journey {
+  --art: url('/icon-development-journey.png');
+}
 .app-icon {
   display: block;
   flex: none;
@@ -303,6 +314,22 @@ button {
 .journey-step[aria-current='page'] {
   background: var(--accent-soft);
   color: var(--accent);
+}
+/* Setup has seven steps, so they sit closer together to stay on one line */
+.journey-setup {
+  gap: 2px;
+}
+.journey-setup .journey-step {
+  gap: 6px;
+  padding-inline: 7px;
+  font-size: 13.5px;
+}
+/* Five boxes across: icon above the words so the words have the full width */
+.admin-flow .flow-node {
+  flex-direction: column;
+  align-self: stretch;
+  justify-content: flex-start;
+  text-align: center;
 }
 /* Team tabs: each tab keeps its own soft colour behind it, and the open one deepens */
 .journey-tinted .journey-step {
@@ -1612,7 +1639,8 @@ textarea.input {
   margin-top: 22px;
 }
 .assessment-flow.admin-flow {
-  grid-template-columns: repeat(3, minmax(150px, 1fr) auto) minmax(150px, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr) auto) minmax(0, 1fr);
+  gap: 8px;
 }
 .flow-split {
   display: grid;
@@ -2590,6 +2618,9 @@ a.btn {
 }
 .review-opts li[data-state='correct'] {
   background: var(--good-soft);
+}
+.review-opts li[data-state='chosen'] {
+  background: var(--accent-soft);
 }
 .review-opts li[data-state='wrong'] {
   background: var(--bad-soft);
@@ -4985,4 +5016,124 @@ button.module-card {
 }
 .module-grid-uploads .module-top + span::before {
   content: none;
+}
+
+/* Saved uploads: search and favourites, and the view of what a version holds. */
+.viewer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.viewer-bar > * {
+  flex: 1 1 200px;
+}
+.viewer-bar > .btn {
+  flex: none;
+}
+.dialog-body .viewer-bar {
+  margin-bottom: 0;
+}
+.saved-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.saved-search > svg {
+  position: absolute;
+  inset-inline-start: 12px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.saved-search .input {
+  padding-inline-start: 36px;
+}
+.fav-btn[data-on='true'],
+.fav-btn[data-on='true']:hover:not(:disabled) {
+  color: #d69a00;
+}
+.viewer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.viewer-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.viewer-item li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+.viewer-item li[data-right='true'] {
+  color: var(--good);
+  font-weight: 600;
+}
+.viewer-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.viewer-table td {
+  min-width: 120px;
+  vertical-align: top;
+}
+/* Open sits with the row; Delete is larger, red and at the far end of it. */
+.saved-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 28px;
+}
+.delete-btn {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 8px;
+  background: var(--bad-soft);
+  color: #d13b32;
+}
+.delete-btn:hover:not(:disabled) {
+  background: #d13b32;
+  color: #fff;
+}
+
+/* Past results */
+.history-notes {
+  margin-top: 12px;
+}
+.history-notes summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+}
+.history-notes > div {
+  margin-top: 10px;
+}
+
+/* Picking an earlier cycle's skill card */
+.card-cycles {
+  margin-bottom: 16px;
+}
+.card-cycles label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.card-cycles .input {
+  width: auto;
+}
+@media print {
+  .card-cycles {
+    display: none;
+  }
 }

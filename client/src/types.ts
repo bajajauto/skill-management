@@ -78,7 +78,7 @@ export interface Reviewed {
   scoring: boolean
 }
 
-export type CohortDeadlines = Pick<Config, 'selfAssessmentDeadline' | 'testDeadline' | 'evaluationDeadline' | 'calibrationDeadline'>
+export type CohortDeadlines = Pick<Config, 'cycleStartDate' | 'cycleEndDate' | 'selfAssessmentDeadline' | 'testDeadline' | 'evaluationDeadline' | 'calibrationDeadline'>
 
 export interface Config {
   reviewed: Reviewed
@@ -101,6 +101,9 @@ export interface Config {
   /** Last day for the self assessment, and for starting the objective test. Empty means no deadline. */
   selfAssessmentDeadline: string
   testDeadline: string
+  /** The assessment cycle. After the end date the cohort counts as completed. */
+  cycleStartDate: string
+  cycleEndDate: string
   scoring: ScoringConfig
 }
 
@@ -117,7 +120,7 @@ export interface AppState {
   dirtySincePublish: boolean
 }
 
-export type AdminSection = 'overview' | 'framework' | 'skills' | 'questions' | 'scoring' | 'publish'
+export type AdminSection = 'overview' | 'deadlines' | 'framework' | 'skills' | 'questions' | 'scoring' | 'publish'
 
 
 export type CohortStatus = 'draft' | 'live' | 'completed'
@@ -136,5 +139,7 @@ export interface CohortSummary {
   questions: number
   updatedAt: string
   /** YYYY-MM-DD, or empty where no date is set. */
-  deadlines: Record<'selfAssessmentDeadline' | 'testDeadline' | 'evaluationDeadline' | 'calibrationDeadline', string>
+  deadlines: CohortDeadlines
+  /** The cycle's end date has passed, so it takes a later one to reopen. */
+  ended: boolean
 }

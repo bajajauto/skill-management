@@ -71,7 +71,7 @@ export function Questions() {
 
   return (
     <div className="stack">
-      <SetupGuide step="Step 3 of 5 · Build the question bank" title="Map knowledge questions to the framework" icon="questions">
+      <SetupGuide step="Step 4 of 6 · Build the question bank" title="Map knowledge questions to the framework" icon="questions">
         Upload or create objective questions, then map every active question to the correct skill and proficiency level. Resolve unmapped questions before publishing.
       </SetupGuide>
       <Card

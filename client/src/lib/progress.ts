@@ -1,10 +1,10 @@
 import type { AdminSection, AppState } from '../types'
 import { validate } from './validate'
 
-export type SetupArea = Extract<AdminSection, 'framework' | 'skills' | 'questions' | 'scoring'>
-export const SETUP_AREAS: SetupArea[] = ['framework', 'skills', 'questions', 'scoring']
+export type SetupArea = Extract<AdminSection, 'deadlines' | 'framework' | 'skills' | 'questions' | 'scoring'>
+export const SETUP_AREAS: SetupArea[] = ['deadlines', 'framework', 'skills', 'questions', 'scoring']
 
-const STEP_NAME: Record<SetupArea, string> = { framework: 'Framework', skills: 'Skills', questions: 'Questions', scoring: 'Scoring' }
+const STEP_NAME: Record<SetupArea, string> = { deadlines: 'Stage deadlines', framework: 'Framework', skills: 'Skills', questions: 'Questions', scoring: 'Scoring' }
 
 /**
  * Setup is a process: a step opens once every step before it is finished. A cohort that has already been published
@@ -27,6 +27,7 @@ export function setupProgress(state: AppState) {
   const errors = (a: AdminSection) => issues.filter((i) => i.area === a && i.severity === 'error').length
   const hasSkills = state.nodes.some((n) => n.type === 'skill')
   const done: Record<SetupArea, boolean> = {
+    deadlines: errors('deadlines') === 0,
     // Framework and scoring start with valid defaults, so they only count once the admin has accepted or edited them.
     framework: state.config.reviewed.framework && errors('framework') === 0,
     skills: hasSkills && errors('skills') === 0,

@@ -107,7 +107,7 @@ function Shell({ user, onSignOut }: { user: User; onSignOut: () => void }) {
                       {v.key === 'drafts' && drafts > 0 && <span className="nav-count">{drafts}</span>}
                     </a>
                   ))}
-                  {/* Creates a blank draft and opens the Framework step, where organization and business unit are chosen. */}
+                  {/* Creates a blank draft and opens the first setup step. */}
                   <button type="button" className="nav-subitem" disabled={newCohort.busy} onClick={newCohort.start}>
                     <span className="sub-icon">
                       <Plus size={15} aria-hidden />

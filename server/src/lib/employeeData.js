@@ -1,5 +1,8 @@
 import { findEmployeeDoc, loadCalibrationRecords, loadEvaluations, saveCalibrationRecords, saveEmployeeDoc, saveEvaluations } from '../repo/employeeRepo.js'
-import { SCORE_NAMES, SELF_NAMES, publishedFor } from './cohorts.js'
+import { SCORE_NAMES, SELF_NAMES, publishedFor, publishedVersion } from './cohorts.js'
+import { describeCycle } from './cycle.js'
+import { grade } from './grading.js'
+import { withLock } from './lock.js'
 import { normalizeEvidence } from './evidence.js'
 import { CYCLE, EMPLOYEES, PREVIOUS_CYCLE, PEOPLE, demoManager, demoPrevious, percentToScore, profileOf, rand } from './demoEmployee.js'
 import { REAL, realPerson } from './realData.js'
@@ -12,6 +15,10 @@ export const PER_SKILL_QUESTIONS = 10
 /** One test has this many questions in all, shared across its skill sections, and this long to finish them. */
 export const TEST_QUESTIONS = 20
 export const TEST_MINUTES = 40
+// How long past the time limit an answer or submission may still arrive, to allow for a slow connection.
+const LATE_GRACE_MS = 60_000
+/** Whether a started test is past its time limit, so nothing more can be added to it. */
+export const outOfTime = (a, now = Date.now()) => Boolean(a.startedAt) && now > Date.parse(a.startedAt) + TEST_MINUTES * 60_000 + LATE_GRACE_MS
 
 /**
  * How many questions each section gets: an even share of TEST_QUESTIONS, never more than the section has, with
@@ -192,12 +199,31 @@ async function realSource(id, real, setup, levelId) {
 }
 const REAL_AT = new Date(REAL.importedAt ?? Date.now()).toISOString()
 
-async function loadSource(id, setup) {
+async function loadSource(id, setup, first) {
+  // A later cycle starts with nothing: only what the person has done in it themselves.
+  if (!first) return EMPLOYEES[id] || PEOPLE[id] || realPerson(id) ? { doc: await loadDoc(id), validated: [] } : null
   const real = realPerson(id)
   if (real) return realSource(id, real, setup, setup.config.levels[0]?.id ?? null)
   if (EMPLOYEES[id]) return { doc: await loadDoc(id), validated: EMPLOYEES[id].validated }
   if (PEOPLE[id]) return { doc: mockDoc(id, setup), validated: PEOPLE[id].validated }
   return null
+}
+
+/**
+ * Hands in any test whose time has run out, marked on the answers saved while it was running. This is what happens
+ * to someone who closes the page and doesn't come back.
+ */
+export async function settleExpiredTests(empId) {
+  const due = (a) => a.status === 'in-progress' && outOfTime(a)
+  if (!(await loadDoc(empId)).attempts.some(due)) return
+  await withLock(empId, async () => {
+    const doc = await loadDoc(empId)
+    for (const a of doc.attempts.filter(due)) {
+      const fw = (await publishedVersion(a.cohortId, a.version)) ?? (await getEmployeeFramework(empId))
+      if (fw) grade(fw.state, a, a.answers, { timedOut: true, submittedAt: new Date(Date.parse(a.startedAt) + TEST_MINUTES * 60_000).toISOString() })
+    }
+    await saveDoc(empId, doc)
+  })
 }
 
 /** The published framework version that applies to this person, matched on organization and business unit. */
@@ -215,7 +241,7 @@ export function calibrationWindow(configured, now = Date.now()) {
 
 /** Managers evaluate their team until a deadline (the end of that day, India time). After it evaluations are closed. */
 export function evaluationWindow(configured, now = Date.now()) {
-  const deadline = configured || process.env.EVALUATION_DEADLINE || '2026-11-28'
+  const deadline = configured || process.env.EVALUATION_DEADLINE || CYCLE.evaluationDeadline || '2026-11-28'
   return { deadline, open: now <= new Date(`${deadline}T23:59:59+05:30`).getTime() }
 }
 
@@ -239,10 +265,14 @@ export async function buildSnapshot(empId, opts = {}) {
   // Each cohort sets its own calibration deadline in the TD admin setup.
   const window = calibrationWindow(setup?.config.calibrationDeadline)
   const hide = opts.hideManager === true && window.open
-  const base = { employee: { ...employee, validated: undefined }, cycle: CYCLE, previousCycle: PREVIOUS_CYCLE, calibration: { ...window, managerHidden: hide }, evaluation: evaluationWindow(setup?.config.evaluationDeadline), selfWindow: optionalWindow(setup?.config.selfAssessmentDeadline), testWindow: optionalWindow(setup?.config.testDeadline), scoreNames: setup?.config.scoreNames ?? SCORE_NAMES, selfNames: setup?.config.selfNames ?? SELF_NAMES }
+  const cycle = fw?.cycle ?? describeCycle(CYCLE.id)
+  // Demo and imported results belong to the first cycle only.
+  const first = cycle.id === CYCLE.id
+  const base = { employee: { ...employee, validated: undefined }, cycle, previousCycle: PREVIOUS_CYCLE, calibration: { ...window, managerHidden: hide }, evaluation: evaluationWindow(setup?.config.evaluationDeadline), selfWindow: optionalWindow(setup?.config.selfAssessmentDeadline), testWindow: optionalWindow(setup?.config.testDeadline), scoreNames: setup?.config.scoreNames ?? SCORE_NAMES, selfNames: setup?.config.selfNames ?? SELF_NAMES }
   if (!fw) return { ...base, published: false }
 
-  const src = await loadSource(empId, setup)
+  if (EMPLOYEES[empId] || realPerson(empId)) await settleExpiredTests(empId)
+  const src = await loadSource(empId, setup, first)
   const { doc, validated } = src
   const validations = await loadValidations(empId)
   const selfRatings = selfOnFourScale(doc.self)
@@ -255,7 +285,7 @@ export async function buildSnapshot(empId, opts = {}) {
 
   // Test results for this level and cycle. One combined test covers every skill; older per-skill attempts still count
   // for the skill they were taken on, and for each skill the most recent attempt that covers it wins.
-  const inLevel = doc.attempts.filter((a) => a.levelId === currentLevelId && a.cycleId === CYCLE.id)
+  const inLevel = doc.attempts.filter((a) => a.levelId === currentLevelId && a.cycleId === cycle.id)
   const done = inLevel.filter((a) => a.status === 'submitted').sort((a, b) => String(a.submittedAt).localeCompare(String(b.submittedAt)))
   const skillResult = (skillId) => {
     for (let i = done.length - 1; i >= 0; i--) {
@@ -283,7 +313,7 @@ export async function buildSnapshot(empId, opts = {}) {
     return null
   }
 
-  const real = realPerson(empId)
+  const real = first ? realPerson(empId) : null
   const clusters = assignedClusters(setup, currentLevelId, employee).map(({ skill, tasks: setupTasks }) => {
     // An imported person has no task-by-task answers, only the tasks their manager marked as not yet met.
     const given = real?.results[skill.id]
@@ -303,7 +333,7 @@ export async function buildSnapshot(empId, opts = {}) {
       manager = { ...managerFromAnswers(taskIds, stored.answers, scoring.manager), comment: stored.comment ?? '' }
       marks = stored.answers
       validation = { status: 'submitted', answers: stored.answers, comment: stored.comment ?? '', at: stored.at }
-    } else if (validated === undefined || validated.includes(key)) {
+    } else if (first && (validated === undefined || validated.includes(key))) {
       // Demo-generated validation, including the occasional skip-manager adjustment.
       const g = demoManager(empId, skill.id, taskIds, scoring.manager)
       manager = { pct: g.pct, yes: g.yes, applicable: g.applicable, original: g.original, calibrated: g.calibrated, reason: g.reason, status: g.status, comment: '' }
@@ -353,7 +383,7 @@ export async function buildSnapshot(empId, opts = {}) {
       test: { questionCount, latest },
       // No history was imported, so an imported person has nothing to compare against.
       // Last year's results exist only for a skill being taken again: a cleared skill isn't repeated.
-      previous: real || !employee.repeatingSkills?.includes(skill.id) ? { managerPct: null, testPct: null } : { ...demoPrevious(empId, skill.id, { managerPct: manager.pct, testPct: latest?.pct ?? null }), ...(hide ? { managerPct: null } : {}) },
+      previous: real || !first || !employee.repeatingSkills?.includes(skill.id) ? { managerPct: null, testPct: null } : { ...demoPrevious(empId, skill.id, { managerPct: manager.pct, testPct: latest?.pct ?? null }), ...(hide ? { managerPct: null } : {}) },
     }
   })
 

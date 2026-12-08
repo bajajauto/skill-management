@@ -7,6 +7,7 @@ import { buhrRouter } from './routes/buhr.js'
 import { skipRouter } from './routes/skip.js'
 import { uploadsRouter } from './routes/uploads.js'
 import { orgRouter } from './routes/org.js'
+import { historyRouter } from './routes/history.js'
 import { ensureSeed } from './lib/demoSetup.js'
 import { loadSkipMapping } from './lib/skipMapping.js'
 import { dbConfig, ensureSchema } from './db.js'
@@ -25,6 +26,7 @@ app.use('/api/skip', skipRouter)
 app.use('/api/cohorts', cohortsRouter)
 app.use('/api/uploads', uploadsRouter)
 app.use('/api/org', orgRouter)
+app.use('/api/history', historyRouter)
 
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }))
 

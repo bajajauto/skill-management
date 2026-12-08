@@ -9,6 +9,8 @@ export type DateKey = 'updatedAt' | keyof CohortSummary['deadlines']
 
 export const DATE_FIELDS: { key: DateKey; label: string }[] = [
   { key: 'updatedAt', label: 'Last edited' },
+  { key: 'cycleStartDate', label: 'Cycle start date' },
+  { key: 'cycleEndDate', label: 'Cycle end date' },
   { key: 'selfAssessmentDeadline', label: 'Self assessment deadline' },
   { key: 'testDeadline', label: 'Objective test deadline' },
   { key: 'evaluationDeadline', label: 'Manager evaluation deadline' },
@@ -67,7 +69,7 @@ export function CohortFilters({ cohorts, filters, onChange }: { cohorts: CohortS
 
   const unitsIn = (orgs: string[]) => unique(cohorts.filter((c) => !orgs.length || orgs.includes(c.organization)).map((c) => c.businessUnit))
   const groups: { key: Group; title: string; options: { value: string; label: string }[] }[] = [
-    { key: 'status', title: 'Status', options: Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label })) },
+    { key: 'status', title: 'Status', options: Object.entries(STATUS_LABEL).filter(([value]) => value !== 'draft').map(([value, label]) => ({ value, label })) },
     { key: 'organization', title: 'Organization', options: unique(cohorts.map((c) => c.organization)).map((o) => ({ value: o, label: o })) },
     // Only the units of the ticked organizations are offered.
     { key: 'businessUnit', title: 'Business unit', options: unitsIn(filters.organization).map((u) => ({ value: u, label: u })) },

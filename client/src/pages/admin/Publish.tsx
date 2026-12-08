@@ -7,6 +7,7 @@ import type { AdminSection } from '../../types'
 
 const AREA: Record<AdminSection, string> = {
   overview: 'Overview',
+  deadlines: 'Stage deadlines',
   framework: 'Framework',
   skills: 'Skill library',
   questions: 'Question bank',
@@ -27,7 +28,7 @@ export function Publish({ go }: { go: (r: AdminSection) => void }) {
 
   return (
     <div className="stack">
-      <SetupGuide step="Step 5 of 5 · Validate and publish" title="Release the approved assessment standard" icon="publish">
+      <SetupGuide step="Step 6 of 6 · Validate and publish" title="Release the approved assessment standard" icon="publish">
         Review every error and warning, confirm that the framework and question mappings are complete, then publish a numbered version for the assessment cycle.
       </SetupGuide>
       <Card
@@ -40,8 +41,8 @@ export function Publish({ go }: { go: (r: AdminSection) => void }) {
             onClick={async () => {
               try {
                 await publishNow()
-              } catch {
-                toast('Could not publish. Try again.', 'error')
+              } catch (e) {
+                toast(e instanceof Error ? e.message : 'Could not publish. Try again.', 'error')
                 return
               }
               toast(`Published version ${(publication?.version ?? 0) + 1}`)

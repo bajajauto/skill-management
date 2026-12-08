@@ -4,6 +4,7 @@ import { skipApi } from '../api'
 import { Badge, Button, Card, Dialog, Empty, useToast } from '../components/ui'
 import { fmtDate, nameOf, outOf } from '../employee/logic'
 import { NotPublished, PageHead, ScoreChip } from '../employee/shared'
+import { HistoryButton } from '../history/CycleHistory'
 import type { PublishedMe, TaskAnswer } from '../employee/types'
 import { percentToScore } from '../lib/scale'
 import { calibrationOf, useSkip } from './SkipContext'
@@ -63,6 +64,9 @@ export function SkipPage({ route }: { route: SkipRoute }) {
                       {e.name}
                     </a>
                     <small className="muted">Manager: {e.manager}</small>
+                    <span>
+                      <HistoryButton empId={m.id} name={e.name} />
+                    </span>
                   </span>
                   <span className="muted">
                     {!m.ready ? 'Awaiting manager evaluation' : cal.evaluated ? `You reviewed ${outOf(cal.reviewed, cal.evaluated)} skills` : 'The manager did not evaluate'}

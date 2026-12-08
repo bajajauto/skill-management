@@ -55,5 +55,5 @@ export function BuCardDetail({ id }: { id: string }) {
       </div>
     )
   }
-  return <SkillCardView m={person} title={`${person.employee.name}'s skill card`} sub="A one-page summary of strengths and development areas." back={{ href: '#/bu/cards', label: 'Skill cards' }} />
+  return <SkillCardView key={id} m={person} empId={id} title={`${person.employee.name}'s skill card`} sub="A one-page summary of strengths and development areas." back={{ href: '#/bu/cards', label: 'Skill cards' }} />
 }

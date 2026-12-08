@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowRight, Check, RotateCcw } from 'lucide-react'
 import { meApi } from '../../api'
 import { Badge, Button, Card, ConfirmDialog, useToast } from '../../components/ui'
+import { useAutosave } from '../../components/useAutosave'
 import { useMe, usePublishedMe } from '../MeContext'
 import { daysUntil, evaluationOf, fmtDate, summarize } from '../logic'
 import { NotPublished, PageHead, ProgressBar, ScoreChip } from '../shared'
@@ -76,11 +77,11 @@ function Overview({ m }: { m: PublishedMe }) {
     {
       title: 'Objective test',
       body: `One multiple-choice test with a section for each skill. One attempt each cycle.${m.testWindow.deadline ? ` ${m.testWindow.open ? 'Start it by' : 'Closed on'} ${fmtDate(m.testWindow.deadline)}.` : ''}`,
-      status: s.testDone && s.testableCount > 0 ? 'Complete' : s.testStarted ? 'In progress' : 'Not taken',
+      status: s.testDone && s.testableCount > 0 ? 'Complete' : s.testStarted ? 'In progress' : s.testClosed ? 'Closed' : 'Not taken',
       tone: s.testDone && s.testableCount > 0 ? 'good' : s.testStarted ? 'warn' : 'neutral',
       value: s.testsTaken,
       max: m.clusters.length,
-      cta: s.testToTake ? (s.testStarted ? 'Resume test' : 'Take the test') : 'View results',
+      cta: s.testToTake ? (s.testStarted ? 'Resume test' : 'Take the test') : s.testClosed ? 'View details' : 'View results',
       href: '#/assessments/tests',
     },
   ] as const
@@ -143,17 +144,23 @@ function SelfAssessment({ m }: { m: PublishedMe }) {
   const [confirm, setConfirm] = useState(false)
   const rated = Object.values(draft).filter((d) => d.rating != null).length
   const all = rated === m.clusters.length && m.clusters.length > 0
+  // A note is kept with its rating, so one written for an unrated skill is not saved yet.
+  const loose = Object.values(draft).some((d) => d.rating == null && d.comment.trim())
+  const ratingsOf = (d: typeof draft) => Object.fromEntries(Object.entries(d).filter(([, v]) => v.rating != null).map(([id, v]) => [id, { rating: v.rating as number, comment: v.comment }]))
+  const autosave = useAutosave(ratingsOf(draft), async (ratings) => setMe(await meApi.saveSelf(ratings, false)), { enabled: !locked })
 
   const save = async (submit: boolean) => {
     setBusy(true)
     try {
-      const ratings = Object.fromEntries(Object.entries(draft).filter(([, d]) => d.rating != null).map(([id, d]) => [id, { rating: d.rating as number, comment: d.comment }]))
-      const next = await meApi.saveSelf(ratings, submit)
+      await autosave.pause()
+      const next = await meApi.saveSelf(ratingsOf(draft), submit)
+      autosave.done()
       setMe(next)
       toast(submit ? 'Self assessment submitted' : 'Draft saved')
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Could not save', 'error')
     } finally {
+      autosave.resume()
       setBusy(false)
     }
   }
@@ -222,7 +229,8 @@ function SelfAssessment({ m }: { m: PublishedMe }) {
       {!locked && (
         <div className="sticky-bar">
           <span className="muted">
-            {rated} of {m.clusters.length} rated
+            {rated} of {m.clusters.length} rated ·{' '}
+            <span role="status">{autosave.status === 'error' ? 'not saved, retrying' : loose ? 'rate a skill to keep its note' : autosave.dirty ? 'saving…' : 'saved'}</span>
           </span>
           <div className="btn-row">
             <Button disabled={busy || rated === 0} onClick={() => save(false)}>

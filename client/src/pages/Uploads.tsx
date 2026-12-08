@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AlertTriangle, ArrowLeft, ArrowRight, Download, FileSpreadsheet, Pencil, Save, Upload } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, ArrowRight, Download, FileSpreadsheet, Save, Upload } from 'lucide-react'
 import { AppIcon, Badge, Button, Card, useToast, type AppIconName } from '../components/ui'
-import { uploadApi, uploadTitle, type SavedUpload } from '../api'
+import { SavedUploads } from '../components/SavedUploads'
+import { uploadApi, type SavedUpload } from '../api'
 import { buildXlsx, downloadBlob } from '../lib/xlsx'
 import { KINDS, kindOf, looksLike, readWorkbook, type SheetCheck, type SheetTable } from '../lib/masterUpload'
 
@@ -45,67 +46,6 @@ export function UploadsHome() {
 
 /** A cell as plain data for saving: dates become ISO text, empty cells stay empty. */
 const plain = (c: unknown) => (c instanceof Date ? c.toISOString() : c === undefined ? null : c)
-
-/** A saved upload's name with a pencil to change it. Enter keeps the change, Escape drops it, and an empty name goes back to "v3". */
-function RenameVersion({ upload, onRenamed }: { upload: SavedUpload; onRenamed: (name: string | null) => void }) {
-  const toast = useToast()
-  const [editing, setEditing] = useState(false)
-  const [value, setValue] = useState('')
-  const [busy, setBusy] = useState(false)
-
-  const commit = async () => {
-    if (busy) return
-    const next = value.trim().replace(/\s+/g, ' ')
-    if (next === (upload.name ?? '')) return setEditing(false)
-    setBusy(true)
-    try {
-      onRenamed(await uploadApi.rename(upload.id, next))
-      setEditing(false)
-    } catch (e) {
-      toast(e instanceof Error ? e.message : "Couldn't rename it. Try again.", 'error')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  if (editing) {
-    return (
-      <input
-        className="input"
-        autoFocus
-        maxLength={120}
-        aria-label={`Name for version ${upload.version}`}
-        placeholder={`v${upload.version}`}
-        value={value}
-        disabled={busy}
-        onChange={(e) => setValue(e.target.value)}
-        onBlur={() => void commit()}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') void commit()
-          if (e.key === 'Escape') setEditing(false)
-        }}
-      />
-    )
-  }
-  return (
-    <span className="row-actions" style={{ justifyContent: 'flex-start', gap: 6 }}>
-      <strong>{uploadTitle(upload)}</strong>
-      {upload.name && <span className="muted">v{upload.version}</span>}
-      <button
-        type="button"
-        className="icon-btn"
-        aria-label={`Rename version ${upload.version}`}
-        title="Rename"
-        onClick={() => {
-          setValue(upload.name ?? '')
-          setEditing(true)
-        }}
-      >
-        <Pencil size={14} />
-      </button>
-    </span>
-  )
-}
 
 /** One section of Data uploads: a workbook of one kind of data (questionnaire, skill cluster mapping, employee directory), one sheet or many. */
 export function Uploads({ kind }: { kind: string }) {
@@ -325,36 +265,7 @@ export function Uploads({ kind }: { kind: string }) {
         </Card>
       )}
 
-      {saved && saved.length > 0 && (
-        <Card title="Saved uploads" description="Every upload is kept as its own version. Pick the one to use for a cohort in Skill Framework Setup.">
-          <div className="table-wrap">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Version</th>
-                  <th>File</th>
-                  <th>Sheets</th>
-                  <th>{k.noun[1][0].toUpperCase() + k.noun[1].slice(1)}</th>
-                  <th>Saved</th>
-                </tr>
-              </thead>
-              <tbody>
-                {saved.map((u) => (
-                  <tr key={u.id}>
-                    <td>
-                      <RenameVersion upload={u} onRenamed={(name) => setSaved((l) => l?.map((x) => (x.id === u.id ? { ...x, name } : x)) ?? l)} />
-                    </td>
-                    <td className="cell-text">{u.fileName}</td>
-                    <td>{u.sheets}</td>
-                    <td>{u.records}</td>
-                    <td>{new Date(u.uploadedAt).toLocaleString()}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      )}
+      {saved && saved.length > 0 && <SavedUploads kind={k} uploads={saved} onChange={setSaved} />}
     </div>
   )
 }

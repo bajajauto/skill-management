@@ -2,6 +2,7 @@ import { Bell, Check } from 'lucide-react'
 import { teamApi } from '../../api'
 import { Badge, Button, Card, useToast } from '../../components/ui'
 import { daysUntil, fmtDate, outOf } from '../../employee/logic'
+import { HistoryButton } from '../../history/CycleHistory'
 import { useTeam } from '../TeamContext'
 import { memberStats, timeAgo, type PublishedMember } from '../logic'
 
@@ -98,6 +99,7 @@ export function Tracking({ members }: { members: PublishedMember[] }) {
                     </div>
                   </td>
                   <td className="col-actions">
+                    <HistoryButton empId={m.id} name={st.name} />
                     {owes.length > 0 ? (
                       <div className="remind">
                         <Button size="sm" onClick={() => remind(m.id, st.name)} title={`Remind about: ${owes.join(', ')}`}>

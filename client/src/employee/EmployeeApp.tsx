@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ComponentType } from 'react'
 import {
   AlertTriangle,
   BadgeCheck,
@@ -16,6 +16,8 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import type { User } from '../api'
+import { CycleHistory } from '../history/CycleHistory'
+import { PageHead } from './shared'
 import { ToastProvider } from '../components/ui'
 import { MeProvider, useMe } from './MeContext'
 import { Dashboard } from './pages/Dashboard'
@@ -39,6 +41,7 @@ export type EmpRoute =
   | { page: 'assessments'; tab: 'overview' | 'self' | 'tests' }
   | { page: 'reflection' }
   | { page: 'card' }
+  | { page: 'history' }
   | { page: 'team'; team: TeamRoute }
   | { page: 'cards'; id?: string }
   | { page: 'bu'; bu: BuRoute }
@@ -60,6 +63,8 @@ function parse(): EmpRoute {
       return { page: 'reflection' }
     case 'card':
       return { page: 'card' }
+    case 'history':
+      return { page: 'history' }
     case 'team':
       if (a === 'member' && b) return { page: 'team', team: { view: 'member', empId: b } }
       if (a === 'validate' && b) return { page: 'team', team: { view: 'validate', empId: b } }
@@ -77,12 +82,16 @@ function parse(): EmpRoute {
   }
 }
 
-const NAV: { page: EmpRoute['page']; href: string; label: string; icon: LucideIcon }[] = [
+/** Drawn from our own artwork, and coloured like the other menu icons. */
+const JourneyIcon = () => <span className="nav-art nav-art-journey" aria-hidden />
+
+const NAV: { page: EmpRoute['page']; href: string; label: string; icon: ComponentType<{ size?: number; 'aria-hidden'?: boolean }> }[] = [
   { page: 'dashboard', href: '#/', label: 'Dashboard', icon: LayoutDashboard },
   { page: 'profile', href: '#/profile', label: 'Skill Profile', icon: UserRound },
   { page: 'assessments', href: '#/assessments', label: 'My Assessments', icon: ClipboardCheck },
   { page: 'reflection', href: '#/reflection', label: 'Reflection', icon: Sparkles },
   { page: 'card', href: '#/card', label: 'Skill Card', icon: BadgeCheck },
+  { page: 'history', href: '#/history', label: 'My Development Journey', icon: JourneyIcon },
 ]
 
 const BU_NAV: { view: BuRoute['view']; href: string; label: string; icon: LucideIcon }[] = [
@@ -243,6 +252,12 @@ export function EmployeeApp({ user, onSignOut }: { user: User; onSignOut: () => 
             {route.page === 'assessments' && <Assessments tab={route.tab} />}
             {route.page === 'reflection' && <ReflectionPage />}
             {route.page === 'card' && <SkillCard />}
+            {route.page === 'history' && (
+              <div className="stack">
+                <PageHead title="My development journey" sub="Your results in every assessment cycle, newest first." />
+                <CycleHistory />
+              </div>
+            )}
             {route.page === 'team' && hasTeam && <TeamPage route={route.team} />}
             {route.page === 'cards' && hasTeam && (route.id ? <TeamCardDetail id={route.id} /> : <TeamCards />)}
             {route.page === 'bu' && isBuhr && <BuPage route={route.bu} />}

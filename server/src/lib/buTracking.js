@@ -78,6 +78,7 @@ export async function buildTracking(buhrId, reminders) {
   return {
     ...base,
     published: true,
+    cycle: [...frameworks.values()][0].fw.cycle,
     unpublished,
     versions: [...frameworks.values()].map(({ unit, fw }) => ({ unit, version: fw.version })),
     labels: first.labels,

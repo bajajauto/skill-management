@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { getUpload, listUploads, renameUpload, saveUpload } from '../repo/uploadRepo.js'
+import { getUpload, listUploads, removeUpload, renameUpload, saveUpload, setFavourite } from '../repo/uploadRepo.js'
 
 export const uploadsRouter = Router()
 
@@ -48,4 +48,16 @@ uploadsRouter.patch('/:id', async (req, res) => {
   if (name === null || name.length > 120) throw fail(400, 'Enter a name of up to 120 characters.')
   if (!/^\d+$/.test(req.params.id) || !(await renameUpload(Number(req.params.id), name))) throw fail(404, 'Upload not found.')
   res.json({ ok: true, name: name || null })
+})
+
+uploadsRouter.put('/:id/favourite', async (req, res) => {
+  const { favourite } = req.body ?? {}
+  if (typeof favourite !== 'boolean') throw fail(400, 'Say whether it is a favourite.')
+  if (!/^\d+$/.test(req.params.id) || !(await setFavourite(Number(req.params.id), favourite))) throw fail(404, 'Upload not found.')
+  res.json({ ok: true })
+})
+
+uploadsRouter.delete('/:id', async (req, res) => {
+  if (!/^\d+$/.test(req.params.id) || !(await removeUpload(Number(req.params.id)))) throw fail(404, 'Upload not found.')
+  res.json({ ok: true })
 })

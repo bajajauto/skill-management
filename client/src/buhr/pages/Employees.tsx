@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, Bell, Download } from 'lucide-react'
 import { Badge, Button, Card, Segmented, useToast } from '../../components/ui'
+import { HistoryButton } from '../../history/CycleHistory'
 import { timeAgo } from '../../team/logic'
 import { useBu } from '../BuContext'
 import { outOf } from '../../employee/logic'
@@ -136,6 +137,9 @@ export function BuEmployees({ data }: { data: PublishedBu }) {
                       {p.employee.employeeId} · {data.scope.businessUnits.length > 1 ? `${p.employee.businessUnit} · ` : ''}{p.employee.location}
                     </p>
                     {p.employee.exception && <Badge tone="warn">{p.employee.exception}</Badge>}
+                    <p>
+                      <HistoryButton empId={p.id} name={p.employee.name} />
+                    </p>
                   </td>
                   <td>{p.employee.function}</td>
                   <td>{p.employee.manager}</td>

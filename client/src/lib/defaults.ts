@@ -22,6 +22,8 @@ export const defaultConfig = (): Config => ({
   evaluationDeadline: '',
   selfAssessmentDeadline: '',
   testDeadline: '',
+  cycleStartDate: '',
+  cycleEndDate: '',
   scoring: {
     // Four scores: 1 and 2 are Basic, 3 Intermediate, 4 Advanced. Each runs up to its maximum percentage.
     manager: { s1Max: 25, s2Max: 50, s3Max: 75 },

@@ -44,7 +44,7 @@ export function Skills() {
 
   return (
     <div className="stack">
-      <SetupGuide step="Step 2 of 5 · Load source data" title="Add the business unit's skill framework" icon="skills">
+      <SetupGuide step="Step 3 of 6 · Load source data" title="Add the business unit's skill framework" icon="skills">
         Upload the approved skill matrix or build it manually. If the file contains tasks, the assessment rates tasks; if it ends at sub-skills, the assessment rates sub-skills.
       </SetupGuide>
       <Card

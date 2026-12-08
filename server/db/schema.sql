@@ -279,6 +279,28 @@ CREATE TABLE IF NOT EXISTS upload_labels (
   CONSTRAINT fk_upload_labels_batch FOREIGN KEY (batch_id) REFERENCES upload_batches (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS upload_favourites (
+  batch_id  BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (batch_id),
+  CONSTRAINT fk_upload_favourites_batch FOREIGN KEY (batch_id) REFERENCES upload_batches (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- A deleted version. Its contents are gone, but its upload_batches row stays so later versions keep their numbers.
+CREATE TABLE IF NOT EXISTS upload_removed (
+  batch_id    BIGINT UNSIGNED NOT NULL,
+  removed_at  DATETIME(3)     NOT NULL,
+  PRIMARY KEY (batch_id),
+  CONSTRAINT fk_upload_removed_batch FOREIGN KEY (batch_id) REFERENCES upload_batches (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- What each person's self assessment, reflection, evaluation and calibration held when a cycle ended.
+CREATE TABLE IF NOT EXISTS cycle_archive (
+  cycle_id     VARCHAR(60) NOT NULL,
+  employee_id  VARCHAR(40) NOT NULL,
+  data         JSON        NOT NULL,
+  PRIMARY KEY (cycle_id, employee_id)
+) ENGINE=InnoDB;
+
 -- ===================== Organisation: teams, job profiles, skill clusters, employees =====================
 -- A team covers one or more business units across one or more locations.
 CREATE TABLE IF NOT EXISTS org_business_units (

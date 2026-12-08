@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { completeCohort, createCohort, deleteCohort, discardBlankDrafts, editorState, listCohorts, loadCohort, publishCohort, reopenCohort, saveCohort, setDeadlines, summarize, validateDraft } from '../lib/cohorts.js'
+import { setupErrors } from '../lib/validateSetup.js'
 
 export const cohortsRouter = Router()
 
@@ -39,7 +40,8 @@ cohortsRouter.put('/:id', async (req, res) => {
 cohortsRouter.put('/:id/deadlines', async (req, res) => res.json({ cohort: summarize(await setDeadlines(req.params.id, req.body)) }))
 
 cohortsRouter.post('/:id/publish', async (req, res) => {
-  await load(req.params.id)
+  const errors = setupErrors((await load(req.params.id)).draft)
+  if (errors.length) throw fail(409, `Can't publish yet. ${errors[0]}${errors.length > 1 ? ` (and ${errors.length - 1} more)` : ''}`)
   const c = await publishCohort(req.params.id)
   res.json({ state: editorState(c), cohort: summarize(c) })
 })

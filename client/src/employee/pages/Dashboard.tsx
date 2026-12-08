@@ -57,7 +57,7 @@ export function Dashboard() {
   const steps = [
     { label: 'Self assessment', done: s.selfDone, detail: s.selfDone ? 'Submitted' : `${s.selfDraftCount}/${m.clusters.length} rated`, href: '#/assessments/self' },
     { label: 'Manager evaluation', done: ev.state === 'done', detail: ev.state === 'done' ? 'Done' : ev.state === 'progress' ? 'In progress' : 'Not started', href: '#/profile' },
-    { label: 'Objective test', done: s.testDone && s.testableCount > 0, detail: s.testDone ? 'Taken' : s.testStarted ? 'In progress' : 'Not taken', href: '#/assessments/tests' },
+    { label: 'Objective test', done: s.testDone && s.testableCount > 0, detail: s.testDone ? 'Taken' : s.testStarted ? 'In progress' : s.testClosed ? 'Closed' : 'Not taken', href: '#/assessments/tests' },
   ]
 
   return (
@@ -105,14 +105,14 @@ export function Dashboard() {
             <div className="row-between">
               <h2 className="card-title">Objective test</h2>
               <Badge tone={s.testDone && s.testableCount > 0 ? 'good' : s.testStarted ? 'warn' : 'neutral'}>
-                {s.testDone && s.testableCount > 0 ? 'Complete' : s.testStarted ? 'In progress' : 'Not started'}
+                {s.testDone && s.testableCount > 0 ? 'Complete' : s.testStarted ? 'In progress' : s.testClosed ? 'Closed' : 'Not started'}
               </Badge>
             </div>
             <p className="muted">One multiple-choice test with a section for each skill. One attempt this cycle.</p>
             <ProgressBar value={s.testsTaken} max={m.clusters.length} label="Objective test progress" />
             <span className="muted">{s.testsTaken} of {m.clusters.length} skill sections scored</span>
             <a className="step-cta" href="#/assessments/tests">
-              {s.testToTake ? (s.testStarted ? 'Resume test' : 'Take the test') : 'View results'} <ArrowRight size={14} />
+              {s.testToTake ? (s.testStarted ? 'Resume test' : 'Take the test') : s.testClosed ? 'View details' : 'View results'} <ArrowRight size={14} />
             </a>
           </section>
         </div>

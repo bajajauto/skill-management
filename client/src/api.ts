@@ -36,12 +36,37 @@ export type RealUser = User & { detail: string }
 const json = async <T>(p: Promise<Response>) => (await p).json() as Promise<T>
 const send = (method: string, body?: unknown): RequestInit => ({ method, body: body === undefined ? undefined : JSON.stringify(body) })
 
+export interface CycleRecord {
+  cycleId: string
+  name: string
+  opens: string
+  due: string
+  state: 'current' | 'ended' | 'past'
+  businessUnit: string
+  level: string
+  /** Manager scores are still with the skip manager. */
+  managerHeld: boolean
+  reflection: { proud: string; focus: string; support: string } | null
+  skills: { id: string; name: string; self: number | null; selfComment: string; manager: number | null; managerComment: string; notMet: string[]; test: number | null; testPct: number | null; status: 'cleared' | 'gap' | 'incomplete' }[]
+}
+
+export interface CohortCycle extends Pick<CycleRecord, 'cycleId' | 'name' | 'opens' | 'due' | 'state'> {
+  people: { id: string; name: string; employeeId: string; record: CycleRecord }[]
+}
+
+export const historyApi = {
+  /** With no id, your own. */
+  person: (empId?: string) => json<{ cycles: CycleRecord[] }>(request(empId ? `/history/people/${empId}` : '/history/me')).then((r) => r.cycles),
+  cohort: (cohortId: string) => json<{ cycles: CohortCycle[] }>(request(`/history/cohorts/${cohortId}`)).then((r) => r.cycles),
+}
+
 export const meApi = {
   get: () => json<MeSnapshot>(request('/me')),
   saveSelf: (ratings: Record<string, { rating: number; comment: string }>, submit: boolean) => json<MeSnapshot>(request('/me/self-assessment', send('PUT', { ratings, submit }))),
   startTest: () => json<TestStart>(request('/me/tests/start', send('POST'))),
   submitTest: (attemptId: string, answers: Record<string, string>, reason?: 'violations' | 'time') => json<TestResult>(request(`/me/tests/attempts/${attemptId}/submit`, send('POST', { answers, reason }))),
   reportViolation: (attemptId: string, type: string) => json<{ count: number; max: number; autoSubmit: boolean }>(request(`/me/tests/attempts/${attemptId}/violation`, send('POST', { type }))),
+  saveAnswers: (attemptId: string, answers: Record<string, string>) => json<{ ok: true }>(request(`/me/tests/attempts/${attemptId}/answers`, send('PUT', { answers }))),
   getAttempt: (attemptId: string) => json<TestResult>(request(`/me/tests/attempts/${attemptId}`)),
   saveReflection: (r: Omit<Reflection, 'savedAt'>) => json<Reflection>(request('/me/reflection', send('PUT', r))),
   reset: () => json<MeSnapshot>(request('/me/reset', send('POST'))),
@@ -92,6 +117,7 @@ export interface SavedUpload {
   version: number
   /** A name the person gave this version; null shows it by its number. */
   name: string | null
+  favourite: boolean
   kind: string
   fileName: string
   uploadedBy: string
@@ -104,6 +130,9 @@ export interface SavedUpload {
 export const uploadTitle = (u: { name: string | null; version: number }) => u.name ?? `v${u.version}`
 
 export const uploadApi = {
+  setFavourite: (id: number, favourite: boolean) => json<{ ok: true }>(request(`/uploads/${id}/favourite`, send('PUT', { favourite }))),
+  /** Deletes a saved version for good. */
+  remove: (id: number) => json<{ ok: true }>(request(`/uploads/${id}`, send('DELETE'))),
   /** Names a saved upload; an empty name goes back to its version number. Returns the name as kept. */
   rename: (id: number, name: string) => json<{ ok: true; name: string | null }>(request(`/uploads/${id}`, send('PATCH', { name }))).then((r) => r.name),
   list: (kind: string) => json<{ uploads: SavedUpload[] }>(request(`/uploads?kind=${encodeURIComponent(kind)}`)).then((r) => r.uploads),

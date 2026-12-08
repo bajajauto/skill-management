@@ -21,7 +21,7 @@ export function useNewCohort() {
       const c = blank ?? (await cohortApi.create('', ''))
       await refresh()
       select(c.id)
-      location.hash = '/admin/framework'
+      location.hash = '/admin/deadlines'
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Could not create the cohort', 'error')
     } finally {

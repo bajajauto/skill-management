@@ -170,24 +170,38 @@ export interface QuestionImportOptions {
   defaultLevelId: string | null
 }
 
+const QUESTION_COLUMNS = {
+  skill: ['skill', 'skillname', 'skillcluster'],
+  subSkill: ['subskill', 'subtopic'],
+  type: ['qstype', 'questiontype', 'questiontypemcq'],
+  text: ['questiontext', 'question'],
+  a: ['optiona', 'a'],
+  b: ['optionb', 'b'],
+  c: ['optionc', 'c'],
+  d: ['optiond', 'd'],
+  correct: ['key', 'correctanswer', 'correctanswerabcd', 'correctoptionabcd', 'correctoption', 'answer', 'correct'],
+  difficulty: ['difficultylevel', 'difficulty'],
+  score: ['score', 'marks'],
+  explanation: ['answerexplanation', 'explanation'],
+  topic: ['topic', 'topics'],
+  level: ['level', 'proficiencylevel'],
+}
+
+/** The questions of a sheet as written in it, for reading through. Null when it has no question column. */
+export function readQuestionSheet(rows: Row[]) {
+  const map = mapColumns(rows, QUESTION_COLUMNS)
+  if (!map || map.cols.text === undefined) return null
+  const { cols, headerRow } = map
+  return rows.slice(headerRow + 1).flatMap((row) => {
+    const cell = (f: string) => (cols[f] === undefined ? '' : str(row[cols[f]]))
+    if (!cell('text')) return []
+    return [{ text: cell('text'), options: [cell('a'), cell('b'), cell('c'), cell('d')], correct: cell('correct'), explanation: cell('explanation'), skill: cell('skill'), subSkill: cell('subSkill'), difficulty: cell('difficulty'), score: cell('score'), topic: cell('topic') }]
+  })
+}
+
 export function parseQuestionRows(rows: Row[], opts: QuestionImportOptions): ImportResult<Question> {
   const out: ImportResult<Question> = { items: [], errors: [], warnings: [] }
-  const map = mapColumns(rows, {
-    skill: ['skill', 'skillname', 'skillcluster'],
-    subSkill: ['subskill', 'subtopic'],
-    type: ['qstype', 'questiontype', 'questiontypemcq'],
-    text: ['questiontext', 'question'],
-    a: ['optiona', 'a'],
-    b: ['optionb', 'b'],
-    c: ['optionc', 'c'],
-    d: ['optiond', 'd'],
-    correct: ['key', 'correctanswer', 'correctanswerabcd', 'correctoptionabcd', 'correctoption', 'answer', 'correct'],
-    difficulty: ['difficultylevel', 'difficulty'],
-    score: ['score', 'marks'],
-    explanation: ['answerexplanation', 'explanation'],
-    topic: ['topic', 'topics'],
-    level: ['level', 'proficiencylevel'],
-  })
+  const map = mapColumns(rows, QUESTION_COLUMNS)
   if (!map || map.cols.text === undefined) {
     out.errors.push('Could not find a "Question Text" column. Use the question bank template.')
     return out

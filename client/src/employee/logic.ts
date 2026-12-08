@@ -62,7 +62,9 @@ export function summarize(me: PublishedMe) {
     testableCount: testable.length,
     // The objective test is one module. It's done once taken, or once every skill that has questions has a result.
     testDone: me.test.attemptsLeft === 0 || (testable.length > 0 && testsTaken >= testable.length),
-    testToTake: me.test.questionCount > 0 && !(me.test.attemptsLeft === 0 || (testable.length > 0 && testsTaken >= testable.length)),
+    testToTake: (me.test.inProgressId != null || (me.test.questionCount > 0 && me.testWindow.open)) && !(me.test.attemptsLeft === 0 || (testable.length > 0 && testsTaken >= testable.length)),
+    /** The deadline passed without this person taking the test. */
+    testClosed: !me.testWindow.open && me.test.inProgressId == null && me.test.attemptsLeft > 0 && testsTaken < testable.length,
     testStarted: me.test.inProgressId != null,
     managerDone,
   }

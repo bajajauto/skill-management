@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Clock, ShieldAlert, X } from 'lucide-react'
 import { meApi } from '../../api'
 import { Button, ConfirmDialog, useToast } from '../../components/ui'
+import { useAutosave } from '../../components/useAutosave'
 import { useMe, usePublishedMe } from '../MeContext'
 import { fmtDate, nameOf, outOf, testText } from '../logic'
 import { NotPublished, ProgressBar, ScoreChip } from '../shared'
@@ -74,6 +75,7 @@ export function TestPage() {
             <li>You get one attempt this cycle, so find a quiet moment.</li>
             <li>Harder questions count for more points.</li>
             <li>You can move between sections and change answers until you submit.</li>
+            <li>Each answer is saved as you pick it, so you can resume if the page reloads. The timer keeps running.</li>
           </ul>
 
           <div>
@@ -109,7 +111,7 @@ export function TestPage() {
                 {me.testWindow.open ? `Start the test by ${fmtDate(me.testWindow.deadline)}.` : `The objective test closed on ${fmtDate(me.testWindow.deadline)}.`}
               </p>
             )}
-            <Button variant="primary" disabled={!test.questionCount || test.attemptsLeft === 0 || (!me.testWindow.open && !test.inProgressId)} onClick={start}>
+            <Button variant="primary" disabled={!test.inProgressId && (!test.questionCount || test.attemptsLeft === 0 || !me.testWindow.open)} onClick={start}>
               {test.inProgressId ? 'Resume test' : 'Start test'} <ArrowRight size={15} />
             </Button>
           </div>
@@ -142,8 +144,10 @@ function BackLink() {
 
 function Runner({ test, watermark, onDone }: { test: TestStart; watermark: string; onDone: (r: TestResult) => void }) {
   const toast = useToast()
-  const [i, setI] = useState(0)
-  const [answers, setAnswers] = useState<Record<string, string>>({})
+  // A resumed test opens at the first question still unanswered, with the saved answers in place.
+  const [i, setI] = useState(() => Math.max(0, test.questions.findIndex((x) => !test.answers[x.id])))
+  const [answers, setAnswers] = useState<Record<string, string>>(test.answers)
+  const autosave = useAutosave(answers, (a) => meApi.saveAnswers(test.attemptId, a), { delay: 300 })
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
   const answersRef = useRef(answers)
@@ -172,13 +176,22 @@ function Runner({ test, watermark, onDone }: { test: TestStart; watermark: strin
     submitting.current = true
     setBusy(true)
     try {
-      onDone(await meApi.submitTest(test.attemptId, answersRef.current, reason))
+      await autosave.pause()
+      const result = await meApi.submitTest(test.attemptId, answersRef.current, reason)
+      autosave.done()
+      onDone(result)
     } catch (e) {
+      // The server may have handed it in already because time ran out: show that result.
+      if (e instanceof Error && /already submitted/.test(e.message)) {
+        autosave.done()
+        return onDone(await meApi.getAttempt(test.attemptId))
+      }
+      autosave.resume()
       toast(e instanceof Error ? e.message : 'Could not submit', 'error')
       setBusy(false)
       submitting.current = false
       // An automatic submit has no button to press again, so keep trying until it goes through.
-      if (reason && !(e instanceof Error && /already submitted/.test(e.message))) setTimeout(() => void submit(reason), 2000)
+      if (reason) setTimeout(() => void submit(reason), 2000)
     }
   }
 
@@ -265,7 +278,10 @@ function Runner({ test, watermark, onDone }: { test: TestStart; watermark: strin
         <span className="muted">
           <strong>{section.name}</strong> · Question {i - section.from + 1} of {section.count}
         </span>
-        <span className="muted">{Object.keys(answers).length} of {test.questions.length} answered</span>
+        <span className="muted">
+          {Object.keys(answers).length} of {test.questions.length} answered ·{' '}
+          <span role="status">{autosave.status === 'error' ? 'not saved yet, check your connection' : autosave.dirty ? 'saving…' : 'saved'}</span>
+        </span>
       </div>
       <ProgressBar value={i + 1} max={test.questions.length} label="Test progress" />
 
@@ -309,7 +325,7 @@ const LETTER = ['A', 'B', 'C', 'D']
 
 function Result({ result }: { result: TestResult }) {
   const { me } = useMe()
-  const { attempt, review, breakdown } = result
+  const { attempt, review, breakdown, answersAfter } = result
 
   // Group the review by section, keeping the order the sections came in.
   const groups = useMemo(() => {
@@ -371,6 +387,12 @@ function Result({ result }: { result: TestResult }) {
         </ul>
       </section>
 
+      {answersAfter && review.length > 0 && (
+        <p className="callout" role="status">
+          <Clock size={15} aria-hidden /> The correct answers and explanations will appear here after {fmtDate(answersAfter)}, once the test has closed for everyone.
+        </p>
+      )}
+
       {groups.map((g) => (
         <section key={g.id} className="card stack-sm">
           <h2 className="card-title">{g.name}</h2>
@@ -378,9 +400,9 @@ function Result({ result }: { result: TestResult }) {
             {g.items.map((r) => {
               n++
               return (
-                <li key={r.id} data-correct={r.isCorrect}>
+                <li key={r.id} data-correct={r.isCorrect ?? undefined}>
                   <div className="review-head">
-                    <span className="review-mark">{r.isCorrect ? <Check size={13} strokeWidth={3} /> : <X size={13} strokeWidth={3} />}</span>
+                    {r.isCorrect != null && <span className="review-mark">{r.isCorrect ? <Check size={13} strokeWidth={3} /> : <X size={13} strokeWidth={3} />}</span>}
                     <span className="strong">
                       {n}. {r.text}
                     </span>
@@ -388,7 +410,7 @@ function Result({ result }: { result: TestResult }) {
                   <ul className="review-opts">
                     {r.options.map((o, idx) => {
                       const letter = LETTER[idx]
-                      const state = letter === r.correct ? 'correct' : letter === r.chosen ? 'wrong' : 'plain'
+                      const state = letter === r.correct ? 'correct' : letter === r.chosen ? (r.correct ? 'wrong' : 'chosen') : 'plain'
                       return (
                         <li key={letter} data-state={state}>
                           <span className="option-letter">{letter}</span>

@@ -21,10 +21,12 @@ export type Action =
   | { type: 'sample' }
   | { type: 'reset' }
 
+const DATE_KEYS: (keyof Config)[] = ['cycleStartDate', 'cycleEndDate', 'selfAssessmentDeadline', 'testDeadline', 'evaluationDeadline', 'calibrationDeadline']
+
 /** Editing a step counts as reviewing it: scoring edits sign off Scoring, anything else in the config signs off Framework. */
 function markReviewed(prev: Config, next: Config): Config {
   const scoring = next.scoring !== prev.scoring
-  const framework = (Object.keys(next) as (keyof Config)[]).some((k) => k !== 'scoring' && k !== 'reviewed' && next[k] !== prev[k])
+  const framework = (Object.keys(next) as (keyof Config)[]).some((k) => k !== 'scoring' && k !== 'reviewed' && !DATE_KEYS.includes(k) && next[k] !== prev[k])
   if (!scoring && !framework) return next
   return { ...next, reviewed: { ...next.reviewed, ...(scoring ? { scoring: true } : {}), ...(framework ? { framework: true } : {}) } }
 }

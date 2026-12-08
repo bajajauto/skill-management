@@ -5,6 +5,7 @@ import { usePublish, useSaveNow, useSaveStatus, useStore } from '../store'
 import { validate } from '../lib/validate'
 import { lockedSteps, setupProgress } from '../lib/progress'
 import { Overview } from './admin/Overview'
+import { Deadlines } from './admin/Deadlines'
 import { Framework } from './admin/Framework'
 import { Skills } from './admin/Skills'
 import { Questions } from './admin/Questions'
@@ -14,6 +15,7 @@ import type { AdminSection } from '../types'
 
 export const ADMIN_SECTIONS: { key: AdminSection; label: string; icon: AppIconName }[] = [
   { key: 'overview', label: 'Overview', icon: 'skill-framework' },
+  { key: 'deadlines', label: 'Stage deadlines', icon: 'assessment-cycles' },
   { key: 'framework', label: 'Framework', icon: 'framework' },
   { key: 'skills', label: 'Skills', icon: 'skills' },
   { key: 'questions', label: 'Questions', icon: 'questions' },
@@ -23,6 +25,7 @@ export const ADMIN_SECTIONS: { key: AdminSection; label: string; icon: AppIconNa
 
 const BLURB: Record<AdminSection, string> = {
   overview: 'See the current setup status and understand the complete framework workflow.',
+  deadlines: 'Set the cycle dates and the last day for each part of the assessment.',
   framework: 'Choose how deep skills go, how people are rated and what proficiency levels exist.',
   skills: 'Bring in the skills and tasks learners will be assessed on.',
   questions: 'Build the question bank that powers the objective test.',
@@ -32,6 +35,7 @@ const BLURB: Record<AdminSection, string> = {
 
 const TITLE: Record<AdminSection, string> = {
   overview: 'Skill framework overview',
+  deadlines: 'Stage deadlines',
   framework: 'Framework & rating scale',
   skills: 'Skill library',
   questions: 'Question bank',
@@ -62,7 +66,7 @@ export function TdAdmin({ section, onNavigate }: { section: AdminSection; onNavi
         <h1>{TITLE[section]}</h1>
         <p className="muted">{BLURB[section]}</p>
       </header>
-      <nav className="journey" aria-label="Setup steps">
+      <nav className="journey journey-setup" aria-label="Setup steps">
         {ADMIN_SECTIONS.map((s, n) => {
           const blocked = locked[s.key]
           const current = s.key === section
@@ -93,6 +97,7 @@ export function TdAdmin({ section, onNavigate }: { section: AdminSection; onNavi
       </nav>
       <div className="page" key={section}>
         {section === 'overview' && <Overview />}
+        {section === 'deadlines' && <Deadlines />}
         {section === 'framework' && <Framework />}
         {section === 'skills' && <Skills />}
         {section === 'questions' && <Questions />}

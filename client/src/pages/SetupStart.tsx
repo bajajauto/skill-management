@@ -125,7 +125,7 @@ export function SetupStart() {
                       <td>{c.version != null ? `v${c.version}` : '–'}</td>
                       <td className="col-actions">
                         <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
-                          <a className="icon-btn" href="#/admin/framework" onClick={() => select(c.id)} aria-label={picking === 'drafts' ? 'Continue this draft' : 'Edit this cohort'} title={picking === 'drafts' ? 'Continue this draft' : 'Edit this cohort'}>
+                          <a className="icon-btn" href="#/admin/deadlines" onClick={() => select(c.id)} aria-label={picking === 'drafts' ? 'Continue this draft' : 'Edit this cohort'} title={picking === 'drafts' ? 'Continue this draft' : 'Edit this cohort'}>
                             <Pencil size={16} aria-hidden />
                           </a>
                           {picking === 'existing' && c.status === 'live' && (
