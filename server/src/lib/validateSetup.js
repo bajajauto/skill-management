@@ -8,12 +8,16 @@ const INSIDE = [['selfAssessmentDeadline', 'self assessment'], ['testDeadline', 
 
 /** What is wrong with a cohort's cycle dates. Mirrors client/src/lib/cycle.ts. */
 export function cycleErrors(config, today) {
-  const { cycleStartDate: start, cycleEndDate: end } = config
-  if (!isDate(start) || !isDate(end)) return ['Set the cycle start date and end date.']
-  if (end <= start) return ['The cycle must end after it starts.']
-  if (end < today) return ['The cycle end date has passed.']
-  const errors = INSIDE.filter(([key]) => config[key] && (config[key] < start || config[key] > end)).map(([, label]) => `The ${label} deadline must fall within the cycle.`)
-  if (config.calibrationDeadline === end) errors.push('Calibration must close before the cycle ends, so employees can see their results.')
+  const { cycleStartDate: start, cycleEndDate: end, evaluationDeadline: evaluation, calibrationDeadline: calibration } = config
+  const errors = []
+  if (!isDate(start) || !isDate(end)) errors.push('Set the cycle start date and end date.')
+  if (start && end && end <= start) errors.push('The cycle must end after it starts.')
+  else if (end && end < today) errors.push('The cycle end date has passed.')
+  for (const [key, label] of INSIDE) {
+    if (config[key] && ((start && config[key] < start) || (end && config[key] > end))) errors.push(`The ${label} deadline must fall within the cycle.`)
+  }
+  if (evaluation && calibration && calibration <= evaluation) errors.push('Skip manager calibration must close after manager evaluations do.')
+  else if (calibration && calibration === end) errors.push('Calibration must close before the cycle ends, so employees can see their results.')
   return errors
 }
 
@@ -45,8 +49,9 @@ export function setupErrors({ config, nodes, questions }) {
   const named = (list) => list?.length === 4 && list.every((n) => n.trim())
   if (!named(config.scoreNames) || !named(config.selfNames)) add('Name all four points on the result scale and the self assessment scale.')
 
+  if (!isDate(config.selfAssessmentDeadline)) add('Set the last day for the self assessment.')
+  if (!isDate(config.testDeadline)) add('Set the last day for the objective test.')
   if (!isDate(config.evaluationDeadline)) add('Set the last day for manager evaluations.')
-  else if (isDate(config.calibrationDeadline) && config.calibrationDeadline <= config.evaluationDeadline) add('Skip-level calibration must close after manager evaluations do.')
   if (!isDate(config.calibrationDeadline)) add('Set the last day for skip-level calibration.')
   // India time.
   for (const message of cycleErrors(config, new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10))) add(message)

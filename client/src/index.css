@@ -1879,6 +1879,11 @@ textarea.input {
   font-weight: 550;
   animation: toast-in 220ms var(--ease-out);
 }
+.toast-ok svg {
+  flex: none;
+  color: var(--good);
+  stroke-width: 3;
+}
 .toast-error {
   background: var(--bad);
   color: #fff;

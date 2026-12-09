@@ -149,10 +149,13 @@ function StepFooter({ section, onNavigate }: { section: AdminSection; onNavigate
     if (next && lockedSteps(state)[next.key]) {
       // Say what is still missing, so the step doesn't just seem stuck.
       const blocker = validate(state).find((x) => x.area === section && x.severity === 'error')
-      toast(blocker ? `Saved. To move on: ${blocker.message}` : 'Saved. Finish this step to move on to the next.')
+      const unset = section === 'deadlines' && [state.config.cycleStartDate, state.config.cycleEndDate, state.config.selfAssessmentDeadline, state.config.testDeadline, state.config.evaluationDeadline, state.config.calibrationDeadline].some((d) => !d)
+      toast(unset ? 'Saved. Configure all deadlines before moving to the next step.' : blocker ? `Saved. To move on: ${blocker.message}` : 'Saved. Finish this step to move on to the next.')
       return
     }
-    toast(toPublish ? `Published version ${(state.publication?.version ?? 0) + 1}` : 'Saved')
+    const unnamed = !state.config.organization?.trim() || !state.config.businessUnit?.trim()
+    if (unnamed) toast('Dates noted. They are saved once you choose the organization and business unit on the next step.')
+    else toast(toPublish ? `Published version ${(state.publication?.version ?? 0) + 1}` : 'Saved')
     // The last step has nowhere further in the setup, so finish at the cohort list.
     if (next) onNavigate(next.key)
     else location.hash = '/admin/cohorts/all'
@@ -168,7 +171,7 @@ function StepFooter({ section, onNavigate }: { section: AdminSection; onNavigate
         ) : null}
         {section !== 'overview' && (
           <span className="muted" data-save={save} role="status">
-            {SAVE_TEXT[save]}
+            {!state.config.organization?.trim() || !state.config.businessUnit?.trim() ? 'Not saved yet. Choose the organization and business unit first.' : SAVE_TEXT[save]}
           </span>
         )}
       </div>

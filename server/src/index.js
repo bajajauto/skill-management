@@ -10,6 +10,7 @@ import { orgRouter } from './routes/org.js'
 import { historyRouter } from './routes/history.js'
 import { ensureSeed } from './lib/demoSetup.js'
 import { loadSkipMapping } from './lib/skipMapping.js'
+import { discardBlankDrafts } from './lib/cohorts.js'
 import { dbConfig, ensureSchema } from './db.js'
 
 const app = express()
@@ -46,5 +47,8 @@ try {
   process.exit(1)
 }
 await loadSkipMapping()
+// A draft with no organization or business unit isn't a cohort worth keeping, so none survive a restart.
+const dropped = await discardBlankDrafts()
+if (dropped) console.log(`Removed ${dropped} draft cohort(s) with no organization or business unit`)
 if (await ensureSeed()) console.log('Seeded demo framework, questions and employee progress')
 app.listen(PORT, () => console.log(`API listening on http://localhost:${PORT}`))

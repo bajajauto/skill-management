@@ -2,7 +2,7 @@
 // It keeps a working draft and an append-only list of published versions, so a published
 // version never changes underneath employees until the next version is published.
 import { cohortIds, deleteCohortRow, listAllCohorts, loadCohortRow, saveCohort as storeCohort } from '../repo/cohortRepo.js'
-import { describeCycle, fileAwayCycle, financialYear, today } from './cycle.js'
+import { describeCycle, fileAwayCycle, today } from './cycle.js'
 import { CYCLE } from './demoEmployee.js'
 import { cycleErrors } from './validateSetup.js'
 
@@ -30,7 +30,8 @@ export const defaultConfig = (organization, businessUnit) => ({
   selfNames: [...SELF_NAMES],
   evidence: { always: false, lowest: true, highest: false },
   // The cohort's assessment cycle. After the end date the cohort counts as completed.
-  ...financialYear(),
+  cycleStartDate: '',
+  cycleEndDate: '',
   // Last day (YYYY-MM-DD) the skip-level manager can calibrate. Until then employees can't see their manager's scores.
   calibrationDeadline: '',
   // Last day (YYYY-MM-DD) managers can evaluate their team. After it the evaluations are closed.
@@ -198,7 +199,7 @@ export async function setDeadlines(id, body) {
     if (value && !(/^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)))) throw fail(400, 'Dates must be in the form YYYY-MM-DD.')
     next[key] = value
   }
-  if (!next.evaluationDeadline || !next.calibrationDeadline) throw fail(400, 'Set both the manager evaluation and the calibration date.')
+  if (!next.selfAssessmentDeadline || !next.testDeadline || !next.evaluationDeadline || !next.calibrationDeadline) throw fail(400, 'Set all four stage deadlines.')
   if (next.calibrationDeadline <= next.evaluationDeadline) throw fail(400, 'Skip manager calibration must close after manager evaluations do.')
   const [problem] = cycleErrors(next, today())
   if (problem) throw fail(400, problem)
@@ -263,7 +264,7 @@ export async function deleteCohort(id) {
 
 /** Removes drafts where no organization or business unit was chosen and nothing was added: they aren't worth keeping. */
 export async function discardBlankDrafts() {
-  const blank = (await listCohorts()).map(summarize).filter((c) => c.status === 'draft' && !c.organization && !c.businessUnit && c.skills === 0 && c.questions === 0)
+  const blank = (await listCohorts()).map(summarize).filter((c) => c.status === 'draft' && (!c.organization || !c.businessUnit))
   for (const c of blank) await deleteCohortRow(c.id)
   return blank.length
 }

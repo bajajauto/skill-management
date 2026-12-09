@@ -150,6 +150,12 @@ const PublishCtx = createContext<() => Promise<void>>(async () => {})
 const CohortIdCtx = createContext<string>('')
 const SaveNowCtx = createContext<() => Promise<void>>(async () => {})
 
+/**
+ * A draft with no organization or business unit isn't a cohort yet, so nothing is written for it. Whatever has been
+ * entered (the dates on the first step) stays in the editor and is saved once both are chosen on the Framework step.
+ */
+export const unnamed = (s: AppState) => !s.config.organization?.trim() || !s.config.businessUnit?.trim()
+
 /** Working draft of one cohort's framework. Edits auto-save to the server; `publish` freezes a new version. */
 export function StoreProvider({ cohortId, onChanged, children }: { cohortId: string; onChanged?: () => void; children: ReactNode }) {
   const [state, dispatch] = useReducer(reduce, undefined, emptyState)
@@ -181,6 +187,10 @@ export function StoreProvider({ cohortId, onChanged, children }: { cohortId: str
 
   useEffect(() => {
     if (phase !== 'ready' || state === synced.current) return
+    if (unnamed(state)) {
+      setSave('saved')
+      return
+    }
     setSave('saving')
     const t = setTimeout(() => {
       // "Save and next" may already have written this exact state.
@@ -203,7 +213,7 @@ export function StoreProvider({ cohortId, onChanged, children }: { cohortId: str
   // Leaving the cohort (or the page) with edits still waiting out the debounce: write them now.
   useEffect(
     () => () => {
-      if (synced.current && latest.current !== synced.current) void cohortApi.save(cohortId, latest.current).then(() => onChanged?.())
+      if (synced.current && latest.current !== synced.current && !unnamed(latest.current)) void cohortApi.save(cohortId, latest.current).then(() => onChanged?.())
     },
     [cohortId, onChanged],
   )
@@ -217,7 +227,7 @@ export function StoreProvider({ cohortId, onChanged, children }: { cohortId: str
 
   /** Write any waiting edits now instead of after the auto-save delay. Throws if the save fails. */
   const saveNow = useCallback(async () => {
-    if (latest.current === synced.current) return
+    if (latest.current === synced.current || unnamed(latest.current)) return
     const snapshot = latest.current
     setSave('saving')
     try {
@@ -232,7 +242,7 @@ export function StoreProvider({ cohortId, onChanged, children }: { cohortId: str
   }, [cohortId, onChanged])
 
   const publish = useCallback(async () => {
-    if (latest.current !== synced.current) {
+    if (latest.current !== synced.current && !unnamed(latest.current)) {
       await cohortApi.save(cohortId, latest.current)
       synced.current = latest.current
     }

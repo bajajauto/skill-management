@@ -69,9 +69,9 @@ export function validate(state: AppState): Issue[] {
 
   // Scoring
   const isDate = (d: string | undefined) => /^\d{4}-\d{2}-\d{2}$/.test(d ?? '')
+  if (!isDate(config.selfAssessmentDeadline)) add('error', 'deadlines', 'self-deadline', 'Set the last day for the self assessment.')
+  if (!isDate(config.testDeadline)) add('error', 'deadlines', 'test-deadline', 'Set the last day for the objective test.')
   if (!isDate(config.evaluationDeadline)) add('error', 'deadlines', 'evaluation-deadline', 'Set the last day for manager evaluations.')
-  else if (isDate(config.calibrationDeadline) && config.calibrationDeadline <= config.evaluationDeadline)
-    add('error', 'deadlines', 'deadline-order', 'Skip-level calibration must close after manager evaluations do.')
   if (!isDate(config.calibrationDeadline)) add('error', 'deadlines', 'calibration-deadline', 'Set the last day for skip-level calibration.')
   cycleErrors(config).forEach((message, i) => add('error', 'deadlines', `cycle-${i}`, message))
   const { manager, test, weights } = config.scoring

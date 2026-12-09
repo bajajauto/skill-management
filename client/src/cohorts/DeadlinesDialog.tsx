@@ -9,8 +9,8 @@ import { cohortLabel, useCohorts } from './CohortsContext'
 const FIELDS: { key: keyof CohortDeadlines; label: string; hint: string }[] = [
   { key: 'cycleStartDate', label: 'Cycle start', hint: 'The first day employees can see this cohort.' },
   { key: 'cycleEndDate', label: 'Cycle end', hint: 'The cohort is marked completed after this day. Move it forward to extend the cycle.' },
-  { key: 'selfAssessmentDeadline', label: 'Self assessment', hint: 'Last day employees can fill in and submit it. Leave empty for no deadline.' },
-  { key: 'testDeadline', label: 'Objective test', hint: 'Last day employees can take the test. Correct answers are shown after it; with no date, as soon as a test is submitted.' },
+  { key: 'selfAssessmentDeadline', label: 'Self assessment', hint: 'Last day employees can fill in and submit it.' },
+  { key: 'testDeadline', label: 'Objective test', hint: 'Last day employees can take the test. Correct answers are shown after it.' },
   { key: 'evaluationDeadline', label: 'Manager evaluation', hint: 'Last day managers can evaluate or change an evaluation.' },
   { key: 'calibrationDeadline', label: 'Skip manager calibration', hint: 'Last day calibration is open. It must be after the manager evaluation date.' },
 ]
@@ -45,9 +45,8 @@ export function DeadlinesDialog({ cohort, onClose }: { cohort: CohortSummary | n
 
   const ready = loaded !== null && loaded.id === id
   const values = ready ? loaded.values : EMPTY
-  const missing = !values.evaluationDeadline || !values.calibrationDeadline
-  const outOfOrder = !missing && values.calibrationDeadline <= values.evaluationDeadline
-  const problem = ready && !missing && !outOfOrder ? cycleErrors(values)[0] : undefined
+  const missing = !values.selfAssessmentDeadline || !values.testDeadline || !values.evaluationDeadline || !values.calibrationDeadline
+  const problem = ready && !missing ? cycleErrors(values)[0] : undefined
   // Starting after the last cycle ended begins a new one.
   const fresh = ready && cohort?.status !== 'draft' && !!loaded.savedEnd && loaded.savedEnd < today() && values.cycleStartDate > loaded.savedEnd
   const close = () => {
@@ -81,7 +80,7 @@ export function DeadlinesDialog({ cohort, onClose }: { cohort: CohortSummary | n
           <Button variant="ghost" onClick={close}>
             Cancel
           </Button>
-          <Button variant="primary" disabled={!ready || busy || missing || outOfOrder || !!problem} onClick={() => void save()}>
+          <Button variant="primary" disabled={!ready || busy || missing || !!problem} onClick={() => void save()}>
             {fresh ? 'Start new cycle' : 'Save dates'}
           </Button>
         </>
@@ -108,8 +107,7 @@ export function DeadlinesDialog({ cohort, onClose }: { cohort: CohortSummary | n
       {ready && cohort?.ended && <p className="callout callout-warn">This cycle ended on {loaded.savedEnd}. To reopen it, move the end date forward. To start the next cycle, set a start date after {loaded.savedEnd} too.</p>}
       {fresh && <p className="callout callout-warn">This starts a new cycle. Self assessments, tests, evaluations and calibrations for this business unit begin again from nothing. The old ones are kept in the database but no longer shown.</p>}
       {problem && <p className="field-error">{problem}</p>}
-      {ready && missing && <p className="field-error">Set both the manager evaluation and the calibration date.</p>}
-      {ready && outOfOrder && <p className="field-error">Skip manager calibration must close after manager evaluations do.</p>}
+      {ready && missing && <p className="field-error">Set all four stage deadlines.</p>}
     </Dialog>
   )
 }

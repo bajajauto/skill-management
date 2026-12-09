@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { FilePen, LayoutList, LogOut, Plus, Settings2, type LucideIcon } from 'lucide-react'
 import { Login } from './pages/Login'
 import { cohortApi, setApiUser, type User } from './api'
 import { EmployeeApp } from './employee/EmployeeApp'
-import { StoreProvider, useSaveNow, useStoreMaybe } from './store'
-import { AppIcon, ToastProvider } from './components/ui'
+import { StoreProvider, unnamed, useSaveNow, useStoreMaybe } from './store'
+import { AppIcon, Button, Dialog, ToastProvider } from './components/ui'
 import { CohortsProvider, isBlankDraft, useCohorts } from './cohorts/CohortsContext'
 import { useNewCohort } from './cohorts/useNewCohort'
 import { SetupStart } from './pages/SetupStart'
@@ -41,12 +41,24 @@ function Shell({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   const { cohorts, refresh } = useCohorts()
   const saveNow = useSaveNow()
   const newCohort = useNewCohort()
+  // Leaving the setup before an organization and business unit are chosen drops what has been entered, so ask first.
+  const [leaving, setLeaving] = useState<string | null>(null)
+  const allowLeave = useRef(false)
+  const atRisk = useRef(false)
+  atRisk.current = !!state && unnamed(state) && (state.nodes.length > 0 || state.questions.length > 0 || [state.config.cycleStartDate, state.config.cycleEndDate, state.config.selfAssessmentDeadline, state.config.testDeadline, state.config.evaluationDeadline, state.config.calibrationDeadline].some(Boolean))
   const live = cohorts?.filter((c) => c.status === 'live') ?? []
   const drafts = cohorts?.filter((c) => c.status === 'draft' && !isBlankDraft(c)).length ?? 0
 
   useEffect(() => {
-    const on = () => {
+    const on = (e: HashChangeEvent) => {
       const next = parseHash()
+      if (isAdmin && next.page !== 'admin' && atRisk.current && !allowLeave.current) {
+        // Put the address back and ask, rather than letting the move go through.
+        history.replaceState(null, '', e.oldURL)
+        setLeaving(new URL(e.newURL).hash)
+        return
+      }
+      allowLeave.current = false
       setRoute(next)
       window.scrollTo({ top: 0 })
       // Out of the setup steps: a cohort left without an organization or business unit isn't kept as a draft.
@@ -61,12 +73,41 @@ function Shell({ user, onSignOut }: { user: User; onSignOut: () => void }) {
         /* the next move away from the setup tries again */
       }
     }
+    const warn = (e: BeforeUnloadEvent) => {
+      if (isAdmin && atRisk.current) e.preventDefault()
+    }
     window.addEventListener('hashchange', on)
-    return () => window.removeEventListener('hashchange', on)
+    window.addEventListener('beforeunload', warn)
+    return () => {
+      window.removeEventListener('hashchange', on)
+      window.removeEventListener('beforeunload', warn)
+    }
   }, [isAdmin, saveNow, refresh])
+
+  const leave = () => {
+    const to = leaving
+    setLeaving(null)
+    allowLeave.current = true
+    if (to) location.hash = to
+  }
 
   return (
     <div className="app">
+      <Dialog
+        open={leaving !== null}
+        onClose={() => setLeaving(null)}
+        title="Leave without saving?"
+        footer={
+          <>
+            <Button onClick={() => setLeaving(null)}>Stay and continue setup</Button>
+            <Button variant="danger" onClick={leave}>
+              Leave and lose progress
+            </Button>
+          </>
+        }
+      >
+        <p>This cohort has no organization and business unit yet. If you leave now, what you have entered will be lost and it will not be saved as a draft.</p>
+      </Dialog>
       <aside className="sidebar">
         <div className="brand">
           <img className="brand-logo" src="/bajaj-logo.png" alt="Bajaj Auto" />

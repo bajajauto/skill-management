@@ -8,11 +8,11 @@ const STEP_NAME: Record<SetupArea, string> = { deadlines: 'Stage deadlines', fra
 
 /**
  * Setup is a process: a step opens once every step before it is finished. A cohort that has already been published
- * is being edited rather than set up, so all of its steps stay open. Maps a locked step to the step to finish first.
+ * is being edited rather than set up, so all of its steps stay open, except that missing dates must be filled in first. Maps a locked step to the step to finish first.
  */
 export function lockedSteps(state: AppState): Partial<Record<AdminSection, { first: SetupArea; message: string }>> {
-  if (state.publication) return {}
   const { done } = setupProgress(state)
+  if (state.publication && done.deadlines) return {}
   const first = SETUP_AREAS.find((a) => !done[a])
   if (!first) return {}
   const out: Partial<Record<AdminSection, { first: SetupArea; message: string }>> = {}
