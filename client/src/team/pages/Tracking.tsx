@@ -115,7 +115,7 @@ export function Tracking({ members }: { members: PublishedMember[] }) {
           </tbody>
         </table>
       </div>
-      <p className="field-hint">Reminders are recorded here. Email and in-app delivery come with the notifications work.</p>
+      <p className="field-hint">Reminders are recorded here. Email and in-app delivery come with the notifications work</p>
     </Card>
   )
 }

@@ -144,6 +144,65 @@ export const uploadApi = {
     json<{ id: number; records: number; version: number }>(request('/uploads', send('POST', { kind, fileName, sheets }))),
 }
 
+export interface OrgTeam {
+  id: number
+  name: string
+  businessUnits: string[]
+  locations: string[]
+  employees: number
+  jobProfiles: { id: number; name: string }[]
+}
+
+export interface OrgEmployee {
+  ticketId: string
+  name: string
+  level: string | null
+  teamId: number | null
+  team: string | null
+  businessUnit: string | null
+  location: string | null
+  jobProfile: string | null
+  /** Set by the server from whether a job profile is chosen. It can't be edited. */
+  tag: 'assigned' | 'not assigned'
+  validJobProfiles: string[]
+  manager: string | null
+  managerTicketId: string | null
+  email: string
+  department: string
+}
+
+export interface EmployeeRecord {
+  ticketId: string
+  name: string
+  email?: string
+  businessUnit?: string
+  department?: string
+  level?: string
+  location?: string
+  managerTicketId?: string
+  managerName?: string
+  managerEmail?: string
+  buhrTicketId?: string
+  buhrName?: string
+  buhrEmail?: string
+  buHeadTicketId?: string
+  buHeadName?: string
+  buHeadEmail?: string
+}
+
+export const orgApi = {
+  picklists: () => json<{ businessUnits: { id: number; name: string }[]; locations: { id: number; name: string }[]; jobProfiles: { id: number; name: string }[] }>(request('/org/picklists')),
+  teams: () => json<{ teams: OrgTeam[] }>(request('/org/teams')).then((r) => r.teams),
+  createTeam: (t: { businessUnits: string[]; locations: string[]; jobProfiles: string[] }) => json<{ id: number }>(request('/org/teams', send('POST', t))),
+  updateTeam: (id: number, t: { businessUnits: string[]; locations: string[]; jobProfiles: string[] }) => json<{ id: number }>(request(`/org/teams/${id}`, send('PUT', t))),
+  deleteTeam: (id: number) => json<{ ok: true }>(request(`/org/teams/${id}`, send('DELETE'))),
+  /** With no team, everyone. */
+  employees: (teamId?: number) => json<{ employees: OrgEmployee[] }>(request(`/org/employees${teamId ? `?teamId=${teamId}` : ''}`)).then((r) => r.employees),
+  /** An empty name takes the job profile away. */
+  setJobProfile: (ticketId: string, jobProfile: string) => json<{ ticketId: string }>(request(`/org/employees/${encodeURIComponent(ticketId)}`, send('PUT', { jobProfile }))),
+  importEmployees: (rows: EmployeeRecord[]) => json<{ created: number; updated: number; errors: string[]; warnings: string[] }>(request('/org/employees/import', send('POST', { rows }))),
+}
+
 export const api = {
   async login(email: string, password: string): Promise<User> {
     return ((await (await request('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) })).json()) as { user: User }).user

@@ -13,14 +13,14 @@ export function Dashboard() {
   if (!pub) {
     return (
       <>
-        <PageHead title={`Hi ${first}`} sub="Welcome to your skills journey." />
+        <PageHead title={`Hi ${first}`} sub="Welcome to your skills journey" />
         <div className="dash">
           <div className="stack dash-main">
             <NotPublished />
             <div className="assess-grid assess-grid-2">
               {[
-                ['Self assessment', 'Rate your confidence in each skill. For your own reflection only.'],
-                ['Objective test', 'One multiple-choice test with a section for each skill. One attempt this cycle.'],
+                ['Self assessment', 'Rate your confidence in each skill. For your own reflection only'],
+                ['Objective test', 'One multiple-choice test with a section for each skill. One attempt this cycle'],
               ].map(([title, body]) => (
                 <section key={title} className="card assess-card">
                   <div className="row-between">
@@ -94,7 +94,7 @@ export function Dashboard() {
               <h2 className="card-title">Self assessment</h2>
               <Badge tone={s.selfDone ? 'good' : s.selfDraftCount ? 'warn' : 'neutral'}>{s.selfDone ? 'Submitted' : s.selfDraftCount ? 'In progress' : 'Not started'}</Badge>
             </div>
-            <p className="muted">Rate your confidence in each skill. For your own reflection only.</p>
+            <p className="muted">Rate your confidence in each skill. For your own reflection only</p>
             <ProgressBar value={s.selfDraftCount} max={m.clusters.length} label="Self assessment progress" />
             <span className="muted">{s.selfDraftCount} of {m.clusters.length} skills rated</span>
             <a className="step-cta" href="#/assessments/self">
@@ -108,7 +108,7 @@ export function Dashboard() {
                 {s.testDone && s.testableCount > 0 ? 'Complete' : s.testStarted ? 'In progress' : s.testClosed ? 'Closed' : 'Not started'}
               </Badge>
             </div>
-            <p className="muted">One multiple-choice test with a section for each skill. One attempt this cycle.</p>
+            <p className="muted">One multiple-choice test with a section for each skill. One attempt this cycle</p>
             <ProgressBar value={s.testsTaken} max={m.clusters.length} label="Objective test progress" />
             <span className="muted">{s.testsTaken} of {m.clusters.length} skill sections scored</span>
             <a className="step-cta" href="#/assessments/tests">
@@ -132,21 +132,21 @@ export function Dashboard() {
             </ul>
           </Card>
 
-          <Card title="Where you stand" description="Based on manager evaluation and your objective test.">
+          <Card title="Where you stand" description="Based on manager evaluation and your objective test">
             <div className="tally">
               <Tally n={s.cleared.length} label="Cleared" tone="good" />
               <Tally n={s.gaps.length} label="Gaps" tone="bad" />
               <Tally n={s.incomplete.length} label="Awaiting" tone="neutral" />
             </div>
             {s.allCleared && (
-              <p className="callout">{s.nextLevel ? `Every ${m.labels.skill.toLowerCase()} at ${s.level?.name} is cleared. ${s.nextLevel.name} unlocks next.` : 'Every skill is cleared. Well done.'}</p>
+              <p className="callout">{s.nextLevel ? `Every ${m.labels.skill.toLowerCase()} at ${s.level?.name} is cleared. ${s.nextLevel.name} unlocks next` : 'Every skill is cleared. Well done'}</p>
             )}
           </Card>
         </div>
 
-        <Card title={`Your ${m.labels.skill.toLowerCase()}s at ${s.level?.name}`} description="Tap any skill to see the tasks and scores behind it.">
+        <Card title={`Your ${m.labels.skill.toLowerCase()}s at ${s.level?.name}`} description="Tap any skill to see the tasks and scores behind it">
           {m.clusters.length === 0 ? (
-            <p className="muted">No skills are mapped to your level yet.</p>
+            <p className="muted">No skills are mapped to your level yet</p>
           ) : (
             <ul className="skill-grid">
               {s.rows.map(({ c, status }) => (

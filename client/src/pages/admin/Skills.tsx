@@ -63,7 +63,7 @@ export function Skills() {
       >
         {roots.length === 0 ? (
           <Empty title={`No ${config.labels.skill.toLowerCase()}s yet`}>
-            Upload a skill file to bring in your whole framework at once, or add them one by one.
+            Upload a skill file to bring in your whole framework at once, or add them one by one
             <div className="btn-row center">
               <Button variant="primary" onClick={() => setImporting(true)}>
                 <Upload size={14} /> Upload file
@@ -89,10 +89,10 @@ export function Skills() {
         confirmLabel="Delete"
         message={
           del && (kids.get(del.id)?.length ?? 0) > 0
-            ? `This also deletes everything beneath it. Questions mapped to deleted ${config.labels.skill.toLowerCase()}s become unmapped.`
+            ? `This also deletes everything beneath it. Questions mapped to deleted ${config.labels.skill.toLowerCase()}s become unmapped`
             : questions.some((q) => q.skillId === del?.id)
-              ? 'Questions mapped to this skill will become unmapped.'
-              : 'This cannot be undone.'
+              ? 'Questions mapped to this skill will become unmapped'
+              : 'This cannot be undone'
         }
         onConfirm={() => del && dispatch({ type: 'node/delete', id: del.id })}
         onClose={() => setDel(null)}
@@ -247,7 +247,7 @@ function NodeDialog({ target, onClose }: { target: EditTarget; onClose: () => vo
   }
 
   const levelField = (
-    <Field label="Proficiency level" hint={withTiers ? `Required: the level the ${ratedLabel.toLowerCase()} is rated at.` : rated ? 'Required: this is the level items are rated at.' : 'Required.'} htmlFor="node-level">
+    <Field label="Proficiency level" hint={withTiers ? `Required: the level the ${ratedLabel.toLowerCase()} is rated at` : rated ? 'Required: this is the level items are rated at' : 'Required.'} htmlFor="node-level">
       <select id="node-level" className="input" value={node.levelId ?? ''} required onChange={(e) => setNode({ ...node, levelId: e.target.value || null })}>
         <option value="" disabled>
           Select a level
@@ -291,7 +291,7 @@ function NodeDialog({ target, onClose }: { target: EditTarget; onClose: () => vo
           <div className="row-between">
             <div>
               <p className="strong">Critical skill</p>
-              <p className="field-hint">Flagged in gap dashboards.</p>
+              <p className="field-hint">Flagged in gap dashboards</p>
             </div>
             <Toggle label="Critical skill" checked={node.critical} onChange={(critical) => setNode({ ...node, critical })} />
           </div>
@@ -301,7 +301,7 @@ function NodeDialog({ target, onClose }: { target: EditTarget; onClose: () => vo
             <input id={`tier-name-${t}`} className="input" value={names[t] ?? ''} onChange={(e) => setNames({ ...names, [t]: e.target.value })} />
           </Field>
         ))}
-        <Field label="Expected proficiency description" hint={withTiers ? `Describes the ${ratedLabel.toLowerCase()}.` : undefined} htmlFor="node-desc">
+        <Field label="Expected proficiency description" hint={withTiers ? `Describes the ${ratedLabel.toLowerCase()}` : undefined} htmlFor="node-desc">
           <textarea id="node-desc" className="input" rows={3} value={node.description} onChange={(e) => setNode({ ...node, description: e.target.value })} />
         </Field>
         {levelField}

@@ -41,7 +41,7 @@ function Tracking({ id }: { id: string }) {
   if (error) return <p className="callout callout-bad">{error}</p>
   if (!cycles) return <p className="muted">Loading…</p>
   const cycle = cycles.find((c) => c.cycleId === chosen) ?? cycles[0]
-  if (!cycle) return <p className="muted">No one has been assessed in this cohort yet.</p>
+  if (!cycle) return <p className="muted">No one has been assessed in this cohort yet</p>
 
   const n = cycle.people.length
   const count = (test: (r: CycleRecord) => boolean) => cycle.people.filter((p) => test(p.record)).length

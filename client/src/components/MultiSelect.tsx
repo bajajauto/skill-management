@@ -65,7 +65,7 @@ export function MultiSelect({
                 </button>
               )
             })}
-            {options.length === 0 && <p className="muted multi-empty">Nothing to choose yet.</p>}
+            {options.length === 0 && <p className="muted multi-empty">Nothing to choose yet</p>}
           </div>
           {value.length > 0 && (
             <button type="button" className="multi-clear" onClick={() => onChange([])}>

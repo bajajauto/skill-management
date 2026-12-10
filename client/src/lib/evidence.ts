@@ -46,24 +46,24 @@ export type EvidenceKey = 'optional' | 'always' | 'lowest' | 'highest'
  */
 export function changeEvidence(rule: EvidenceRule, key: EvidenceKey, on: boolean): { rule: EvidenceRule; note: string | null } {
   if (key === 'optional') {
-    if (!on) return { rule, note: 'Choose when a comment is required to turn Optional off. Until then comments stay optional.' }
-    return { rule: OPTIONAL, note: isOptional(rule) ? null : 'Optional means no comment is required, so the other choices were cleared.' }
+    if (!on) return { rule, note: 'Choose when a comment is required to turn Optional off. Until then comments stay optional' }
+    return { rule: OPTIONAL, note: isOptional(rule) ? null : 'Optional means no comment is required, so the other choices were cleared' }
   }
 
   if (key === 'always') {
-    if (on) return { rule: { always: true, lowest: true, highest: true }, note: rule.lowest || rule.highest ? 'Always required covers every rating, so Lowest and Highest are included and locked.' : null }
-    return { rule: OPTIONAL, note: 'Back to optional. Tick Lowest or Highest to require comments on specific ratings.' }
+    if (on) return { rule: { always: true, lowest: true, highest: true }, note: rule.lowest || rule.highest ? 'Always required covers every rating, so Lowest and Highest are included and locked' : null }
+    return { rule: OPTIONAL, note: 'Back to optional. Tick Lowest or Highest to require comments on specific ratings' }
   }
 
   if (rule.always) {
-    return { rule, note: 'Always required covers every rating, so you can’t untick one. Untick Always required first.' }
+    return { rule, note: 'Always required covers every rating, so you can’t untick one. Untick Always required first' }
   }
   const next = { ...rule, [key]: on }
-  return { rule: next, note: isOptional(next) ? 'Nothing is ticked, so comments are optional.' : null }
+  return { rule: next, note: isOptional(next) ? 'Nothing is ticked, so comments are optional' : null }
 }
 
 /** Guards against a rule that contradicts itself, for example one that arrived from an old or hand-edited file. */
 export function evidenceError(rule: EvidenceRule): string | null {
-  if (rule.always && !(rule.lowest && rule.highest)) return 'Always required must include both the lowest and the highest rating.'
+  if (rule.always && !(rule.lowest && rule.highest)) return 'Always required must include both the lowest and the highest rating'
   return null
 }

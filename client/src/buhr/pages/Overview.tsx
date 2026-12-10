@@ -25,7 +25,7 @@ export function BuOverview({ data }: { data: PublishedBu }) {
     { label: 'Manager evaluations done', done: t.valDone, all: t.valAll },
   ]
 
-  if (!filtered.length) return <p className="muted">No one matches these filters.</p>
+  if (!filtered.length) return <p className="muted">No one matches these filters</p>
 
   return (
     <div className="stack">
@@ -71,7 +71,7 @@ export function BuOverview({ data }: { data: PublishedBu }) {
       </Card>
 
       <div className="grid-2">
-        <Card title="Where skills stand" description="Every person-and-skill result across the business unit.">
+        <Card title="Where skills stand" description="Every person-and-skill result across the business unit">
           <div className="split-bar split-bar-lg" role="img" aria-label={ORDER.map((s) => `${t.statuses[s]} ${HEAT_LABEL[s]}`).join(', ')}>
             {ORDER.map((s) => t.statuses[s] > 0 && <span key={s} data-status={s} style={{ flexGrow: t.statuses[s] }} title={`${t.statuses[s]} ${HEAT_LABEL[s]}`}>{t.statuses[s]}</span>)}
           </div>
@@ -84,7 +84,7 @@ export function BuOverview({ data }: { data: PublishedBu }) {
           </div>
         </Card>
 
-        <Card title="Needs attention" description="Where a nudge would help most.">
+        <Card title="Needs attention" description="Where a nudge would help most">
           <ul className="attention-list">
             <li>
               <span>

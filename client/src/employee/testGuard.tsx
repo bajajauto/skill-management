@@ -21,11 +21,11 @@ export async function enterFullscreen() {
 }
 
 export const REASON: Record<ViolationType, string> = {
-  'tab-hidden': 'You switched to another tab or window.',
-  'window-blur': 'The test window lost focus.',
-  'fullscreen-exit': 'You left full screen.',
-  'screenshot-key': 'A screenshot key was pressed.',
-  print: 'Printing was attempted.',
+  'tab-hidden': 'You switched to another tab or window',
+  'window-blur': 'The test window lost focus',
+  'fullscreen-exit': 'You left full screen',
+  'screenshot-key': 'A screenshot key was pressed',
+  print: 'Printing was attempted',
 }
 
 const BLOCKED_COMBOS = ['p', 's', 'c', 'x', 'u']
@@ -100,7 +100,7 @@ export function useTestGuard({
       const now = Date.now()
       if (lastStrike.current && lastStrike.current.type === type && now - lastStrike.current.at < 2000) return
       lastStrike.current = { type, at: now }
-      setNotice(`${REASON[type]} This counts as a strike.`)
+      setNotice(`${REASON[type]} This counts as a strike`)
       setTimeout(() => setNotice(null), SHORT_NOTICE_MS)
       void report(type)
     },
@@ -130,7 +130,7 @@ export function useTestGuard({
     // PrintScreen only fires keyup on Windows. Overwriting the clipboard leaves a pasted capture empty of the question.
     const onKeyUp = (e: KeyboardEvent) => {
       if (e.key === 'PrintScreen') {
-        void navigator.clipboard?.writeText('Screenshots are not allowed during the test.').catch(() => {})
+        void navigator.clipboard?.writeText('Screenshots are not allowed during the test').catch(() => {})
         strike('screenshot-key')
       }
     }

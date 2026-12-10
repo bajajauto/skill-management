@@ -13,7 +13,7 @@ const ADMIN = 'u4' // Demo identity: real authorisation must replace this.
 // Your own past results.
 historyRouter.get('/me', async (req, res) => {
   const id = req.get('x-user-id')
-  if (!id || !(EMPLOYEES[id] || isReal(id))) throw fail(404, 'No employee profile for this account.')
+  if (!id || !(EMPLOYEES[id] || isReal(id))) throw fail(404, 'No employee profile for this account')
   res.json({ cycles: await historyOf(id, { hideManager: true }) })
 })
 
@@ -27,15 +27,15 @@ historyRouter.get('/people/:empId', async (req, res) => {
     (TEAMS[viewer] ?? realTeam(viewer) ?? []).includes(empId) ||
     (me && skipReportIds(me.name).includes(empId)) ||
     (BUHRS.includes(viewer) && personInBu(viewer, empId))
-  if (!allowed || !profileOf(empId)) throw fail(404, 'You can’t see that person’s history.')
+  if (!allowed || !profileOf(empId)) throw fail(404, 'You can’t see that person’s history')
   res.json({ cycles: await historyOf(empId) })
 })
 
 // One cohort, cycle by cycle.
 historyRouter.get('/cohorts/:cohortId', async (req, res) => {
-  if (req.get('x-user-id') !== ADMIN) throw fail(403, 'Only TD admins can track cohorts.')
+  if (req.get('x-user-id') !== ADMIN) throw fail(403, 'Only TD admins can track cohorts')
   const c = await loadCohort(req.params.cohortId)
-  if (!c) throw fail(404, 'Cohort not found.')
+  if (!c) throw fail(404, 'Cohort not found')
   const config = (c.versions.at(-1)?.state ?? c.draft).config
   res.json({ cycles: await cohortHistory(config.organization, config.businessUnit) })
 })

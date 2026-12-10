@@ -17,10 +17,10 @@ export type TeamRoute =
   | { view: 'validate'; empId: string }
 
 const TABS = [
-  { key: 'overview', label: 'Overview', href: '#/team', hint: "See how your whole team is doing at a glance: what's done and where the gaps are." },
-  { key: 'validations', label: 'Evaluations', href: '#/team/validations', hint: 'Rate each person on their tasks. Your view is where their development starts.' },
-  { key: 'tracking', label: 'Employee tracking', href: '#/team/tracking', hint: 'Check who has finished each step, and nudge anyone still pending.' },
-  { key: 'calibration', label: 'Manager calibration', href: '#/team/calibration', hint: 'Find out what your manager had to say about your ratings, and why.' },
+  { key: 'overview', label: 'Overview', href: '#/team', hint: "See how your whole team is doing at a glance: what's done and where the gaps are" },
+  { key: 'validations', label: 'Evaluations', href: '#/team/validations', hint: 'Rate each person on their tasks. Your view is where their development starts' },
+  { key: 'tracking', label: 'Employee tracking', href: '#/team/tracking', hint: 'Check who has finished each step, and nudge anyone still pending' },
+  { key: 'calibration', label: 'Manager calibration', href: '#/team/calibration', hint: 'Find out what your manager had to say about your ratings, and why' },
 ] as const
 
 export function TeamPage({ route }: { route: TeamRoute }) {

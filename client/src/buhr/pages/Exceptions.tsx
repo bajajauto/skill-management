@@ -46,10 +46,10 @@ export function BuExceptions({ data }: { data: PublishedBu }) {
     <div className="stack">
       <Card
         title={`Skip manager not mapped (${blocked.length})`}
-        description="These people have no skip-level manager on record, so nobody can review their results above their manager. Map one, or let them through without."
+        description="These people have no skip-level manager on record, so nobody can review their results above their manager. Map one, or let them through without"
       >
         {blocked.length === 0 ? (
-          <Empty title="Nothing to map">Everyone in scope has a skip-level manager.</Empty>
+          <Empty title="Nothing to map">Everyone in scope has a skip-level manager</Empty>
         ) : (
           <ul className="exception-list exception-map">
             {blocked.map((p) => {
@@ -91,7 +91,7 @@ export function BuExceptions({ data }: { data: PublishedBu }) {
       </Card>
 
       {letThrough.length > 0 && (
-        <Card title={`Let through (${letThrough.length})`} description="No skip manager, and you chose to carry on without one. They are no longer flagged.">
+        <Card title={`Let through (${letThrough.length})`} description="No skip manager, and you chose to carry on without one. They are no longer flagged">
           <ul className="exception-list">
             {letThrough.map((p) => (
               <li key={p.id}>
@@ -115,7 +115,7 @@ export function BuExceptions({ data }: { data: PublishedBu }) {
 
       <Card
         title={`Not started (${notStarted.length})`}
-        description="No self assessment, test or evaluation yet."
+        description="No self assessment, test or evaluation yet"
         action={
           notStarted.length > 0 && (
             <Button size="sm" variant="primary" onClick={() => send(notStarted.map((p) => p.id), `${notStarted.length} ${notStarted.length === 1 ? 'person' : 'people'}`)}>
@@ -125,7 +125,7 @@ export function BuExceptions({ data }: { data: PublishedBu }) {
         }
       >
         {notStarted.length === 0 ? (
-          <Empty title="Everyone has started">Each person in scope has done at least one part of the cycle.</Empty>
+          <Empty title="Everyone has started">Each person in scope has done at least one part of the cycle</Empty>
         ) : (
           <ul className="exception-list">
             {notStarted.map((p) => (

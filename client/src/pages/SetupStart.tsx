@@ -40,7 +40,7 @@ export function SetupStart() {
     <div className="page stack">
       <header className="page-head">
         <h1>Skill Framework Setup</h1>
-        <p className="muted">Start a new cohort, carry on with a draft, or open an existing live cohort to change it.</p>
+        <p className="muted">Start a new cohort, carry on with a draft, or open an existing live cohort to change it</p>
       </header>
 
       <div className="module-grid module-grid-setup">
@@ -52,7 +52,7 @@ export function SetupStart() {
           </span>
           <span>
             <strong className="module-title">Set up a new cohort</strong>
-            <span className="module-description">Create a blank cohort and go through the setup steps: framework, skills, questions, scoring and publish.</span>
+            <span className="module-description">Create a blank cohort and go through the setup steps: framework, skills, questions, scoring and publish</span>
           </span>
           <span className="module-action">
             Start <ArrowRight size={14} />
@@ -68,7 +68,7 @@ export function SetupStart() {
           </span>
           <span>
             <strong className="module-title">Continue a draft</strong>
-            <span className="module-description">Pick up a cohort you started setting up but haven't published yet.</span>
+            <span className="module-description">Pick up a cohort you started setting up but haven't published yet</span>
           </span>
           <span className="module-action">
             {picking === 'drafts' ? 'Hide list' : 'Choose a draft'} <ArrowRight size={14} />
@@ -83,7 +83,7 @@ export function SetupStart() {
           </span>
           <span>
             <strong className="module-title">Edit an existing cohort</strong>
-            <span className="module-description">Pick a live or completed cohort from the list and change its setup.</span>
+            <span className="module-description">Pick a live or completed cohort from the list and change its setup</span>
           </span>
           <span className="module-action">
             {picking === 'existing' ? 'Hide list' : 'Choose a cohort'} <ArrowRight size={14} />
@@ -104,7 +104,7 @@ export function SetupStart() {
           {!cohorts ? (
             <p className="muted">Loading…</p>
           ) : list.length === 0 ? (
-            <p className="muted">{picking === 'drafts' ? 'There are no drafts. Set up a new cohort.' : 'There are no live cohorts yet.'}</p>
+            <p className="muted">{picking === 'drafts' ? 'There are no drafts. Set up a new cohort' : 'There are no live cohorts yet'}</p>
           ) : (
             <table className="table">
               <thead>
@@ -153,7 +153,7 @@ export function SetupStart() {
         danger
         title={deleting === 'all' ? 'Delete all drafts?' : 'Delete this draft?'}
         confirmLabel={deleting === 'all' ? 'Delete all' : 'Delete'}
-        message={deleting === 'all' ? `All ${drafts.length} drafts and everything set up in them are removed. This cannot be undone.` : deleting ? `${cohortLabel(deleting)} and everything set up in it is removed. This cannot be undone.` : ''}
+        message={deleting === 'all' ? `All ${drafts.length} drafts and everything set up in them are removed. This cannot be undone` : deleting ? `${cohortLabel(deleting)} and everything set up in it is removed. This cannot be undone` : ''}
         onConfirm={removeDrafts}
         onClose={() => setDeleting(null)}
       />

@@ -22,7 +22,7 @@ authRouter.post('/login', (req, res) => {
   const email = String(req.body?.email ?? '').trim().toLowerCase()
   const password = String(req.body?.password ?? '')
   const user = USERS.find((u) => u.email === email && u.password === password)
-  if (!user) return res.status(401).json({ error: 'Incorrect email or password.' })
+  if (!user) return res.status(401).json({ error: 'Incorrect email or password' })
   res.json({ user: publicUser(user) })
 })
 
@@ -31,6 +31,6 @@ authRouter.get('/real', (req, res) => res.json(searchReal(req.query.q)))
 
 authRouter.post('/real-login', (req, res) => {
   const id = String(req.body?.id ?? '')
-  if (!isReal(id)) return res.status(404).json({ error: 'No imported person with that id.' })
+  if (!isReal(id)) return res.status(404).json({ error: 'No imported person with that id' })
   res.json({ user: realUser(id) })
 })

@@ -16,7 +16,7 @@ export function CycleResults({ record }: { record: CycleRecord }) {
   const notes = record.skills.filter((s) => s.selfComment || s.managerComment || s.notMet.length)
   return (
     <>
-      {record.managerHeld && <p className="field-hint">Manager scores appear once calibration closes.</p>}
+      {record.managerHeld && <p className="field-hint">Manager scores appear once calibration closes</p>}
       <div className="table-wrap">
         <table className="table">
           <thead>
@@ -92,7 +92,7 @@ export function CycleHistory({ empId }: { empId?: string }) {
 
   if (error) return <p className="callout callout-bad">{error}</p>
   if (!cycles) return <p className="muted">Loading…</p>
-  if (!cycles.length) return <p className="muted">No assessment results yet.</p>
+  if (!cycles.length) return <p className="muted">No assessment results yet</p>
   return (
     <div className="stack">
       {cycles.map((r) => (

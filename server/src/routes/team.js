@@ -13,7 +13,7 @@ const fail = (status, message) => Object.assign(new Error(message), { status, ex
 teamRouter.use((req, _res, next) => {
   const id = req.get('x-user-id')
   const team = id ? (TEAMS[id] ?? realTeam(id)) : null
-  if (!team) return next(fail(403, 'You do not manage a team.'))
+  if (!team) return next(fail(403, 'You do not manage a team'))
   req.userId = id
   req.team = team
   next()
@@ -23,7 +23,7 @@ const hasSkipInput = (cals) => Object.keys(cals).length > 0
 
 
 async function member(req, empId) {
-  if (!req.team.includes(empId)) throw fail(404, 'That person is not in your team.')
+  if (!req.team.includes(empId)) throw fail(404, 'That person is not in your team')
   return empId
 }
 
@@ -48,14 +48,14 @@ teamRouter.get('/:empId', async (req, res) => {
 teamRouter.put('/:empId/evaluation', async (req, res) => {
   const empId = await member(req, req.params.empId)
   const fw = await getEmployeeFramework(empId)
-  if (!fw) throw fail(409, 'The framework is not published yet.')
+  if (!fw) throw fail(409, 'The framework is not published yet')
   const setup = fw.state
   const window = evaluationWindow(setup.config.evaluationDeadline)
-  if (!window.open) throw fail(409, `Evaluations closed on ${window.deadline}. They can no longer be changed.`)
+  if (!window.open) throw fail(409, `Evaluations closed on ${window.deadline}. They can no longer be changed`)
   // Once the skip manager has given input on this evaluation it is locked, so what they reviewed can't change under them.
-  if (hasSkipInput(await loadCalibrations(empId))) throw fail(409, 'Your manager has already reviewed this evaluation, so it is locked and can no longer be changed.')
+  if (hasSkipInput(await loadCalibrations(empId))) throw fail(409, 'Your manager has already reviewed this evaluation, so it is locked and can no longer be changed')
   const snap = await buildSnapshot(empId)
-  if (!snap.clusters.length) throw fail(409, 'There are no skills to evaluate at this person\'s level.')
+  if (!snap.clusters.length) throw fail(409, 'There are no skills to evaluate at this person\'s level')
 
   const sections = assignedClusters(setup, snap.currentLevelId, snap.employee).map(({ skill, tasks }) => ({ id: skill.id, name: skill.name, taskIds: tasks.map((t) => t.id) }))
   const incoming = req.body?.answers ?? {}
@@ -70,15 +70,15 @@ teamRouter.put('/:empId/evaluation', async (req, res) => {
     for (const id of sec.taskIds) {
       const a = incoming[id]
       if (a == null) continue
-      if (!['yes', 'no', 'na'].includes(a)) throw fail(400, 'Each task must be Yes, No or Not applicable.')
+      if (!['yes', 'no', 'na'].includes(a)) throw fail(400, 'Each task must be Yes, No or Not applicable')
       answers[id] = a
     }
     const comment = String(comments[sec.id] ?? '').slice(0, 2000).trim()
 
     if (submit) {
-      if (sec.taskIds.some((id) => !answers[id])) throw fail(400, `${sec.name}: answer every task before submitting.`)
+      if (sec.taskIds.some((id) => !answers[id])) throw fail(400, `${sec.name}: answer every task before submitting`)
       const result = managerFromAnswers(sec.taskIds, answers, setup.config.scoring.manager)
-      if (!result.applicable) throw fail(400, `${sec.name}: at least one task must apply.`)
+      if (!result.applicable) throw fail(400, `${sec.name}: at least one task must apply`)
       if (commentRequired(rule, result.original) && !comment) {
         throw fail(400, `${sec.name}: ${rule.always ? 'a comment is required.' : `a comment is ${describeEvidence(rule)}.`}`)
       }

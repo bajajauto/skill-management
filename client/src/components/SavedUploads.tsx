@@ -26,7 +26,7 @@ function RenameVersion({ upload, onRenamed }: { upload: SavedUpload; onRenamed: 
       onRenamed(await uploadApi.rename(upload.id, next))
       setEditing(false)
     } catch (e) {
-      toast(message(e, "Couldn't rename it. Try again."), 'error')
+      toast(message(e, "Couldn't rename it. Try again"), 'error')
     } finally {
       setBusy(false)
     }
@@ -82,7 +82,7 @@ function VersionViewer({ upload, kind, onClose }: { upload: SavedUpload; kind: K
     uploadApi
       .get(upload.id)
       .then(setFull)
-      .catch((e) => setFailed(message(e, "Couldn't open that version.")))
+      .catch((e) => setFailed(message(e, "Couldn't open that version")))
   }, [upload.id])
 
   const current = full?.sheets[sheet]
@@ -172,8 +172,8 @@ function VersionViewer({ upload, kind, onClose }: { upload: SavedUpload; kind: K
               </div>
             )
           )}
-          {!shownQuestions && shownRows.length > 500 && <p className="muted">The first 500 rows are shown. Search to narrow them down.</p>}
-          {shown === 0 && <p className="muted">{needle ? 'Nothing matches that search.' : 'This sheet is empty.'}</p>}
+          {!shownQuestions && shownRows.length > 500 && <p className="muted">The first 500 rows are shown. Search to narrow them down</p>}
+          {shown === 0 && <p className="muted">{needle ? 'Nothing matches that search' : 'This sheet is empty'}</p>}
         </>
       )}
     </Dialog>
@@ -198,7 +198,7 @@ export function SavedUploads({ kind, uploads, onChange }: { kind: Kind; uploads:
       await uploadApi.setFavourite(u.id, !u.favourite)
     } catch (e) {
       change(u.id, { favourite: u.favourite })
-      toast(message(e, "Couldn't update favourites. Try again."), 'error')
+      toast(message(e, "Couldn't update favourites. Try again"), 'error')
     }
   }
 
@@ -209,12 +209,12 @@ export function SavedUploads({ kind, uploads, onChange }: { kind: Kind; uploads:
       onChange(uploads.filter((x) => x.id !== u.id))
       toast(`Deleted ${uploadTitle(u)}`)
     } catch (e) {
-      toast(message(e, "Couldn't delete it. Try again."), 'error')
+      toast(message(e, "Couldn't delete it. Try again"), 'error')
     }
   }
 
   return (
-    <Card title="Saved uploads" description="Every upload is kept as its own version. Pick the one to use for a cohort in Skill Framework Setup.">
+    <Card title="Saved uploads" description="Every upload is kept as its own version. Pick the one to use for a cohort in Skill Framework Setup">
       <div className="viewer-bar">
         <label className="saved-search">
           <Search size={16} aria-hidden />
@@ -225,7 +225,7 @@ export function SavedUploads({ kind, uploads, onChange }: { kind: Kind; uploads:
         </Button>
       </div>
       {shown.length === 0 ? (
-        <p className="muted">{favouritesOnly && !needle ? 'No favourites yet. Click the star beside a version to add it.' : 'No saved version matches.'}</p>
+        <p className="muted">{favouritesOnly && !needle ? 'No favourites yet. Click the star beside a version to add it' : 'No saved version matches'}</p>
       ) : (
         <div className="table-wrap">
           <table className="table">
@@ -254,7 +254,7 @@ export function SavedUploads({ kind, uploads, onChange }: { kind: Kind; uploads:
                   <td className="cell-text">{u.fileName}</td>
                   <td>{u.sheets}</td>
                   <td>{u.records}</td>
-                  <td>{new Date(u.uploadedAt).toLocaleString()}</td>
+                  <td>{new Date(u.uploadedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</td>
                   <td>
                     <span className="saved-actions">
                       <Button size="sm" onClick={() => setViewing(u)}>
@@ -275,7 +275,7 @@ export function SavedUploads({ kind, uploads, onChange }: { kind: Kind; uploads:
       <ConfirmDialog
         open={deleting !== null}
         title="Delete this version?"
-        message={deleting ? `${uploadTitle(deleting)} (${deleting.fileName}, ${deleting.records} ${kind.noun[1]}) will be deleted for good. Cohorts that already use its contents keep their copy.` : ''}
+        message={deleting ? `${uploadTitle(deleting)} (${deleting.fileName}, ${deleting.records} ${kind.noun[1]}) will be deleted for good. Cohorts that already use its contents keep their copy` : ''}
         confirmLabel="Delete"
         danger
         onConfirm={() => deleting && void remove(deleting)}

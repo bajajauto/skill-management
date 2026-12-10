@@ -46,9 +46,9 @@ export function SkipPage({ route }: { route: SkipRoute }) {
           Calibration closed on {fmtDate(win.deadline)}. Scores are now visible to employees and can't be changed here.
         </p>
       )}
-      <Card title="Review your managers' evaluations" description="Each manager scores their own team. Where you see a person differently you can change the manager's answers on their tasks and say why, and the skill score follows. Where you agree, or do nothing, the manager's answers and score stand.">
+      <Card title="Review your managers' evaluations" description="Each manager scores their own team. Where you see a person differently you can change the manager's answers on their tasks and say why, and the skill score follows. Where you agree, or do nothing, the manager's answers and score stand">
         {rows.length === 0 ? (
-          <Empty title="Nobody here yet">People whose skip-level manager is you will show up here.</Empty>
+          <Empty title="Nobody here yet">People whose skip-level manager is you will show up here</Empty>
         ) : (
           <ul className="eval-list">
             {rows.map(({ m, cal }) => {
@@ -116,7 +116,7 @@ function Calibrate({ empId }: { empId: string }) {
         <a className="back-link" href="#/calibration">
           <ArrowLeft size={14} /> Calibration
         </a>
-        <p className="muted">That person isn't in your skip-level group.</p>
+        <p className="muted">That person isn't in your skip-level group</p>
       </div>
     )
   }
@@ -130,7 +130,7 @@ function Calibrate({ empId }: { empId: string }) {
           <ArrowLeft size={14} /> Calibration
         </a>
         <PageHead title={`Calibrate ${e.name}`} sub={`${e.designation} · Manager: ${e.manager}`} />
-        <p className="callout">Awaiting manager evaluation. Once {e.manager} has evaluated {e.name.split(' ')[0]}, you can review the scores here.</p>
+        <p className="callout">Awaiting manager evaluation. Once {e.manager} has evaluated {e.name.split(' ')[0]}, you can review the scores here</p>
       </div>
     )
   }
@@ -164,7 +164,7 @@ function Calibrate({ empId }: { empId: string }) {
   const goToStuck = () => {
     const first = stuck[0]
     if (!first) return
-    toast(`Finish rating ${first.c.name}.`, 'error')
+    toast(`Finish rating ${first.c.name}`, 'error')
     document.getElementById(`cal-${first.c.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
   const askReason = (skillId: string, thenSave = false) => {
@@ -237,14 +237,14 @@ function Calibrate({ empId }: { empId: string }) {
       </a>
       <PageHead title={`Calibrate ${e.name}`} sub={`${e.designation} · Manager: ${e.manager}`} />
       {!open ? (
-        <p className="callout callout-warn">Calibration closed on {fmtDate(snap.calibration.deadline)}. The answers below are final.</p>
+        <p className="callout callout-warn">Calibration closed on {fmtDate(snap.calibration.deadline)}. The answers below are final</p>
       ) : evaluatedCount === 0 ? (
         <p className="callout">
           {e.manager} did not evaluate {e.name.split(' ')[0]} before the deadline, so you rate each task yourself. Your answers set the scores.
         </p>
       ) : (
         <p className="muted">
-          You rate the same tasks as the manager. Their answer is marked on each task. Change any you see differently and the skill score updates from your answers. You can give a reason for each skill you change.
+          You rate the same tasks as the manager. Their answer is marked on each task. Change any you see differently and the skill score updates from your answers. You can give a reason for each skill you change
           {rows.some((r) => r.unrated) ? ' Skills the manager left out are yours to rate.' : ''}
         </p>
       )}
@@ -254,7 +254,7 @@ function Calibrate({ empId }: { empId: string }) {
         if (!r) {
           return (
             <Card key={c.id} title={c.name} description={c.description || undefined}>
-              <p className="muted">Not evaluated by the manager yet.</p>
+              <p className="muted">Not evaluated by the manager yet</p>
             </Card>
           )
         }
@@ -313,7 +313,7 @@ function Calibrate({ empId }: { empId: string }) {
                   {reasons[c.id] ? <CircleCheck size={22} aria-hidden /> : <MessageSquarePlus size={22} aria-hidden />}
                   <span className="reason-nudge-text">
                     <strong>{reasons[c.id] ? 'Your reason' : asked.includes(c.id) ? 'No reason added' : 'Tell them why you changed this rating'}</strong>
-                    <span>{reasons[c.id] || 'A short note helps the manager coach the employee.'}</span>
+                    <span>{reasons[c.id] || 'A short note helps the manager coach the employee'}</span>
                   </span>
                   {open && (
                     <button type="button" className="reason-nudge-btn" onClick={() => askReason(c.id)}>
@@ -330,7 +330,7 @@ function Calibrate({ empId }: { empId: string }) {
                   <textarea id={`r-${c.id}`} className="input" rows={2} maxLength={1000} disabled={!open} value={reasons[c.id] ?? ''} onChange={(ev) => setReasons({ ...reasons, [c.id]: ev.target.value })} placeholder="What have you seen that supports your answers?" />
                 </div>
               )}
-              {r.incomplete && <p className="field-error">{r.unrated ? 'Answer every task, and at least one must apply.' : 'At least one task must apply.'}</p>}
+              {r.incomplete && <p className="field-error">{r.unrated ? 'Answer every task, and at least one must apply' : 'At least one task must apply'}</p>}
             </div>
           </Card>
         )
@@ -378,7 +378,7 @@ function Calibrate({ empId }: { empId: string }) {
               Reason (optional)
             </label>
             <p className="callout" id="change-reason-note">
-              Giving a reason is optional, but strongly recommended. This is a learning and development activity, and your reason helps the manager understand what you saw and coach the employee on what to work on next.
+              Giving a reason is optional, but strongly recommended. This is a learning and development activity, and your reason helps the manager understand what you saw and coach the employee on what to work on next
             </p>
             <textarea id="change-reason" aria-describedby="change-reason-note" className="input" rows={3} maxLength={1000} autoFocus value={draft} onChange={(ev) => setDraft(ev.target.value)} placeholder="What have you seen that supports your rating?" />
           </div>

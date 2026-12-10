@@ -67,7 +67,7 @@ export function TeamOverview({ members }: { members: PublishedMember[] }) {
         </section>
       )}
 
-      <Card title="Completion across the team" description="How far each part of the cycle has got.">
+      <Card title="Completion across the team" description="How far each part of the cycle has got">
         <ul className="funnel">
           {funnel.map((f) => (
             <li key={f.label}>
@@ -81,7 +81,7 @@ export function TeamOverview({ members }: { members: PublishedMember[] }) {
         </ul>
       </Card>
 
-      <Card title="Skills at a glance" description="Each square is one person's status in one skill. Select a person to see the detail.">
+      <Card title="Skills at a glance" description="Each square is one person's status in one skill. Select a person to see the detail">
         <div className="heat-wrap">
           <table className="heat">
             <thead>
@@ -127,7 +127,7 @@ export function TeamOverview({ members }: { members: PublishedMember[] }) {
         </div>
       </Card>
 
-      <Card title="Where the team is strong or requires development" description="Number of people in each state, per skill.">
+      <Card title="Where the team is strong or requires development" description="Number of people in each state, per skill">
         <ul className="skill-split">
           {bySkill.map(({ col, counts }) => (
             <li key={col.id}>

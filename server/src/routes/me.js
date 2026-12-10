@@ -15,7 +15,7 @@ const fail = (status, message) => Object.assign(new Error(message), { status, ex
 // Demo identity: the client sends the signed-in user's id. Real auth must replace this.
 meRouter.use((req, _res, next) => {
   const id = req.get('x-user-id')
-  if (!id || !(EMPLOYEES[id] || isReal(id))) return next(fail(404, 'No employee profile for this account.'))
+  if (!id || !(EMPLOYEES[id] || isReal(id))) return next(fail(404, 'No employee profile for this account'))
   req.userId = id
   next()
 })
@@ -38,20 +38,20 @@ meRouter.get('/', async (req, res) => res.json(await buildSnapshot(req.userId, {
 
 meRouter.put('/self-assessment', locked(async (req, res) => {
   const doc = await loadDoc(req.userId)
-  if (doc.self.submittedAt) throw fail(409, 'Your self assessment is already submitted.')
+  if (doc.self.submittedAt) throw fail(409, 'Your self assessment is already submitted')
   const snap = await buildSnapshot(req.userId)
-  if (!snap.published) throw fail(409, 'The framework is not published yet.')
-  if (!snap.selfWindow.open) throw fail(409, `The self assessment closed on ${snap.selfWindow.deadline}.`)
+  if (!snap.published) throw fail(409, 'The framework is not published yet')
+  if (!snap.selfWindow.open) throw fail(409, `The self assessment closed on ${snap.selfWindow.deadline}`)
   const incoming = req.body?.ratings ?? {}
   const ratings = {}
   for (const c of snap.clusters) {
     const r = incoming[c.id]
     if (!r || r.rating == null) continue
-    if (!Number.isInteger(r.rating) || r.rating < 1 || r.rating > 4) throw fail(400, 'Ratings must be whole numbers from 1 to 4.')
+    if (!Number.isInteger(r.rating) || r.rating < 1 || r.rating > 4) throw fail(400, 'Ratings must be whole numbers from 1 to 4')
     ratings[c.id] = { rating: r.rating, comment: String(r.comment ?? '').slice(0, 1000) }
   }
   const submit = req.body?.submit === true
-  if (submit && snap.clusters.some((c) => !ratings[c.id])) throw fail(400, 'Rate every skill before submitting.')
+  if (submit && snap.clusters.some((c) => !ratings[c.id])) throw fail(400, 'Rate every skill before submitting')
   doc.self = { ratings, submittedAt: submit ? new Date().toISOString() : null, scale: 4 }
   await saveDoc(req.userId, doc)
   res.json(await buildSnapshot(req.userId, { hideManager: true }))
@@ -63,23 +63,23 @@ meRouter.put('/self-assessment', locked(async (req, res) => {
 
 meRouter.post('/tests/start', locked(async (req, res) => {
   const fw = await getEmployeeFramework(req.userId)
-  if (!fw) throw fail(409, 'The framework is not published yet.')
+  if (!fw) throw fail(409, 'The framework is not published yet')
   let setup = fw.state
   await settleExpiredTests(req.userId)
   const doc = await loadDoc(req.userId)
   const snap = await buildSnapshot(req.userId)
-  if (snap.test.attemptsLeft === 0) throw fail(409, 'You have already taken this test this cycle.')
+  if (snap.test.attemptsLeft === 0) throw fail(409, 'You have already taken this test this cycle')
 
   let attempt = doc.attempts.find((a) => a.id === snap.test.inProgressId)
   if (!attempt) {
     // The deadline stops new tests. One already started can be finished within its own time limit.
-    if (!snap.testWindow.open) throw fail(409, `The objective test closed on ${snap.testWindow.deadline}.`)
+    if (!snap.testWindow.open) throw fail(409, `The objective test closed on ${snap.testWindow.deadline}`)
     // Sections follow the framework's skill order; questions are shuffled within a section, not across them.
     const pools = snap.clusters.map((c) => setup.questions.filter((q) => q.active && q.skillId === c.id && q.levelId === snap.currentLevelId))
     const share = allocate(pools.map((p) => p.length))
     const picked = []
     pools.forEach((pool, i) => picked.push(...shuffle(pool).slice(0, share[i])))
-    if (!picked.length) throw fail(409, 'No questions are available for this test yet.')
+    if (!picked.length) throw fail(409, 'No questions are available for this test yet')
     attempt = {
       id: randomUUID(),
       levelId: snap.currentLevelId,
@@ -124,7 +124,7 @@ meRouter.post('/tests/start', locked(async (req, res) => {
 /** The framework version an attempt was taken against, falling back to the person's current one. */
 async function frameworkOf(userId, attempt) {
   const fw = (await publishedVersion(attempt.cohortId, attempt.version)) ?? (await getEmployeeFramework(userId))
-  if (!fw) throw fail(409, 'The framework is not published yet.')
+  if (!fw) throw fail(409, 'The framework is not published yet')
   return fw.state
 }
 
@@ -160,9 +160,9 @@ function breakdown(setup, attempt) {
 meRouter.put('/tests/attempts/:attemptId/answers', locked(async (req, res) => {
   const doc = await loadDoc(req.userId)
   const attempt = doc.attempts.find((a) => a.id === req.params.attemptId)
-  if (!attempt) throw fail(404, 'Attempt not found.')
-  if (attempt.status === 'submitted') throw fail(409, 'This attempt was already submitted.')
-  if (outOfTime(attempt)) throw fail(409, 'Time is up for this test.')
+  if (!attempt) throw fail(404, 'Attempt not found')
+  if (attempt.status === 'submitted') throw fail(409, 'This attempt was already submitted')
+  if (outOfTime(attempt)) throw fail(409, 'Time is up for this test')
   attempt.answers = cleanAnswers(attempt, req.body?.answers)
   await saveDoc(req.userId, doc)
   res.json({ ok: true })
@@ -171,11 +171,11 @@ meRouter.put('/tests/attempts/:attemptId/answers', locked(async (req, res) => {
 // The page reports each time the person leaves the test. The server keeps the count so a reload can't reset it.
 meRouter.post('/tests/attempts/:attemptId/violation', locked(async (req, res) => {
   const type = req.body?.type
-  if (!VIOLATION_TYPES.includes(type)) throw fail(400, 'Unknown violation type.')
+  if (!VIOLATION_TYPES.includes(type)) throw fail(400, 'Unknown violation type')
   const doc = await loadDoc(req.userId)
   const attempt = doc.attempts.find((a) => a.id === req.params.attemptId)
-  if (!attempt) throw fail(404, 'Attempt not found.')
-  if (attempt.status === 'submitted') throw fail(409, 'This attempt was already submitted.')
+  if (!attempt) throw fail(404, 'Attempt not found')
+  if (attempt.status === 'submitted') throw fail(409, 'This attempt was already submitted')
   attempt.violations = [...(attempt.violations ?? []), { type, at: new Date().toISOString() }]
   await saveDoc(req.userId, doc)
   const count = attempt.violations.length
@@ -185,8 +185,8 @@ meRouter.post('/tests/attempts/:attemptId/violation', locked(async (req, res) =>
 meRouter.post('/tests/attempts/:attemptId/submit', locked(async (req, res) => {
   const doc = await loadDoc(req.userId)
   const attempt = doc.attempts.find((a) => a.id === req.params.attemptId)
-  if (!attempt) throw fail(404, 'Attempt not found.')
-  if (attempt.status === 'submitted') throw fail(409, 'This attempt was already submitted.')
+  if (!attempt) throw fail(404, 'Attempt not found')
+  if (attempt.status === 'submitted') throw fail(409, 'This attempt was already submitted')
   const setup = await frameworkOf(req.userId, attempt)
 
   // The time limit is the server's: anything sent after it is ignored, and the answers saved in time are marked.
@@ -204,7 +204,7 @@ meRouter.get('/tests/attempts/:attemptId', async (req, res) => {
   await settleExpiredTests(req.userId)
   const doc = await loadDoc(req.userId)
   const attempt = doc.attempts.find((a) => a.id === req.params.attemptId && a.status === 'submitted')
-  if (!attempt) throw fail(404, 'Result not found.')
+  if (!attempt) throw fail(404, 'Result not found')
   const setup = await frameworkOf(req.userId, attempt)
   const { testWindow } = await buildSnapshot(req.userId)
   res.json(result(setup, attempt, testWindow))

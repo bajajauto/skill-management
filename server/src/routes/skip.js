@@ -12,7 +12,7 @@ skipRouter.use((req, _res, next) => {
   const id = req.get('x-user-id')
   const me = id ? EMPLOYEES[id] : null
   const reports = me ? skipReportIds(me.name).filter((r) => r !== id) : []
-  if (!reports.length) return next(fail(403, 'You are not a skip-level manager.'))
+  if (!reports.length) return next(fail(403, 'You are not a skip-level manager'))
   req.userId = id
   req.me = me
   req.reports = reports
@@ -20,7 +20,7 @@ skipRouter.use((req, _res, next) => {
 })
 
 const reportOf = (req, empId) => {
-  if (!req.reports.includes(empId)) throw fail(404, 'That person is not in your skip-level group.')
+  if (!req.reports.includes(empId)) throw fail(404, 'That person is not in your skip-level group')
   return empId
 }
 
@@ -72,11 +72,11 @@ skipRouter.get('/:empId', async (req, res) => {
 skipRouter.put('/:empId/calibration', async (req, res) => {
   const empId = reportOf(req, req.params.empId)
   const snap = await buildSnapshot(empId)
-  if (!snap.published) throw fail(409, 'The framework is not published yet.')
+  if (!snap.published) throw fail(409, 'The framework is not published yet')
   const progress = progressOf(snap)
-  if (!progress.ready) throw fail(409, 'Awaiting manager evaluation.')
+  if (!progress.ready) throw fail(409, 'Awaiting manager evaluation')
   // The deadline is the one set in this person's cohort.
-  if (!snap.calibration.open) throw fail(409, `Calibration closed on ${snap.calibration.deadline}. The manager's scores now stand.`)
+  if (!snap.calibration.open) throw fail(409, `Calibration closed on ${snap.calibration.deadline}. The manager's scores now stand`)
   const cals = await loadCalibrations(empId)
   const at = new Date().toISOString()
   const taskIdsOf = (c) => c.tasks.map((t) => t.id)
@@ -93,10 +93,10 @@ skipRouter.put('/:empId/calibration', async (req, res) => {
   }
   for (const [skillId, entry] of Object.entries(req.body?.skills ?? {})) {
     const c = snap.clusters.find((x) => x.id === skillId)
-    if (!c) throw fail(400, 'Unknown skill.')
+    if (!c) throw fail(400, 'Unknown skill')
     // A skill the manager never evaluated can be rated by the skip manager once evaluations have closed.
     const unrated = c.tasks.every((t) => t.managerOriginal == null)
-    if (c.manager.status !== 'calibrated' && !(unrated && !snap.evaluation.open)) throw fail(400, `${c.name}: the manager has not evaluated this skill yet.`)
+    if (c.manager.status !== 'calibrated' && !(unrated && !snap.evaluation.open)) throw fail(400, `${c.name}: the manager has not evaluated this skill yet`)
     if (entry == null) {
       delete cals[c.id]
       continue
@@ -105,11 +105,11 @@ skipRouter.put('/:empId/calibration', async (req, res) => {
     const answers = {}
     for (const id of taskIdsOf(c)) {
       const a = entry.answers?.[id] ?? managers[id]
-      if (!['yes', 'no', 'na'].includes(a)) throw fail(400, `${c.name}: each task must be Yes, No or Not applicable.`)
+      if (!['yes', 'no', 'na'].includes(a)) throw fail(400, `${c.name}: each task must be Yes, No or Not applicable`)
       answers[id] = a
     }
-    for (const id of Object.keys(entry.answers ?? {})) if (!(id in answers)) throw fail(400, `${c.name}: unknown task.`)
-    if (!Object.values(answers).some((a) => a === 'yes' || a === 'no')) throw fail(400, `${c.name}: at least one task must apply.`)
+    for (const id of Object.keys(entry.answers ?? {})) if (!(id in answers)) throw fail(400, `${c.name}: unknown task`)
+    if (!Object.values(answers).some((a) => a === 'yes' || a === 'no')) throw fail(400, `${c.name}: at least one task must apply`)
     record(c, answers, String(entry.reason ?? '').trim().slice(0, 1000))
   }
   await saveCalibrations(empId, cals)

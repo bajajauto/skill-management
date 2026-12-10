@@ -254,7 +254,7 @@ export function EmployeeApp({ user, onSignOut }: { user: User; onSignOut: () => 
             {route.page === 'card' && <SkillCard />}
             {route.page === 'history' && (
               <div className="stack">
-                <PageHead title="My development journey" sub="Your results in every assessment cycle, newest first." />
+                <PageHead title="My development journey" sub="Your results in every assessment cycle, newest first" />
                 <CycleHistory />
               </div>
             )}

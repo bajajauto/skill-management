@@ -20,10 +20,10 @@ export function ReflectionPage() {
   const m = pub.me
   return (
     <>
-      <PageHead title="Reflection" sub="Step back and look at how you've grown, where your own view and the evidence differ, and what to focus on." />
+      <PageHead title="Reflection" sub="Step back and look at how you've grown, where your own view and the evidence differ, and what to focus on" />
       {m.clusters.length === 0 ? (
         <Card>
-          <p className="muted">No skills are mapped to your level yet.</p>
+          <p className="muted">No skills are mapped to your level yet</p>
         </Card>
       ) : (
         <div className="stack">
@@ -101,7 +101,7 @@ function Growth({ m }: { m: PublishedMe }) {
   if (rows.length === 0) return null
 
   return (
-    <Card title="Your growth" description={`You are taking these skills again. Compared with ${m.previousCycle.name}.`}>
+    <Card title="Your growth" description={`You are taking these skills again. Compared with ${m.previousCycle.name}`}>
       <div className="tally">
         <div className="tally-item" data-tone={mgrCompared.length && mgrUp === 0 ? 'bad' : 'good'}>
           <strong>{mgrCompared.length ? outOf(mgrUp, mgrCompared.length) : '–'}</strong>
@@ -134,9 +134,9 @@ function Growth({ m }: { m: PublishedMe }) {
         ))}
       </ul>
       {mgrCompared.length + testCompared.length === 0 ? (
-        <p className="field-hint">There are no previous-cycle results to compare with yet.</p>
+        <p className="field-hint">There are no previous-cycle results to compare with yet</p>
       ) : (
-        <p className="field-hint">Previous-cycle figures here are sample data until your real history is migrated.</p>
+        <p className="field-hint">Previous-cycle figures here are sample data until your real history is migrated</p>
       )}
     </Card>
   )
@@ -156,15 +156,15 @@ function ScoreBar({ label, value, max = 4 }: { label: string; value: number | nu
 }
 
 const VIEW_COPY = {
-  over: 'You rated yourself higher than the evidence suggests. Worth asking your manager what they look for.',
-  under: 'You rated yourself lower than the evidence suggests. You may be more capable than you give yourself credit for.',
-  aligned: 'Your view and the evidence line up well.',
-  unknown: 'We need your self rating, manager evaluation and test to compare.',
+  over: 'You rated yourself higher than the evidence suggests. Worth asking your manager what they look for',
+  under: 'You rated yourself lower than the evidence suggests. You may be more capable than you give yourself credit for',
+  aligned: 'Your view and the evidence line up well',
+  unknown: 'We need your self rating, manager evaluation and test to compare',
 } as const
 
 function SelfVsEvidence({ m }: { m: PublishedMe }) {
   return (
-    <Card title="How you see yourself" description="Your self rating beside what your manager and test results show. Self rating is for reflection only and never changes your results.">
+    <Card title="How you see yourself" description="Your self rating beside what your manager and test results show. Self rating is for reflection only and never changes your results">
       <ul className="growth-list">
         {m.clusters.map((c) => {
           const v = selfView(c)
@@ -192,17 +192,17 @@ function Focus({ m }: { m: PublishedMe }) {
   const s = summarize(m)
   const items = s.gaps.map(({ c }) => ({ c, src: gapSources(c, m.scoring), todo: c.tasks.filter((t) => t.managerAnswer === 'no') }))
   return (
-    <Card title="Where to focus" description="Skills where your manager evaluation or test result is below the target.">
+    <Card title="Where to focus" description="Skills where your manager evaluation or test result is below the target">
       {items.length === 0 ? (
         <p className="callout callout-good">
-          {s.incomplete.length ? 'No gaps so far. Some results are still to come, so check back once they are in.' : 'No development gaps right now. Keep it up.'}
+          {s.incomplete.length ? 'No gaps so far. Some results are still to come, so check back once they are in' : 'No development gaps right now. Keep it up'}
         </p>
       ) : (
         <ul className="focus-list">
           {items.map(({ c, src, todo }) => (
             <li key={c.id}>
               <p className="strong">{c.name}</p>
-              <p className="muted">Below target on {src.join(' and ')}.</p>
+              <p className="muted">Below target on {src.join(' and ')}</p>
               {todo.length > 0 && (
                 <>
                   <p className="field-label">Tasks your manager hasn't yet seen you do</p>
@@ -217,7 +217,7 @@ function Focus({ m }: { m: PublishedMe }) {
           ))}
         </ul>
       )}
-      <p className="field-hint">Recommended courses will appear here in the next phase of the platform.</p>
+      <p className="field-hint">Recommended courses will appear here in the next phase of the platform</p>
     </Card>
   )
 }
@@ -225,9 +225,9 @@ function Focus({ m }: { m: PublishedMe }) {
 /* -------------------------------- Journal -------------------------------- */
 
 const PROMPTS: { key: 'proud' | 'focus' | 'support'; label: string; hint: string }[] = [
-  { key: 'proud', label: 'What am I most proud of this cycle?', hint: 'A skill you improved, a task you can now do confidently.' },
-  { key: 'focus', label: 'What will I focus on next?', hint: 'One or two skills or tasks you want to get better at.' },
-  { key: 'support', label: 'What support would help me?', hint: 'Time, a mentor, practice on the line, training.' },
+  { key: 'proud', label: 'What am I most proud of this cycle?', hint: 'A skill you improved, a task you can now do confidently' },
+  { key: 'focus', label: 'What will I focus on next?', hint: 'One or two skills or tasks you want to get better at' },
+  { key: 'support', label: 'What support would help me?', hint: 'Time, a mentor, practice on the line, training' },
 ]
 
 function Journal({ m }: { m: PublishedMe }) {
@@ -251,7 +251,7 @@ function Journal({ m }: { m: PublishedMe }) {
   }
 
   return (
-    <Card title="Your reflection" description="Private notes to help you plan. Writing it down makes it more likely to happen.">
+    <Card title="Your reflection" description="Private notes to help you plan. Writing it down makes it more likely to happen">
       <div className="stack-sm">
         {PROMPTS.map((p) => (
           <div className="field" key={p.key}>

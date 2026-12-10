@@ -2,10 +2,10 @@ import { ArrowRight } from 'lucide-react'
 import { AppIcon, type AppIconName } from '../components/ui'
 
 const modules = [
-  { title: 'Data Uploads', description: 'Upload questionnaires, skill cluster mappings, the employee directory and BOLT course mappings from Excel workbooks.', icon: 'skills', href: '#/admin/uploads', status: 'Available' },
-  { title: 'Skill Framework Setup', description: 'Define business unit skills, rating scales, questions, scoring rules and publish the assessment standard. Create assessment periods, assign employees and track manager and employee completion.', icon: 'skill-framework', href: '#/admin/start', status: 'Available' },
-  { title: 'Learning Actions', description: 'Connect identified skill gaps to courses, development plans and follow-up assessments.', icon: 'learning-actions', status: 'Coming soon' },
-  { title: 'Talent Insights', description: 'View capability coverage, proficiency distribution, critical gaps and department trends.', icon: 'talent-insights', status: 'Coming soon' },
+  { title: 'Data Uploads', description: 'Upload questionnaires, skill cluster mappings, the employee directory and BOLT course mappings from Excel workbooks', icon: 'skills', href: '#/admin/uploads', status: 'Available' },
+  { title: 'Skill Framework Setup', description: 'Define business unit skills, rating scales, questions, scoring rules and publish the assessment standard. Create assessment periods, assign employees and track manager and employee completion', icon: 'skill-framework', href: '#/admin/start', status: 'Available' },
+  { title: 'Learning Actions', description: 'Connect identified skill gaps to courses, development plans and follow-up assessments', icon: 'learning-actions', status: 'Coming soon' },
+  { title: 'Talent Insights', description: 'View capability coverage, proficiency distribution, critical gaps and department trends', icon: 'talent-insights', status: 'Coming soon' },
 ] satisfies { title: string; description: string; icon: AppIconName; href?: string; status: string }[]
 
 export function Home() {

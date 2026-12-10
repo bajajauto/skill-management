@@ -72,7 +72,7 @@ export function Questions() {
   return (
     <div className="stack">
       <SetupGuide step="Step 4 of 6 · Build the question bank" title="Map knowledge questions to the framework" icon="questions">
-        Upload or create objective questions, then map every active question to the correct skill and proficiency level. Resolve unmapped questions before publishing.
+        Upload or create objective questions, then map every active question to the correct skill and proficiency level. Resolve unmapped questions before publishing
       </SetupGuide>
       <Card
         title="Question bank"
@@ -93,7 +93,7 @@ export function Questions() {
       >
         {questions.length === 0 ? (
           <Empty title="No questions yet">
-            Upload your question bank using the template (skill, sub skill, question type, difficulty, question text, options A–D, key, answer explanation, score, topic).
+            Upload your question bank using the template (skill, sub skill, question type, difficulty, question text, options A–D, key, answer explanation, score, topic)
             <div className="btn-row center">
               <Button variant="primary" onClick={() => setSavedOpen(true)}>
                 <Library size={14} /> Use saved questionnaire
@@ -190,7 +190,7 @@ export function Questions() {
                   {shown.length === 0 && (
                     <tr>
                       <td colSpan={6} className="table-empty">
-                        No questions match these filters.
+                        No questions match these filters
                       </td>
                     </tr>
                   )}
@@ -207,7 +207,7 @@ export function Questions() {
         open={delIds !== null}
         danger
         title={`Delete ${delIds?.length === 1 ? 'this question' : `${delIds?.length} questions`}?`}
-        message="This cannot be undone."
+        message="This cannot be undone"
         confirmLabel="Delete"
         onConfirm={() => {
           if (!delIds) return
@@ -378,7 +378,7 @@ function QuestionDialog({ initial, onClose }: { initial: Question; onClose: () =
         <Field label="Question text" htmlFor="q-text">
           <textarea id="q-text" className="input" rows={3} autoFocus value={q.text} onChange={(e) => setQ({ ...q, text: e.target.value })} />
         </Field>
-        <Field label="Options" hint="Select the radio next to the correct answer.">
+        <Field label="Options" hint="Select the radio next to the correct answer">
           <div className="stack-xs">
             {(['A', 'B', 'C', 'D'] as const).map((letter, i) => (
               <div className="option-row" key={letter}>
@@ -414,7 +414,7 @@ function QuestionDialog({ initial, onClose }: { initial: Question; onClose: () =
               <option value="MCQ">MCQ</option>
             </select>
           </Field>
-          <Field label="Score" htmlFor="q-score" hint="Marks for a correct answer.">
+          <Field label="Score" htmlFor="q-score" hint="Marks for a correct answer">
             <input id="q-score" className="input" type="number" min={1} step={1} value={q.score ?? 1} onChange={(e) => setQ({ ...q, score: Math.max(1, Number(e.target.value) || 1) })} />
           </Field>
         </div>

@@ -178,7 +178,7 @@ async function enterCycle(cohort, config) {
     cohort.cycleId = lastId
     return
   }
-  if (today() <= endOf(last)) throw fail(409, `The current cycle runs until ${endOf(last)}. To extend it, change only the end date. A new cycle can start once it has ended.`)
+  if (today() <= endOf(last)) throw fail(409, `The current cycle runs until ${endOf(last)}. To extend it, change only the end date. A new cycle can start once it has ended`)
   const l = latestVersion(last)
   await fileAwayCycle({ cohortId: last.id, version: l.version, at: l.at, state: l.state, cycle: describeCycle(lastId, l.state.config) })
   cohort.cycleId = `cycle-${config.cycleStartDate}`
@@ -190,17 +190,17 @@ async function enterCycle(cohort, config) {
  */
 export async function setDeadlines(id, body) {
   const c = await loadCohort(id)
-  if (!c) throw fail(404, 'Cohort not found.')
+  if (!c) throw fail(404, 'Cohort not found')
   const published = latestVersion(c)?.state.config
   const next = {}
   for (const key of DATE_KEYS) {
     // A cycle date that isn't sent stays as it is.
     const value = String(body?.[key] ?? (key.startsWith('cycle') ? ((published ?? c.draft.config)[key] ?? '') : ''))
-    if (value && !(/^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)))) throw fail(400, 'Dates must be in the form YYYY-MM-DD.')
+    if (value && !(/^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)))) throw fail(400, 'Dates must be in the form YYYY-MM-DD')
     next[key] = value
   }
-  if (!next.selfAssessmentDeadline || !next.testDeadline || !next.evaluationDeadline || !next.calibrationDeadline) throw fail(400, 'Set all four stage deadlines.')
-  if (next.calibrationDeadline <= next.evaluationDeadline) throw fail(400, 'Skip manager calibration must close after manager evaluations do.')
+  if (!next.selfAssessmentDeadline || !next.testDeadline || !next.evaluationDeadline || !next.calibrationDeadline) throw fail(400, 'Set all four stage deadlines')
+  if (next.calibrationDeadline <= next.evaluationDeadline) throw fail(400, 'Skip manager calibration must close after manager evaluations do')
   const [problem] = cycleErrors(next, today())
   if (problem) throw fail(400, problem)
   if (published) await enterCycle(c, { ...published, ...next })
@@ -213,7 +213,7 @@ export async function createCohort({ organization, businessUnit }) {
   // Both may be left blank: the draft is created first and the TD admin fills them in on the Framework step.
   // Publishing is blocked (client-side validation) until both are set.
   organization = organization ?? ''
-  if (organization && !ORGANIZATIONS.includes(organization)) throw fail(400, 'Select a valid organization.')
+  if (organization && !ORGANIZATIONS.includes(organization)) throw fail(400, 'Select a valid organization')
   const bu = String(businessUnit ?? '').trim()
   const base = `${organization}-${bu}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'new-cohort'
   const taken = new Set(await cohortIds())
@@ -227,7 +227,7 @@ export async function createCohort({ organization, businessUnit }) {
 
 export async function publishCohort(id) {
   const c = await loadCohort(id)
-  if (!c) throw fail(404, 'Cohort not found.')
+  if (!c) throw fail(404, 'Cohort not found')
   await enterCycle(c, c.draft.config)
   const version = (latestVersion(c)?.version ?? 0) + 1
   c.versions.push({ version, at: new Date().toISOString(), state: clone(c.draft) })
@@ -238,8 +238,8 @@ export async function publishCohort(id) {
 
 export async function completeCohort(id) {
   const c = await loadCohort(id)
-  if (!c) throw fail(404, 'Cohort not found.')
-  if (statusOf(c) !== 'live') throw fail(409, 'Only a live cohort can be marked completed.')
+  if (!c) throw fail(404, 'Cohort not found')
+  if (statusOf(c) !== 'live') throw fail(409, 'Only a live cohort can be marked completed')
   c.closedAt = new Date().toISOString()
   await saveCohort(c)
   return c
@@ -247,9 +247,9 @@ export async function completeCohort(id) {
 
 export async function reopenCohort(id) {
   const c = await loadCohort(id)
-  if (!c) throw fail(404, 'Cohort not found.')
-  if (statusOf(c) !== 'completed') throw fail(409, 'Only a completed cohort can be reopened.')
-  if (hasEnded(c)) throw fail(409, `The cycle ended on ${latestVersion(c).state.config.cycleEndDate}. Move the end date forward to reopen it.`)
+  if (!c) throw fail(404, 'Cohort not found')
+  if (statusOf(c) !== 'completed') throw fail(409, 'Only a completed cohort can be reopened')
+  if (hasEnded(c)) throw fail(409, `The cycle ended on ${latestVersion(c).state.config.cycleEndDate}. Move the end date forward to reopen it`)
   c.closedAt = null
   await saveCohort(c)
   return c
@@ -257,8 +257,8 @@ export async function reopenCohort(id) {
 
 export async function deleteCohort(id) {
   const c = await loadCohort(id)
-  if (!c) throw fail(404, 'Cohort not found.')
-  if (statusOf(c) === 'live') throw fail(409, 'Mark a live cohort completed before deleting it.')
+  if (!c) throw fail(404, 'Cohort not found')
+  if (statusOf(c) === 'live') throw fail(409, 'Mark a live cohort completed before deleting it')
   await deleteCohortRow(id)
 }
 

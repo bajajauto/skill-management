@@ -1,54 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AlertTriangle, ArrowLeft, ArrowRight, Download, FileSpreadsheet, Save, Upload } from 'lucide-react'
-import { AppIcon, Badge, Button, Card, useToast, type AppIconName } from '../components/ui'
+import { AlertTriangle, Download, FileSpreadsheet, Save, Upload } from 'lucide-react'
+import { Badge, Button, Card, useToast } from '../components/ui'
 import { SavedUploads } from '../components/SavedUploads'
-import { uploadApi, type SavedUpload } from '../api'
+import { orgApi, uploadApi, type SavedUpload } from '../api'
 import { buildXlsx, downloadBlob } from '../lib/xlsx'
-import { KINDS, kindOf, looksLike, readWorkbook, type SheetCheck, type SheetTable } from '../lib/masterUpload'
-
-const ICONS: Record<string, AppIconName> = {
-  questions: 'questions',
-  'skill-mapping': 'framework',
-  employees: 'department',
-  'bolt-courses': 'learning-actions',
-}
-
-/** The start of Data uploads: a tile for each kind of upload. */
-export function UploadsHome() {
-  return (
-    <div className="page stack">
-      <header className="page-head">
-        <h1>Data uploads</h1>
-        <p className="muted">Choose what you are uploading. Each kind has its own workbook, and a workbook can hold several sheets.</p>
-      </header>
-      <div className="module-grid module-grid-home module-grid-uploads">
-        {KINDS.map((k) => {
-          return (
-            <a key={k.id} href={`#/admin/uploads/${k.id}`} className="module-card">
-              <span className="module-top">
-                <span className="module-status module-status-live">Available</span>
-                <AppIcon name={ICONS[k.id] ?? 'skills'} size={104} className="module-icon-right" />
-              </span>
-              <span>
-                <strong className="module-title">{k.label}</strong>
-                <span className="module-description">{k.description}</span>
-              </span>
-              <span className="module-action">
-                Upload <ArrowRight size={14} />
-              </span>
-            </a>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
+import { employeeRecords, kindOf, looksLike, readWorkbook, type SheetCheck, type SheetTable } from '../lib/masterUpload'
 
 /** A cell as plain data for saving: dates become ISO text, empty cells stay empty. */
 const plain = (c: unknown) => (c instanceof Date ? c.toISOString() : c === undefined ? null : c)
 
 /** One section of Data uploads: a workbook of one kind of data (questionnaire, skill cluster mapping, employee directory), one sheet or many. */
-export function Uploads({ kind }: { kind: string }) {
+export function Uploads({ kind, onSaved }: { kind: string; onSaved?: () => void }) {
   const k = kindOf(kind)
   const toast = useToast()
   const input = useRef<HTMLInputElement>(null)
@@ -73,7 +35,7 @@ export function Uploads({ kind }: { kind: string }) {
 
   const pick = async (f: File | undefined) => {
     if (!f || !k) return
-    if (!/\.(xlsx|csv)$/i.test(f.name)) return toast('Use an .xlsx or .csv file.', 'error')
+    if (!/\.(xlsx|csv)$/i.test(f.name)) return toast('Use an .xlsx or .csv file', 'error')
     setLoading(true)
     try {
       const tables = await readWorkbook(f)
@@ -82,7 +44,7 @@ export function Uploads({ kind }: { kind: string }) {
       // A sheet that doesn't look like this kind of data starts unticked, so it can't slip in by accident.
       setSkipped(new Set(tables.filter((t) => !looksLike(k, t)).map((t) => t.name)))
     } catch {
-      toast("Couldn't read that file. Check it isn't password-protected or open elsewhere.", 'error')
+      toast("Couldn't read that file. Check it isn't password-protected or open elsewhere", 'error')
     } finally {
       setLoading(false)
     }
@@ -111,31 +73,38 @@ export function Uploads({ kind }: { kind: string }) {
         included.map((t) => ({ name: t.name, headers: t.headers, rows: t.rows.slice(t.headerRow + 1).map((r) => r.map(plain)), records: checks[t.name].records })),
       )
       toast(`Saved as version ${saved.version}: ${saved.records} ${noun(saved.records)} from ${included.length} sheet${included.length === 1 ? '' : 's'}`)
+      // The employee directory also fills the employee table, which Team and job profile setup works from.
+      if (k.id === 'employees') {
+        try {
+          const r = await orgApi.importEmployees(included.flatMap(employeeRecords))
+          toast(`Employee table updated: ${r.created} added, ${r.updated} updated${r.errors.length ? `. ${r.errors[0]}` : ''}${r.warnings.length ? `. ${r.warnings[0]}` : ''}`, r.errors.length ? 'error' : undefined)
+        } catch (e) {
+          toast(e instanceof Error ? e.message : "The upload was saved but the employee table couldn't be updated", 'error')
+        }
+      }
       setFile(null)
       setSheets(null)
       setSkipped(new Set())
       void loadSaved()
+      onSaved?.()
     } catch (e) {
-      toast(e instanceof Error ? e.message : "Couldn't save the upload. Try again.", 'error')
+      toast(e instanceof Error ? e.message : "Couldn't save the upload. Try again", 'error')
     } finally {
       setSaving(false)
     }
   }
 
   return (
-    <div className="page stack">
-      <header className="page-head page-head-row">
+    <div className="stack">
+      <header className="upl-head">
         <div>
-          <a className="link-btn" href="#/admin/uploads">
-            <ArrowLeft size={14} /> Data uploads
-          </a>
-          <h1>{k.label}</h1>
+          <h2>{k.label}</h2>
           <p className="muted">{k.description}</p>
         </div>
         {k.templateHead && (
           <Button
             variant="primary"
-            title="A blank workbook with the column headings. Add more sheets to it if you need them."
+            title="A blank workbook with the column headings. Add more sheets to it if you need them"
             onClick={() => downloadBlob(`${k.id}-template.xlsx`, buildXlsx(k.label, [k.templateHead!]))}
           >
             <Download size={14} /> Download {k.label.toLowerCase()} template
@@ -143,7 +112,7 @@ export function Uploads({ kind }: { kind: string }) {
         )}
       </header>
 
-      <Card title={`Upload ${k.label.toLowerCase()}`} description="An .xlsx with one or more sheets. A .csv counts as a single sheet.">
+      <Card title={`Upload ${k.label.toLowerCase()}`} description="An .xlsx with one or more sheets. A .csv counts as a single sheet">
         <div
           className={`drop ${drag ? 'drop-active' : ''}`}
           style={{ cursor: 'pointer' }}
@@ -175,7 +144,7 @@ export function Uploads({ kind }: { kind: string }) {
       {sheets && (
         <Card
           title={`${ready} ${noun(ready)} ready`}
-          description={`${sheets.length} sheet${sheets.length === 1 ? '' : 's'} found · ${included.length} included. Untick a sheet to leave it out.`}
+          description={`${sheets.length} sheet${sheets.length === 1 ? '' : 's'} found · ${included.length} included. Untick a sheet to leave it out`}
         >
           <div className="table-wrap">
             <table className="table">
@@ -256,7 +225,7 @@ export function Uploads({ kind }: { kind: string }) {
             <Button
               variant="primary"
               disabled={!ready || blocked || saving}
-              title={blocked ? 'Fix or untick the sheets with errors first.' : undefined}
+              title={blocked ? 'Fix or untick the sheets with errors first' : undefined}
               onClick={() => void save()}
             >
               <Save size={14} /> {saving ? 'Saving…' : `Save ${ready} ${noun(ready)}`}

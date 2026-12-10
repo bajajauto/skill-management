@@ -12,9 +12,9 @@ import type { CohortSummary } from '../types'
 export type CohortView = 'all' | 'drafts' | 'manage'
 
 const HEAD: Record<CohortView, { title: string; sub: string }> = {
-  all: { title: 'Live cohorts', sub: 'Cohorts that are in use now, and ones that have finished their cycle. Employees see the published version that matches their organization and business unit.' },
-  drafts: { title: 'Draft cohorts', sub: "Still being set up. Employees can't see these until they are published." },
-  manage: { title: 'Manage cohorts', sub: 'A cohort is marked completed after its cycle end date. Extend the date to keep it running, or delete cohorts you no longer need.' },
+  all: { title: 'Live cohorts', sub: 'Cohorts that are in use now, and ones that have finished their cycle. Employees see the published version that matches their organization and business unit' },
+  drafts: { title: 'Draft cohorts', sub: "Still being set up. Employees can't see these until they are published" },
+  manage: { title: 'Manage cohorts', sub: 'A cohort is marked completed after its cycle end date. Extend the date to keep it running, or delete cohorts you no longer need' },
 }
 
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString() : '–')
@@ -103,11 +103,11 @@ function AllView({ cohorts }: { cohorts: CohortSummary[] }) {
   return (
     <>
       <CohortTracking cohort={tracking} onClose={() => setTracking(null)} />
-      <Card title={`Live (${live.length})`} description="Published and in use. Employees in these cohorts are being assessed against them.">
+      <Card title={`Live (${live.length})`} description="Published and in use. Employees in these cohorts are being assessed against them">
         {live.length ? <CohortTable rows={live} kind="live" onTrack={setTracking} /> : <p className="muted">Nothing is live right now.{cohorts.some((c) => c.status === 'draft') ? ' Finish a draft and publish it.' : ''}</p>}
       </Card>
-      <Card title={`Completed (${completed.length})`} description="Cycle finished. Results and history are kept, but employees are no longer assessed against these.">
-        {completed.length ? <CohortTable rows={completed} kind="completed" onTrack={setTracking} /> : <p className="muted">No cohort has been completed yet.</p>}
+      <Card title={`Completed (${completed.length})`} description="Cycle finished. Results and history are kept, but employees are no longer assessed against these">
+        {completed.length ? <CohortTable rows={completed} kind="completed" onTrack={setTracking} /> : <p className="muted">No cohort has been completed yet</p>}
       </Card>
     </>
   )
@@ -143,7 +143,7 @@ function DraftsView({ cohorts, refresh }: { cohorts: CohortSummary[]; refresh: (
         danger
         title="Delete this draft?"
         confirmLabel="Delete"
-        message={deleting ? `${cohortLabel(deleting)} and everything set up in it is removed. This cannot be undone.` : ''}
+        message={deleting ? `${cohortLabel(deleting)} and everything set up in it is removed. This cannot be undone` : ''}
         onConfirm={remove}
         onClose={() => setDeleting(null)}
       />
@@ -151,7 +151,7 @@ function DraftsView({ cohorts, refresh }: { cohorts: CohortSummary[]; refresh: (
         <CohortTable rows={drafts} kind="draft" onDelete={setDeleting} />
       ) : (
         <Empty title="No drafts">
-          Every cohort has been published.
+          Every cohort has been published
           <div className="btn-row center">
             <NewCohortButton />
           </div>
@@ -191,9 +191,9 @@ function ManageView({ cohorts: all, refresh }: { cohorts: CohortSummary[]; refre
   }
 
   const copy = {
-    complete: { title: 'Mark as completed?', confirm: 'Mark completed', danger: false, msg: 'Employees will stop being assessed against it. Results and history are kept, and you can reopen it later.' },
-    reopen: { title: 'Reopen this cohort?', confirm: 'Reopen', danger: false, msg: 'It goes back to live and employees are assessed against its latest published version again.' },
-    delete: { title: 'Delete this cohort?', confirm: 'Delete', danger: true, msg: 'The cohort, its draft and every published version are removed. This cannot be undone.' },
+    complete: { title: 'Mark as completed?', confirm: 'Mark completed', danger: false, msg: 'Employees will stop being assessed against it. Results and history are kept, and you can reopen it later' },
+    reopen: { title: 'Reopen this cohort?', confirm: 'Reopen', danger: false, msg: 'It goes back to live and employees are assessed against its latest published version again' },
+    delete: { title: 'Delete this cohort?', confirm: 'Delete', danger: true, msg: 'The cohort, its draft and every published version are removed. This cannot be undone' },
   }
 
   return (
@@ -217,7 +217,7 @@ function ManageView({ cohorts: all, refresh }: { cohorts: CohortSummary[]; refre
             <tbody>
               {rows.length === 0 && (
                 <tr className="manage-none">
-                  <td colSpan={byDate ? 8 : 7}>{cohorts.length ? 'No cohort matches these filters.' : 'Nothing has been published yet. Drafts are under Draft cohorts.'}</td>
+                  <td colSpan={byDate ? 8 : 7}>{cohorts.length ? 'No cohort matches these filters' : 'Nothing has been published yet. Drafts are under Draft cohorts'}</td>
                 </tr>
               )}
               {rows.map((c) => (
@@ -277,7 +277,7 @@ function ManageView({ cohorts: all, refresh }: { cohorts: CohortSummary[]; refre
             </tbody>
           </table>
         </div>
-        <p className="field-hint">A live cohort has to be marked completed before it can be deleted.</p>
+        <p className="field-hint">A live cohort has to be marked completed before it can be deleted</p>
       </Card>
 
       <DeadlinesDialog cohort={dating} onClose={() => setDating(null)} />
@@ -313,7 +313,7 @@ export function Cohorts({ view }: { view: CohortView }) {
         ) : cohorts.length === 0 ? (
           <Card>
             <Empty title="No cohorts yet">
-              Create one to start building its skill framework.
+              Create one to start building its skill framework
               <div className="btn-row center">
                 <NewCohortButton />
               </div>

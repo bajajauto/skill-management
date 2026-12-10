@@ -52,7 +52,7 @@ export function TestPage() {
     try {
       setPhase({ name: 'running', test: await meApi.startTest() })
     } catch (e) {
-      setPhase({ name: 'error', message: e instanceof Error ? e.message : 'Could not start the test.' })
+      setPhase({ name: 'error', message: e instanceof Error ? e.message : 'Could not start the test' })
     }
   }
 
@@ -71,11 +71,11 @@ export function TestPage() {
             <li>
               One test, {test.testLength} multiple-choice question{test.testLength === 1 ? '' : 's'}, {test.testMinutes} minutes.
             </li>
-            <li>It has a section for each skill. Each section is scored on its own, just as the separate skill tests were.</li>
-            <li>You get one attempt this cycle, so find a quiet moment.</li>
-            <li>Harder questions count for more points.</li>
-            <li>You can move between sections and change answers until you submit.</li>
-            <li>Each answer is saved as you pick it, so you can resume if the page reloads. The timer keeps running.</li>
+            <li>It has a section for each skill. Each section is scored on its own, just as the separate skill tests were</li>
+            <li>You get one attempt this cycle, so find a quiet moment</li>
+            <li>Harder questions count for more points</li>
+            <li>You can move between sections and change answers until you submit</li>
+            <li>Each answer is saved as you pick it, so you can resume if the page reloads. The timer keeps running</li>
           </ul>
 
           <div>
@@ -98,17 +98,17 @@ export function TestPage() {
               <ShieldAlert size={15} aria-hidden /> Test rules
             </p>
             <ul className="bullets">
-              {fullscreenSupported() && <li>The test runs in full screen.</li>}
-              <li>Switching tabs or windows{fullscreenSupported() ? ', leaving full screen,' : ''} taking a screenshot or printing counts as a strike, and the questions are hidden until you come back.</li>
-              <li>A timer counts down from {test.testMinutes} minutes once you start. It keeps running if you pause or reload, and the test is submitted automatically when it reaches zero.</li>
-              <li>After 3 strikes the test is submitted automatically with the answers you have given so far.</li>
-              <li>Copying is blocked, and every question carries your name and ID. Strikes are recorded and visible to your manager.</li>
+              {fullscreenSupported() && <li>The test runs in full screen</li>}
+              <li>Switching tabs or windows{fullscreenSupported() ? ', leaving full screen,' : ''} taking a screenshot or printing counts as a strike, and the questions are hidden until you come back</li>
+              <li>A timer counts down from {test.testMinutes} minutes once you start. It keeps running if you pause or reload, and the test is submitted automatically when it reaches zero</li>
+              <li>After 3 strikes the test is submitted automatically with the answers you have given so far</li>
+              <li>Copying is blocked, and every question carries your name and ID. Strikes are recorded and visible to your manager</li>
             </ul>
           </div>
           <div>
             {me.testWindow.deadline && (
               <p className={`callout ${me.testWindow.open ? '' : 'callout-warn'}`}>
-                {me.testWindow.open ? `Start the test by ${fmtDate(me.testWindow.deadline)}.` : `The objective test closed on ${fmtDate(me.testWindow.deadline)}.`}
+                {me.testWindow.open ? `Start the test by ${fmtDate(me.testWindow.deadline)}` : `The objective test closed on ${fmtDate(me.testWindow.deadline)}`}
               </p>
             )}
             <Button variant="primary" disabled={!test.inProgressId && (!test.questionCount || test.attemptsLeft === 0 || !me.testWindow.open)} onClick={start}>
@@ -240,8 +240,8 @@ function Runner({ test, watermark, onDone }: { test: TestStart; watermark: strin
             </p>
             <p className="muted">
               {guard.remaining > 0
-                ? `${guard.remaining} more and the test is submitted automatically with your answers so far.`
-                : 'The test is being submitted with your answers so far.'}
+                ? `${guard.remaining} more and the test is submitted automatically with your answers so far`
+                : 'The test is being submitted with your answers so far'}
             </p>
             {guard.remaining > 0 && (
               <Button variant="primary" onClick={guard.resume}>
@@ -313,7 +313,7 @@ function Runner({ test, watermark, onDone }: { test: TestStart; watermark: strin
         open={confirm}
         title="Submit with unanswered questions?"
         confirmLabel="Submit anyway"
-        message={`${unanswered} question${unanswered === 1 ? ' is' : 's are'} unanswered and will count as incorrect. You can't retake this test this cycle.`}
+        message={`${unanswered} question${unanswered === 1 ? ' is' : 's are'} unanswered and will count as incorrect. You can't retake this test this cycle`}
         onConfirm={() => void submit()}
         onClose={() => setConfirm(false)}
       />
@@ -347,7 +347,7 @@ function Result({ result }: { result: TestResult }) {
           <h2 className="hero-title">
             {outOf(attempt.correct ?? 0, attempt.total)} correct
           </h2>
-          <p className="muted">Each skill section is scored on its own below. Those section scores are what your skill results use.</p>
+          <p className="muted">Each skill section is scored on its own below. Those section scores are what your skill results use</p>
         </div>
         <div className="big-score">
           <ScoreChip score={attempt.score} />
@@ -365,9 +365,9 @@ function Result({ result }: { result: TestResult }) {
         <p className="callout callout-warn" role="status">
           <ShieldAlert size={15} aria-hidden />{' '}
           {attempt.autoSubmitted
-            ? `This test was submitted automatically after ${attempt.violations} strikes for leaving the test. Your answers up to that point were scored.`
-            : `${attempt.violations} strike${attempt.violations === 1 ? '' : 's'} recorded for leaving the test.`}{' '}
-          Your manager can see this.
+            ? `This test was submitted automatically after ${attempt.violations} strikes for leaving the test. Your answers up to that point were scored`
+            : `${attempt.violations} strike${attempt.violations === 1 ? '' : 's'} recorded for leaving the test`}{' '}
+          Your manager can see this
         </p>
       )}
 
@@ -420,7 +420,7 @@ function Result({ result }: { result: TestResult }) {
                       )
                     })}
                   </ul>
-                  {!r.chosen && <p className="field-hint">You didn't answer this one.</p>}
+                  {!r.chosen && <p className="field-hint">You didn't answer this one</p>}
                   {r.explanation && <p className="explain">{r.explanation}</p>}
                 </li>
               )

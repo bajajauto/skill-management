@@ -82,14 +82,14 @@ export function parseSkillRows(rows: Row[], config: Config, existing: SkillNode[
     critical: ['critical', 'criticalskill', 'iscritical'],
   })
   if (!map || map.cols.skill === undefined || (map.cols.subskill === undefined && map.cols.task === undefined)) {
-    out.errors.push('Could not find the required "Skill" plus "Sub-skill" or "Task" column headers in the first rows of this file.')
+    out.errors.push('Could not find the required "Skill" plus "Sub-skill" or "Task" column headers in the first rows of this file')
     return out
   }
   const { cols, headerRow } = map
   const hasTasks = cols.task !== undefined && rows.slice(headerRow + 1).some((row) => str(row[cols.task]) !== '')
   const hasSub = cols.subskill !== undefined && rows.slice(headerRow + 1).some((row) => str(row[cols.subskill]) !== '')
   if (!hasSub && !hasTasks) {
-    out.errors.push('The file has no sub-skill or task values to assess.')
+    out.errors.push('The file has no sub-skill or task values to assess')
     return out
   }
   const levelByName = new Map(config.levels.map((l) => [norm(l.name), l.id]))
@@ -118,7 +118,7 @@ export function parseSkillRows(rows: Row[], config: Config, existing: SkillNode[
     const subName = hasSub && cols.subskill !== undefined ? str(row[cols.subskill]) || (str(row[cols.skill]) ? '' : lastSub) : ''
     const taskName = hasTasks && cols.task !== undefined ? str(row[cols.task]) : ''
     if (!skillName) {
-      out.errors.push(`Row ${line}: missing ${config.labels.skill.toLowerCase()} name.`)
+      out.errors.push(`Row ${line}: missing ${config.labels.skill.toLowerCase()} name`)
       continue
     }
     lastSkill = skillName
@@ -132,7 +132,7 @@ export function parseSkillRows(rows: Row[], config: Config, existing: SkillNode[
     let levelId: string | null = null
     if (levelText) {
       levelId = levelByName.get(norm(levelText)) ?? null
-      if (!levelId) out.warnings.push(`Row ${line}: level "${levelText}" is not one of your proficiency levels, so the assessment item was left unassigned.`)
+      if (!levelId) out.warnings.push(`Row ${line}: level "${levelText}" is not one of your proficiency levels, so the assessment item was left unassigned`)
     }
     if (!hasTasks) {
       if (parent.type === 'subskill' && levelId) {
@@ -144,7 +144,7 @@ export function parseSkillRows(rows: Row[], config: Config, existing: SkillNode[
     if (!taskName) continue
     const k = key('task', parent.id, taskName)
     if (index.has(k)) {
-      out.warnings.push(`Row ${line}: "${taskName}" already exists under "${parent.name}" and was skipped.`)
+      out.warnings.push(`Row ${line}: "${taskName}" already exists under "${parent.name}" and was skipped`)
       continue
     }
     ensure('task', parent.id, taskName, {
@@ -203,7 +203,7 @@ export function parseQuestionRows(rows: Row[], opts: QuestionImportOptions): Imp
   const out: ImportResult<Question> = { items: [], errors: [], warnings: [] }
   const map = mapColumns(rows, QUESTION_COLUMNS)
   if (!map || map.cols.text === undefined) {
-    out.errors.push('Could not find a "Question Text" column. Use the question bank template.')
+    out.errors.push('Could not find a "Question Text" column. Use the question bank template')
     return out
   }
   const { cols, headerRow } = map
@@ -218,13 +218,13 @@ export function parseQuestionRows(rows: Row[], opts: QuestionImportOptions): Imp
     const text = cell(row, 'text')
     if (!text) continue
     if (seen.has(text.toLowerCase())) {
-      out.warnings.push(`Row ${line}: duplicate question text skipped.`)
+      out.warnings.push(`Row ${line}: duplicate question text skipped`)
       continue
     }
     seen.add(text.toLowerCase())
     const diffRaw = cell(row, 'difficulty').toLowerCase()
     const difficulty = DIFF[diffRaw]
-    if (!difficulty) out.warnings.push(`Row ${line}: difficulty "${diffRaw || '(blank)'}" not recognised, defaulted to Medium.`)
+    if (!difficulty) out.warnings.push(`Row ${line}: difficulty "${diffRaw || '(blank)'}" not recognised, defaulted to Medium`)
 
     let correct = cell(row, 'correct').toUpperCase().replace(/[^ABCD]/g, '').slice(0, 1)
     const options: Question['options'] = [cell(row, 'a'), cell(row, 'b'), cell(row, 'c'), cell(row, 'd')]
@@ -234,13 +234,13 @@ export function parseQuestionRows(rows: Row[], opts: QuestionImportOptions): Imp
       const idx = ans ? options.findIndex((o) => o.toLowerCase() === ans) : -1
       if (idx >= 0) correct = 'ABCD'[idx]
     }
-    if (!correct) out.warnings.push(`Row ${line}: no valid correct answer (A-D).`)
+    if (!correct) out.warnings.push(`Row ${line}: no valid correct answer (A-D)`)
 
     const typeText = cell(row, 'type')
-    if (typeText && typeText.toUpperCase() !== 'MCQ') out.warnings.push(`Row ${line}: question type "${typeText}" is not supported, treated as MCQ.`)
+    if (typeText && typeText.toUpperCase() !== 'MCQ') out.warnings.push(`Row ${line}: question type "${typeText}" is not supported, treated as MCQ`)
     const scoreText = cell(row, 'score')
     const score = scoreText === '' ? 1 : Number(scoreText)
-    if (scoreText !== '' && !(score > 0)) out.warnings.push(`Row ${line}: score "${scoreText}" is not a positive number, defaulted to 1.`)
+    if (scoreText !== '' && !(score > 0)) out.warnings.push(`Row ${line}: score "${scoreText}" is not a positive number, defaulted to 1`)
 
     const topic = cell(row, 'topic')
     const skillText = cell(row, 'skill') || topic
@@ -264,7 +264,7 @@ export function parseQuestionRows(rows: Row[], opts: QuestionImportOptions): Imp
       score: score > 0 ? score : 1,
     })
   }
-  if (!out.items.length && !out.errors.length) out.errors.push('No question rows found in this file.')
+  if (!out.items.length && !out.errors.length) out.errors.push('No question rows found in this file')
   return out
 }
 

@@ -17,12 +17,12 @@ export type BuView = 'overview' | 'completion' | 'skills' | 'employees' | 'excep
 export type BuRoute = { view: Exclude<BuView, 'person' | 'card'> } | { view: 'person' | 'card'; id: string }
 
 const HEAD: Record<Exclude<BuView, 'person' | 'card'>, { title: string; sub: string }> = {
-  overview: { title: 'Business unit overview', sub: 'How everyone in scope is getting on this cycle.' },
-  completion: { title: 'Completion tracking', sub: 'Who is behind and where, by manager, function, location or level.' },
-  skills: { title: 'Skill gaps', sub: 'Which skills are strong or require development across the unit.' },
-  employees: { title: 'Employees', sub: 'Everyone in your business units, with progress, filters and export.' },
-  exceptions: { title: 'Exceptions', sub: 'People flagged for a missing skip manager, and anyone who has not started.' },
-  cards: { title: 'Skill cards', sub: "Each person's strengths and development areas on one page, ready to read or print." },
+  overview: { title: 'Business unit overview', sub: 'How everyone in scope is getting on this cycle' },
+  completion: { title: 'Completion tracking', sub: 'Who is behind and where, by manager, function, location or level' },
+  skills: { title: 'Skill gaps', sub: 'Which skills are strong or require development across the unit' },
+  employees: { title: 'Employees', sub: 'Everyone in your business units, with progress, filters and export' },
+  exceptions: { title: 'Exceptions', sub: 'People flagged for a missing skip manager, and anyone who has not started' },
+  cards: { title: 'Skill cards', sub: "Each person's strengths and development areas on one page, ready to read or print" },
 }
 
 /** One person, read-only, fetched on demand so the tracking list stays small. */
@@ -54,7 +54,7 @@ function PersonPage({ id }: { id: string }) {
         <a className="back-link" href="#/bu/employees">
           Back to employees
         </a>
-        <p className="muted">That person isn't in your business unit.</p>
+        <p className="muted">That person isn't in your business unit</p>
       </div>
     )
   }

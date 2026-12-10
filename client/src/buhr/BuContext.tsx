@@ -27,7 +27,7 @@ export function BuProvider({ children }: { children: ReactNode }) {
       setError(null)
       setData(await buhrApi.tracking())
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not load business unit tracking.')
+      setError(e instanceof Error ? e.message : 'Could not load business unit tracking')
     }
   }, [])
 

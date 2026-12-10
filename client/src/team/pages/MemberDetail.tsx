@@ -48,7 +48,7 @@ export function PersonView({ member, backHref, backLabel, canValidate }: { membe
 
       <Card
         title="Skill by skill"
-        description="Self rating is for their own reflection and is not part of the result."
+        description="Self rating is for their own reflection and is not part of the result"
         action={
           canValidate ? (
             <a className="btn btn-sm btn-primary" href={`#/team/validate/${member.id}`}>
@@ -124,7 +124,7 @@ export function MemberDetail({ id }: { id: string }) {
         <a className="back-link" href="#/team">
           <ArrowLeft size={14} /> My team
         </a>
-        <p className="muted">That person isn't in your team.</p>
+        <p className="muted">That person isn't in your team</p>
       </div>
     )
   }

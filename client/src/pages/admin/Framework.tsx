@@ -35,15 +35,15 @@ export function Framework() {
   return (
     <div className="stack">
       <SetupGuide step="Step 2 of 6 · Define rules" title="Decide what your business unit will assess" icon="framework">
-        Select the organization and business unit, choose whether ratings happen at sub-skill or task level, define the rating scale managers will use, and confirm the proficiency levels expected in your skill matrix.
+        Select the organization and business unit, choose whether ratings happen at sub-skill or task level, define the rating scale managers will use, and confirm the proficiency levels expected in your skill matrix
       </SetupGuide>
       <ReviewChoice area="framework" subject="framework settings" />
       <Card
         title="Organization & assessment hierarchy"
-        description="Choose the organization and business unit, then the lowest level managers will assess. Excel uploads can also set this automatically."
+        description="Choose the organization and business unit, then the lowest level managers will assess. Excel uploads can also set this automatically"
       >
         <div className="grid-2">
-          <Field label="Organization" hint="The company this setup belongs to." htmlFor="organization">
+          <Field label="Organization" hint="The company this setup belongs to" htmlFor="organization">
             <select
               id="organization"
               className="input"
@@ -58,7 +58,7 @@ export function Framework() {
               ))}
             </select>
           </Field>
-          <Field label="Business unit" hint="Applies to employees in this business unit." htmlFor="business-unit">
+          <Field label="Business unit" hint="Applies to employees in this business unit" htmlFor="business-unit">
             <input
               id="business-unit"
               className="input"
@@ -107,8 +107,8 @@ export function Framework() {
           label="Rate at"
           hint={
             config.ratedAt === 'task'
-              ? 'Managers rate each task. Sub-skill and skill scores are rolled up from their tasks.'
-              : `Managers rate each ${config.labels[config.ratedAt].toLowerCase()} directly. Tiers above it are rolled up; tiers below are shown as guidance only.`
+              ? 'Managers rate each task. Sub-skill and skill scores are rolled up from their tasks'
+              : `Managers rate each ${config.labels[config.ratedAt].toLowerCase()} directly. Tiers above it are rolled up; tiers below are shown as guidance only`
           }
         >
           <Segmented
@@ -120,7 +120,7 @@ export function Framework() {
         </Field>
       </Card>
 
-      <Card title="Proficiency scale (1 to 4)" description="Name the four points the way people should read them: one set for manager and test results, one for the employee's self assessment.">
+      <Card title="Proficiency scale (1 to 4)" description="Name the four points the way people should read them: one set for manager and test results, one for the employee's self assessment">
         <div className="stack-xs">
           {([['scoreNames', 'Manager and test results'], ['selfNames', 'Self assessment']] as const).map(([key, title]) => (
             <fieldset key={key} className="field" style={{ border: 0, padding: 0, margin: 0 }}>
@@ -144,7 +144,7 @@ export function Framework() {
         </div>
       </Card>
 
-      <Card title="Rating scale" description="What a rater picks for each item. Every scale is converted to a 0–100% before scoring bands apply.">
+      <Card title="Rating scale" description="What a rater picks for each item. Every scale is converted to a 0–100% before scoring bands apply">
         <Segmented
           label="Scale type"
           value={scale.type}
@@ -171,7 +171,7 @@ export function Framework() {
                 <div className="row-between">
                   <div>
                     <p className="strong">Allow "Not applicable"</p>
-                    <p className="field-hint">NA items are left out of the percentage, so 4 of 5 applicable is 80%.</p>
+                    <p className="field-hint">NA items are left out of the percentage, so 4 of 5 applicable is 80%</p>
                   </div>
                   <Toggle label="Allow Not applicable" checked={scale.allowNA} onChange={(v) => setScale({ ...scale, allowNA: v })} />
                 </div>
@@ -209,7 +209,7 @@ export function Framework() {
             )}
 
             {scale.type === 'percentage' && (
-              <Field label="Step size" hint="Raters pick a value from 0% to 100% in these increments.">
+              <Field label="Step size" hint="Raters pick a value from 0% to 100% in these increments">
                 <Segmented
                   label="Percentage step"
                   value={scale.step}
@@ -233,7 +233,7 @@ export function Framework() {
         title={confirmStructure === 'skill-subskill' ? 'Remove the task tier?' : 'Remove the sub-skill tier?'}
         confirmLabel={confirmStructure === 'skill-subskill' ? 'Remove tasks' : 'Remove sub-skills'}
         danger
-        message={confirmStructure === 'skill-subskill' ? "Existing tasks will be deleted and ratings will move to sub-skills. This can't be undone." : "Your sub-skills will be deleted and their tasks moved up under the parent skill. This can't be undone."}
+        message={confirmStructure === 'skill-subskill' ? "Existing tasks will be deleted and ratings will move to sub-skills. This can't be undone" : "Your sub-skills will be deleted and their tasks moved up under the parent skill. This can't be undone"}
         onConfirm={() => confirmStructure && dispatch({ type: 'structure', structure: confirmStructure })}
         onClose={() => setConfirmStructure(null)}
       />
@@ -280,7 +280,7 @@ function EvidenceChoice() {
         ))}
       </div>
       <p id="evidence-note" className="check-note" data-warn={note != null} role="status">
-        {note ?? `Comments are ${describeEvidence(rule)}.`}
+        {note ?? `Comments are ${describeEvidence(rule)}`}
       </p>
     </fieldset>
   )
@@ -353,7 +353,7 @@ function Levels() {
   return (
     <Card
       title="Proficiency levels"
-      description="Ordered from first to highest. Employees unlock the next level only after clearing the current one."
+      description="Ordered from first to highest. Employees unlock the next level only after clearing the current one"
       action={
         <Button size="sm" onClick={() => set([...levels, { id: uid(), name: '' }])}>
           <Plus size={14} /> Add level

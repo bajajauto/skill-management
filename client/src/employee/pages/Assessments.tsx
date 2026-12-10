@@ -66,7 +66,7 @@ function Overview({ m }: { m: PublishedMe }) {
     },
     {
       title: 'Manager evaluation',
-      body: `${m.employee.manager} evaluates you once, skill by skill, on which tasks you can perform. Your skip manager reviews the rating.`,
+      body: `${m.employee.manager} evaluates you once, skill by skill, on which tasks you can perform. Your skip manager reviews the rating`,
       status: m.calibration.managerHidden ? 'Under review' : ev.state === 'done' ? 'Complete' : ev.state === 'progress' ? 'In progress' : 'Not started',
       tone: m.calibration.managerHidden ? 'neutral' : ev.state === 'done' ? 'good' : ev.state === 'progress' ? 'warn' : 'neutral',
       value: s.managerDone,
@@ -109,7 +109,7 @@ function Overview({ m }: { m: PublishedMe }) {
         ))}
       </div>
 
-      <Card title="Demo controls" description="Restores your self assessment, test attempts and reflection to the starting demo state so you can walk through the flow again.">
+      <Card title="Demo controls" description="Restores your self assessment, test attempts and reflection to the starting demo state so you can walk through the flow again">
         <Button size="sm" onClick={() => setConfirm(true)}>
           <RotateCcw size={14} /> Reset my demo progress
         </Button>
@@ -119,7 +119,7 @@ function Overview({ m }: { m: PublishedMe }) {
         danger
         title="Reset your progress?"
         confirmLabel="Reset"
-        message="Your ratings, test attempts and reflection notes go back to the starting demo state. Manager results are not affected."
+        message="Your ratings, test attempts and reflection notes go back to the starting demo state. Manager results are not affected"
         onConfirm={async () => {
           setMe(await meApi.reset())
           toast('Progress reset')
@@ -165,7 +165,7 @@ function SelfAssessment({ m }: { m: PublishedMe }) {
     }
   }
 
-  if (m.clusters.length === 0) return <Card><p className="muted">No skills are mapped to your level yet.</p></Card>
+  if (m.clusters.length === 0) return <Card><p className="muted">No skills are mapped to your level yet</p></Card>
 
   return (
     <div className="stack">
@@ -173,9 +173,9 @@ function SelfAssessment({ m }: { m: PublishedMe }) {
         title={closed ? 'Closed' : locked ? 'Submitted' : 'How confident are you?'}
         description={
           closed
-            ? `The self assessment closed on ${fmtDate(m.selfWindow.deadline)}.`
+            ? `The self assessment closed on ${fmtDate(m.selfWindow.deadline)}`
             : locked
-              ? `You submitted on ${fmtDate(m.self.submittedAt)}. You can revisit it in your reflection.`
+              ? `You submitted on ${fmtDate(m.self.submittedAt)}. You can revisit it in your reflection`
               : `Be honest. This is only for you: it is shown beside your manager and test results, but never changes them.${m.selfWindow.deadline ? ` You can submit until ${fmtDate(m.selfWindow.deadline)}.` : ''}`
         }
       >
@@ -246,7 +246,7 @@ function SelfAssessment({ m }: { m: PublishedMe }) {
         open={confirm}
         title="Submit your self assessment?"
         confirmLabel="Submit"
-        message="You won't be able to change your ratings after submitting."
+        message="You won't be able to change your ratings after submitting"
         onConfirm={() => save(true)}
         onClose={() => setConfirm(false)}
       />

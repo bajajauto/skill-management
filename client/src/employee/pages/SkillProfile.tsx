@@ -29,7 +29,7 @@ export function SkillProfile() {
 
   return (
     <>
-      <PageHead title="Skill profile" sub="Everything that goes into your results, skill by skill." />
+      <PageHead title="Skill profile" sub="Everything that goes into your results, skill by skill" />
       <div className="stack">
         <Card>
           <div className="profile-head">
@@ -66,7 +66,7 @@ export function SkillProfile() {
 
         {m.clusters.length === 0 ? (
           <Card>
-            <p className="muted">No skills are mapped to your level yet.</p>
+            <p className="muted">No skills are mapped to your level yet</p>
           </Card>
         ) : (
           m.clusters.map((c) => <SkillCardBlock key={c.id} c={c} m={m} />)
@@ -113,7 +113,7 @@ function SkillCardBlock({ c, m }: { c: Cluster; m: PublishedMe }) {
             <ScoreChip score={c.self?.rating ?? null} />
             {c.self ? selfNameOf(m, c.self.rating) : 'Not rated'}
           </span>
-          <small className="muted">Reflection only. Not used in results.</small>
+          <small className="muted">Reflection only. Not used in results</small>
         </div>
         <div className="score-col">
           <span className="score-col-label">Manager evaluation</span>
@@ -147,7 +147,7 @@ function SkillCardBlock({ c, m }: { c: Cluster; m: PublishedMe }) {
           <strong>Your manager's note:</strong> {c.manager.comment}
         </p>
       )}
-      {status === 'gap' &&<p className="callout callout-bad">This is a development area because of your {src.join(' and ')} result.</p>}
+      {status === 'gap' &&<p className="callout callout-bad">This is a development area because of your {src.join(' and ')} result</p>}
 
       <details className="tasks">
         <summary>

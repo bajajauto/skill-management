@@ -262,7 +262,7 @@ export function StoreProvider({ cohortId, onChanged, children }: { cohortId: str
         ) : (
           <>
             <p className="strong">Couldn't load this cohort</p>
-            <p className="muted">Check that the API is running, then try again.</p>
+            <p className="muted">Check that the API is running, then try again</p>
             <button className="btn btn-primary" onClick={() => setAttempt((n) => n + 1)}>
               Retry
             </button>

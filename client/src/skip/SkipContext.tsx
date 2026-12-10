@@ -25,7 +25,7 @@ export function SkipProvider({ children }: { children: ReactNode }) {
       setError(null)
       setMembers((await skipApi.list()).members)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not load your skip-level group.')
+      setError(e instanceof Error ? e.message : 'Could not load your skip-level group')
     }
   }, [])
 

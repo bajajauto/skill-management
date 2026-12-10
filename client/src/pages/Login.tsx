@@ -35,7 +35,7 @@ export function Login({ onSignIn }: { onSignIn: (u: User) => void }) {
     try {
       onSignIn(await api.realLogin(id))
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not sign in.')
+      setError(err instanceof Error ? err.message : 'Could not sign in')
       setBusy(false)
     }
   }
@@ -47,7 +47,7 @@ export function Login({ onSignIn }: { onSignIn: (u: User) => void }) {
     try {
       onSignIn(await api.login(email, password))
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not sign in.')
+      setError(err instanceof Error ? err.message : 'Could not sign in')
       setBusy(false)
     }
   }
@@ -76,7 +76,7 @@ export function Login({ onSignIn }: { onSignIn: (u: User) => void }) {
               <label className="field-label" htmlFor="login-password">
                 Password
               </label>
-              <button type="button" className="link-btn link-sm" onClick={() => setError('Password reset is not available in the demo.')}>
+              <button type="button" className="link-btn link-sm" onClick={() => setError('Password reset is not available in the demo')}>
                 Forgot password?
               </button>
             </div>
@@ -103,7 +103,7 @@ export function Login({ onSignIn }: { onSignIn: (u: User) => void }) {
             <div className="login-divider">
               <span>Demo access</span>
             </div>
-            <p className="muted login-sub">Select a profile to autofill its mock credentials.</p>
+            <p className="muted login-sub">Select a profile to autofill its mock credentials</p>
             <div className="demo-grid">
               {demo.map((u) => (
                 <button
@@ -131,9 +131,9 @@ export function Login({ onSignIn }: { onSignIn: (u: User) => void }) {
         <div className="login-divider">
           <span>Imported data</span>
         </div>
-        <p className="muted login-sub">Real people from the imported export. Search by name or employee ID.</p>
+        <p className="muted login-sub">Real people from the imported export. Search by name or employee ID</p>
         <input className="input" type="search" placeholder="Search name or employee ID" aria-label="Search imported people" value={finder} onChange={(e) => setFinder(e.target.value)} />
-        {finder.trim() && found.length === 0 && <p className="muted login-sub">No imported person matches.</p>}
+        {finder.trim() && found.length === 0 && <p className="muted login-sub">No imported person matches</p>}
         {found.length > 0 && (
           <div className="demo-grid">
             {found.map((u) => (

@@ -29,11 +29,11 @@ export function Publish({ go }: { go: (r: AdminSection) => void }) {
   return (
     <div className="stack">
       <SetupGuide step="Step 6 of 6 · Validate and publish" title="Release the approved assessment standard" icon="publish">
-        Review every error and warning, confirm that the framework and question mappings are complete, then publish a numbered version for the assessment cycle.
+        Review every error and warning, confirm that the framework and question mappings are complete, then publish a numbered version for the assessment cycle
       </SetupGuide>
       <Card
         title="Review & publish"
-        description="Publishing freezes this setup as a numbered version. Later assessment cycles record which version they used."
+        description="Publishing freezes this setup as a numbered version. Later assessment cycles record which version they used"
         action={
           <Button
             variant="primary"
@@ -42,7 +42,7 @@ export function Publish({ go }: { go: (r: AdminSection) => void }) {
               try {
                 await publishNow()
               } catch (e) {
-                toast(e instanceof Error ? e.message : 'Could not publish. Try again.', 'error')
+                toast(e instanceof Error ? e.message : 'Could not publish. Try again', 'error')
                 return
               }
               toast(`Published version ${(publication?.version ?? 0) + 1}`)
@@ -69,14 +69,14 @@ export function Publish({ go }: { go: (r: AdminSection) => void }) {
             ))}
           </ul>
         )}
-        {errors.length > 0 && <p className="field-hint">Resolve {errors.length === 1 ? 'the error' : `all ${errors.length} errors`} to publish. Warnings don't block.</p>}
+        {errors.length > 0 && <p className="field-hint">Resolve {errors.length === 1 ? 'the error' : `all ${errors.length} errors`} to publish. Warnings don't block</p>}
       </Card>
 
       <Card title="Danger zone">
         <div className="row-between">
           <div>
             <p className="strong">Reset all setup</p>
-            <p className="field-hint">Clears this cohort's draft framework, skills, questions and scoring. The live published version isn't affected until you publish again.</p>
+            <p className="field-hint">Clears this cohort's draft framework, skills, questions and scoring. The live published version isn't affected until you publish again</p>
           </div>
           <Button variant="danger" onClick={() => setResetting(true)}>
             Reset
@@ -89,7 +89,7 @@ export function Publish({ go }: { go: (r: AdminSection) => void }) {
         danger
         title="Reset everything?"
         confirmLabel="Reset"
-        message="The draft's skills, questions and settings will be removed. The live version stays as it is until you publish again."
+        message="The draft's skills, questions and settings will be removed. The live version stays as it is until you publish again"
         onConfirm={() => dispatch({ type: 'reset' })}
         onClose={() => setResetting(false)}
       />

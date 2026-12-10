@@ -139,14 +139,14 @@ export function SkipCalibration({ members }: { members: PublishedMember[] }) {
     <div className="stack">
       <Card
         title="Manager calibration"
-        description="Where your manager rated a task differently from you, or rated a skill you did not evaluate. Open a person to see it. Only differences are coloured: your rating in amber, theirs and their reasons in red. Employees can't see any of this."
+        description="Where your manager rated a task differently from you, or rated a skill you did not evaluate. Open a person to see it. Only differences are coloured: your rating in amber, theirs and their reasons in red. Employees can't see any of this"
       >
         <div className="cal-legend" aria-label="Colour key">
           <span className="cal-pill cal-you">You rated</span>
           <span className="cal-pill cal-skip">Your manager rated</span>
         </div>
         {reviewed.length === 0 ? (
-          <Empty title="No calibration yet">When your manager reviews your evaluations, any differences show up here.</Empty>
+          <Empty title="No calibration yet">When your manager reviews your evaluations, any differences show up here</Empty>
         ) : (
           <p className="muted">
             {differences} {differences === 1 ? 'skill differs' : 'skills differ'} across {reviewed.length} {reviewed.length === 1 ? 'person' : 'people'}.
@@ -190,7 +190,7 @@ export function SkipCalibrationPerson({ members, id }: { members: PublishedMembe
     return (
       <div className="stack">
         {back}
-        <p className="muted">Your manager hasn't reviewed this person yet.</p>
+        <p className="muted">Your manager hasn't reviewed this person yet</p>
       </div>
     )
   }

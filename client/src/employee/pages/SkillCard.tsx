@@ -12,7 +12,7 @@ import type { MeSnapshot, PublishedMe } from '../types'
 /** The employee's own card. */
 export function SkillCard() {
   const { me } = useMe()
-  return <SkillCardView m={me} title="Skill card" sub="A one-page summary of your strengths and development areas." />
+  return <SkillCardView m={me} title="Skill card" sub="A one-page summary of your strengths and development areas" />
 }
 
 /** What one card shows, whether it is for the running cycle or an earlier one. */
@@ -102,7 +102,7 @@ export function SkillCardView({ m, empId, title, sub, back }: { m: MeSnapshot; e
               </select>
             </label>
           ) : (
-            <p className="muted">No earlier skill cards yet.</p>
+            <p className="muted">No earlier skill cards yet</p>
           )}
         </div>
       )}
@@ -125,7 +125,7 @@ export function SkillCardView({ m, empId, title, sub, back }: { m: MeSnapshot; e
   const cleared = card.rows.filter((r) => r.status === 'cleared')
   const strengths = ready.filter((r) => r.status === 'cleared')
   const devAreas = ready.filter((r) => r.status === 'gap')
-  const waitingText = record ? 'No complete results in this cycle.' : 'Appears once your manager evaluation and objective test results are in.'
+  const waitingText = record ? 'No complete results in this cycle' : 'Appears once your manager evaluation and objective test results are in'
   const initials = e.name.split(' ').map((p) => p[0]).join('').slice(0, 2)
 
   return (
@@ -157,7 +157,7 @@ export function SkillCardView({ m, empId, title, sub, back }: { m: MeSnapshot; e
             </span>
           </div>
           <ProgressBar value={cleared.length} max={card.rows.length} label="Skills cleared" />
-          {card.nextLevel && <p className="field-hint">Clear every skill at {card.level} to unlock {card.nextLevel}.</p>}
+          {card.nextLevel && <p className="field-hint">Clear every skill at {card.level} to unlock {card.nextLevel}</p>}
         </section>
 
         <div className="skillcard-cols">
@@ -172,7 +172,7 @@ export function SkillCardView({ m, empId, title, sub, back }: { m: MeSnapshot; e
                 ))}
               </ul>
             ) : (
-              <p className="muted">{waiting === card.rows.length ? waitingText : record ? 'No skill was cleared in this cycle.' : 'Your strengths are taking shape. Each skill you clear will show up here.'}</p>
+              <p className="muted">{waiting === card.rows.length ? waitingText : record ? 'No skill was cleared in this cycle' : 'Your strengths are taking shape. Each skill you clear will show up here'}</p>
             )}
           </section>
           <section data-tone="develop">
@@ -186,7 +186,7 @@ export function SkillCardView({ m, empId, title, sub, back }: { m: MeSnapshot; e
                 ))}
               </ul>
             ) : (
-              <p className="muted">{waiting === card.rows.length ? waitingText : 'None right now.'}</p>
+              <p className="muted">{waiting === card.rows.length ? waitingText : 'None right now'}</p>
             )}
           </section>
         </div>

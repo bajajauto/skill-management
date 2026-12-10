@@ -17,7 +17,7 @@ export interface CardSummary {
 
 /** A gallery of people's skill cards. Each opens the full, printable card. */
 export function SkillCardsGrid({ items, hrefFor }: { items: CardSummary[]; hrefFor: (id: string) => string }) {
-  if (!items.length) return <p className="muted">No one to show.</p>
+  if (!items.length) return <p className="muted">No one to show</p>
   return (
     <ul className="cards-grid">
       {items.map((c) => (

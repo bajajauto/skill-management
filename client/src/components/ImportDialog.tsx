@@ -47,7 +47,7 @@ export function ImportDialog<T>({
   const pick = async (f: File | undefined) => {
     if (!f) return
     if (!/\.(xlsx|csv)$/i.test(f.name)) {
-      toast('Use an .xlsx or .csv file.', 'error')
+      toast('Use an .xlsx or .csv file', 'error')
       return
     }
     setLoading(true)
@@ -55,7 +55,7 @@ export function ImportDialog<T>({
       setRows(await readTable(f))
       setFile(f)
     } catch {
-      toast("Couldn't read that file. Check it isn't password-protected or open elsewhere.", 'error')
+      toast("Couldn't read that file. Check it isn't password-protected or open elsewhere", 'error')
     } finally {
       setLoading(false)
     }

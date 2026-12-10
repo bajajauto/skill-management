@@ -24,12 +24,12 @@ const one = async (conn, sql, params) => (await rows(conn, sql, params))[0] ?? n
 
 const clean = (value, what, max = 160) => {
   const text = String(value ?? '').trim().replace(/\s+/g, ' ')
-  if (!text) throw fail(400, `${what} is required.`)
-  if (text.length > max) throw fail(400, `${what} is too long.`)
+  if (!text) throw fail(400, `${what} is required`)
+  if (text.length > max) throw fail(400, `${what} is too long`)
   return text
 }
 const cleanList = (list, what) => {
-  if (!Array.isArray(list)) throw fail(400, `${what} must be a list.`)
+  if (!Array.isArray(list)) throw fail(400, `${what} must be a list`)
   const seen = new Map()
   for (const v of list) {
     const name = clean(v, what)
@@ -62,7 +62,7 @@ export async function picklists() {
 }
 
 export const addToList = (list, name) => {
-  if (!LISTS[list]) throw fail(404, 'Unknown list.')
+  if (!LISTS[list]) throw fail(404, 'Unknown list')
   return tx(async (conn) => ({ id: await idFor(conn, list, name) }))
 }
 
@@ -190,7 +190,7 @@ async function setTeamProfiles(conn, teamId, names) {
 
 const namesFor = (list, what) => {
   const names = cleanList(list, what)
-  if (!names.length) throw fail(400, `A team needs at least one ${what.toLowerCase()}.`)
+  if (!names.length) throw fail(400, `A team needs at least one ${what.toLowerCase()}`)
   return names
 }
 
@@ -201,7 +201,7 @@ async function setCoverage(conn, teamId, units, locations) {
   const locationIds = []
   for (const n of locations) locationIds.push(await idFor(conn, 'locations', n))
   const [taken] = await rows(conn, `${COVERAGE} WHERE c.team_id <> ? AND c.business_unit_id IN (?) AND c.location_id IN (?) LIMIT 1`, [teamId, unitIds, locationIds])
-  if (taken) throw fail(409, `${taken.unit} at ${taken.location} already belongs to another team.`)
+  if (taken) throw fail(409, `${taken.unit} at ${taken.location} already belongs to another team`)
   await conn.query('DELETE FROM org_team_coverage WHERE team_id = ?', [teamId])
   await conn.query('INSERT INTO org_team_coverage (business_unit_id, location_id, team_id) VALUES ?', [unitIds.flatMap((u) => locationIds.map((l) => [u, l, teamId]))])
 }
@@ -231,7 +231,7 @@ export function updateTeam(id, { businessUnits, locations, jobProfiles }) {
   return tx(async (conn) => {
     const names = await teamNames(conn)
     const team = names.get(Number(id))
-    if (!team) throw fail(404, 'Team not found.')
+    if (!team) throw fail(404, 'Team not found')
     if (units || places) await setCoverage(conn, team.id, units ?? team.businessUnits, places ?? team.locations)
     if (profiles !== undefined) await setTeamProfiles(conn, team.id, profiles)
     await regroup(conn, names)
@@ -243,7 +243,7 @@ export function updateTeam(id, { businessUnits, locations, jobProfiles }) {
 /** Removes a team. Its people stay in the employee table with no team and no job profile. */
 export function deleteTeam(id) {
   return tx(async (conn) => {
-    if (!(await one(conn, 'SELECT 1 AS ok FROM org_teams WHERE id = ?', [id]))) throw fail(404, 'Team not found.')
+    if (!(await one(conn, 'SELECT 1 AS ok FROM org_teams WHERE id = ?', [id]))) throw fail(404, 'Team not found')
     const names = await teamNames(conn)
     await conn.query('DELETE FROM org_team_coverage WHERE team_id = ?', [id])
     await regroup(conn, names)
@@ -264,7 +264,7 @@ export async function listJobProfiles() {
 export function setProfileClusters(profileId, clusterNames) {
   const names = cleanList(clusterNames, 'Skill cluster')
   return tx(async (conn) => {
-    if (!(await one(conn, 'SELECT 1 AS ok FROM org_job_profiles WHERE id = ?', [profileId]))) throw fail(404, 'Job profile not found.')
+    if (!(await one(conn, 'SELECT 1 AS ok FROM org_job_profiles WHERE id = ?', [profileId]))) throw fail(404, 'Job profile not found')
     const ids = []
     for (const n of names) ids.push(await idFor(conn, 'skillClusters', n))
     await conn.query('DELETE FROM org_job_profile_clusters WHERE job_profile_id = ?', [profileId])
@@ -277,9 +277,9 @@ export function setProfileClusters(profileId, clusterNames) {
 export function renameProfile(profileId, value) {
   const name = clean(value, 'Job profile')
   return tx(async (conn) => {
-    if (!(await one(conn, 'SELECT 1 AS ok FROM org_job_profiles WHERE id = ?', [profileId]))) throw fail(404, 'Job profile not found.')
+    if (!(await one(conn, 'SELECT 1 AS ok FROM org_job_profiles WHERE id = ?', [profileId]))) throw fail(404, 'Job profile not found')
     const other = await one(conn, 'SELECT id FROM org_job_profiles WHERE name = ?', [name])
-    if (other && other.id !== Number(profileId)) throw fail(409, 'Another job profile already has that name.')
+    if (other && other.id !== Number(profileId)) throw fail(409, 'Another job profile already has that name')
     await conn.query('UPDATE org_job_profiles SET name = ? WHERE id = ?', [name, profileId])
     return { ok: true }
   })
@@ -287,7 +287,7 @@ export function renameProfile(profileId, value) {
 
 export function deleteProfile(profileId) {
   return tx(async (conn) => {
-    if (!(await one(conn, 'SELECT 1 AS ok FROM org_job_profiles WHERE id = ?', [profileId]))) throw fail(404, 'Job profile not found.')
+    if (!(await one(conn, 'SELECT 1 AS ok FROM org_job_profiles WHERE id = ?', [profileId]))) throw fail(404, 'Job profile not found')
     for (const p of await peopleIn(conn, 'job_profile_id = ?', [profileId])) {
       await setJobProfile(conn, p.ticket_id, p.job_profile_id, null)
       await syncClusters(conn, p.ticket_id)
@@ -309,7 +309,7 @@ export async function listEmployees({ ticketId, teamId } = {}) {
   if (ticketId) (where.push('e.ticket_id = ?'), params.push(ticketId))
   if (teamId) (where.push('e.team_id = ?'), params.push(teamId))
   const people = await query(
-    `SELECT e.ticket_id, e.name, e.level, e.team_id, e.job_profile_id, e.manager_ticket_id,
+    `SELECT e.ticket_id, e.name, e.level, e.team_id, e.job_profile_id, e.manager_ticket_id, e.email, e.department, e.manager_name AS given_manager_name, e.manager_email AS given_manager_email, e.buhr_ticket_id, e.buhr_name, e.buhr_email, e.bu_head_ticket_id, e.bu_head_name, e.bu_head_email,
             p.name AS job_profile, b.name AS business_unit, l.name AS location,
             m.name AS manager_name, m.manager_ticket_id AS skip_ticket_id, s.name AS skip_name
      FROM org_employees e
@@ -339,7 +339,16 @@ export async function listEmployees({ ticketId, teamId } = {}) {
       tag: r.job_profile_id ? 'assigned' : 'not assigned',
       validJobProfiles: options.filter((o) => o.team_id === r.team_id).map((o) => o.name),
       managerTicketId: r.manager_ticket_id,
-      manager: r.manager_name,
+      manager: r.manager_name || r.given_manager_name || null,
+      email: r.email,
+      department: r.department,
+      managerEmail: r.given_manager_email || null,
+      buhrTicketId: r.buhr_ticket_id,
+      buhrName: r.buhr_name,
+      buhrEmail: r.buhr_email,
+      buHeadTicketId: r.bu_head_ticket_id,
+      buHeadName: r.bu_head_name,
+      buHeadEmail: r.bu_head_email,
       skipManagerTicketId: skip ? r.skip_ticket_id : null,
       skipManager: skip ? r.skip_name : null,
     }
@@ -351,7 +360,12 @@ export async function listEmployees({ ticketId, teamId } = {}) {
  * to a team that doesn't offer their job profile clears it; naming a job profile the team doesn't offer is refused.
  * `conn` is a transaction.
  */
-async function writeEmployee(conn, ticket, { name, level, businessUnit, location, jobProfile, managerTicketId }) {
+// Contact and reporting details kept as given in the employee directory.
+const DETAILS = {"email":["email",190],"department":["department",160],"managerName":["manager_name",160],"managerEmail":["manager_email",190],"buhrTicketId":["buhr_ticket_id",40],"buhrName":["buhr_name",160],"buhrEmail":["buhr_email",190],"buHeadTicketId":["bu_head_ticket_id",40],"buHeadName":["bu_head_name",160],"buHeadEmail":["bu_head_email",190]}
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+export const DETAIL_FIELDS = Object.keys(DETAILS)
+
+async function writeEmployee(conn, ticket, { name, level, businessUnit, location, jobProfile, managerTicketId, ...details }) {
   const ticketId = clean(ticket, 'Ticket ID', 40)
   const before = await one(conn, 'SELECT * FROM org_employees WHERE ticket_id = ?', [ticketId])
   if (!before) {
@@ -359,10 +373,16 @@ async function writeEmployee(conn, ticket, { name, level, businessUnit, location
   } else if (name !== undefined) {
     await conn.query('UPDATE org_employees SET name = ?, updated_at = ? WHERE ticket_id = ?', [clean(name, 'Name'), now(), ticketId])
   }
+  for (const [key, [column, max]] of Object.entries(DETAILS)) {
+    if (details[key] === undefined) continue
+    const value = String(details[key] ?? '').trim().slice(0, max)
+    if (value && key.toLowerCase().endsWith('email') && !EMAIL.test(value)) throw fail(400, `${value} is not a valid email address`)
+    await conn.query(`UPDATE org_employees SET ${column} = ?, updated_at = ? WHERE ticket_id = ?`, [value, now(), ticketId])
+  }
   if (level !== undefined) await conn.query('UPDATE org_employees SET level = ?, updated_at = ? WHERE ticket_id = ?', [String(level ?? '').trim().slice(0, 60), now(), ticketId])
   if (managerTicketId !== undefined) {
     const manager = String(managerTicketId ?? '').trim() || null
-    if (manager && manager.toLowerCase() === ticketId.toLowerCase()) throw fail(400, 'A person cannot be their own manager.')
+    if (manager && manager.toLowerCase() === ticketId.toLowerCase()) throw fail(400, 'A person cannot be their own manager')
     await conn.query('UPDATE org_employees SET manager_ticket_id = ?, updated_at = ? WHERE ticket_id = ?', [manager, now(), ticketId])
   }
 
@@ -379,7 +399,7 @@ async function writeEmployee(conn, ticket, { name, level, businessUnit, location
     let next = null
     if (jobProfile) {
       next = (await one(conn, 'SELECT id FROM org_job_profiles WHERE name = ?', [String(jobProfile).trim()]))?.id ?? null
-      if (!next || !(await teamHas(conn, team, next))) throw fail(400, `"${jobProfile}" is not a job profile of this person's team.`)
+      if (!next || !(await teamHas(conn, team, next))) throw fail(400, `"${jobProfile}" is not a job profile of this person's team`)
     }
     await setJobProfile(conn, ticketId, profile, next)
   }
@@ -391,7 +411,7 @@ export const saveEmployee = (ticketId, fields) => tx((conn) => writeEmployee(con
 
 export async function deleteEmployee(ticketId) {
   const { affectedRows } = await query('DELETE FROM org_employees WHERE ticket_id = ?', [ticketId])
-  if (!affectedRows) throw fail(404, 'Employee not found.')
+  if (!affectedRows) throw fail(404, 'Employee not found')
   return { ok: true }
 }
 
@@ -402,8 +422,8 @@ export async function deleteEmployee(ticketId) {
  * one is reported and the rest still go in. A job profile the team doesn't offer is reported and left unassigned.
  */
 export async function importEmployees(list) {
-  if (!Array.isArray(list) || !list.length) throw fail(400, 'There are no rows to import.')
-  if (list.length > 50000) throw fail(400, 'Import at most 50,000 rows at a time.')
+  if (!Array.isArray(list) || !list.length) throw fail(400, 'There are no rows to import')
+  if (list.length > 50000) throw fail(400, 'Import at most 50,000 rows at a time')
   const out = { created: 0, updated: 0, errors: [], warnings: [] }
   const managers = new Map()
   const uncovered = new Map()
@@ -413,7 +433,7 @@ export async function importEmployees(list) {
     try {
       const done = await tx(async (conn) => {
         const fields = {}
-        for (const key of ['name', 'level', 'businessUnit', 'location', 'managerTicketId']) if (text(key)) fields[key] = text(key)
+        for (const key of ['name', 'level', 'businessUnit', 'location', 'managerTicketId', ...DETAIL_FIELDS]) if (text(key)) fields[key] = text(key)
         const saved = await writeEmployee(conn, text('ticketId'), fields)
         const placed = await one(conn, 'SELECT e.team_id, b.name AS unit, l.name AS location FROM org_employees e LEFT JOIN org_business_units b ON b.id = e.business_unit_id LEFT JOIN org_locations l ON l.id = e.location_id WHERE e.ticket_id = ?', [saved.ticketId])
         if (!placed.team_id) {
@@ -424,7 +444,7 @@ export async function importEmployees(list) {
           const person = await one(conn, 'SELECT team_id FROM org_employees WHERE ticket_id = ?', [saved.ticketId])
           const profile = await one(conn, 'SELECT id FROM org_job_profiles WHERE name = ?', [text('jobProfile')])
           if (profile && (await teamHas(conn, person.team_id, profile.id))) await writeEmployee(conn, saved.ticketId, { jobProfile: text('jobProfile') })
-          else out.warnings.push(`Row ${row}: "${text('jobProfile')}" is not a job profile of this team, so none was assigned from this row.`)
+          else out.warnings.push(`Row ${row}: "${text('jobProfile')}" is not a job profile of this team, so none was assigned from this row`)
         }
         return saved
       })
@@ -435,10 +455,10 @@ export async function importEmployees(list) {
       out.errors.push(`Row ${row}: ${e.message}`)
     }
   }
-  for (const [where, n] of uncovered) out.warnings.push(`No team covers ${where}: ${n} ${n === 1 ? 'person has' : 'people have'} no team yet.`)
+  for (const [where, n] of uncovered) out.warnings.push(`No team covers ${where}: ${n} ${n === 1 ? 'person has' : 'people have'} no team yet`)
   if (managers.size) {
     const known = new Set((await query('SELECT ticket_id FROM org_employees WHERE ticket_id IN (?)', [[...managers.values()]])).map((r) => r.ticket_id.toLowerCase()))
-    for (const [key, id] of managers) if (!known.has(key)) out.warnings.push(`Manager ${id} is not in the employee table, so their reports have no manager name or skip manager.`)
+    for (const [key, id] of managers) if (!known.has(key)) out.warnings.push(`Manager ${id} is not in the employee table, so their reports have no manager name or skip manager`)
   }
   return out
 }
@@ -453,9 +473,9 @@ export async function exportEmployees() {
     if (/^[=+\-@]/.test(s)) s = `'${s}`
     return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
   }
-  const head = ['Ticket ID', 'Name', 'Level', 'Business Unit', 'Location', 'Job Profile', 'Tag', 'Manager Ticket ID', 'Manager', 'Skip Manager Ticket ID', 'Skip Manager', 'Skill Clusters']
+  const head = ['Ticket ID', 'Name', 'Email', 'Business Unit', 'Department', 'Level', 'Location', 'Manager Ticket ID', 'Manager Name', 'Manager Email', 'BUHR Ticket ID', 'BUHR Name', 'BUHR Email', 'BU Head Ticket ID', 'BU Head Name', 'BU Head Email', 'Job Profile', 'Tag', 'Skip Manager Ticket ID', 'Skip Manager', 'Skill Clusters']
   const body = people.map((p) => [
-    p.ticketId, p.name, p.level, p.businessUnit, p.location, p.jobProfile, p.tag, p.managerTicketId, p.manager, p.skipManagerTicketId, p.skipManager,
+    p.ticketId, p.name, p.email, p.businessUnit, p.department, p.level, p.location, p.managerTicketId, p.manager, p.managerEmail, p.buhrTicketId, p.buhrName, p.buhrEmail, p.buHeadTicketId, p.buHeadName, p.buHeadEmail, p.jobProfile, p.tag, p.skipManagerTicketId, p.skipManager,
     clusters.filter((c) => c.ticket_id === p.ticketId).map((c) => `${c.name} (${PROFICIENCY[c.proficiency - 1]})`).join('; '),
   ])
   return [head, ...body].map((r) => r.map(cell).join(',')).join('\r\n')
@@ -466,7 +486,7 @@ export async function exportEmployees() {
 /** What a person is assessed on now, what they held before, and the history of how they got there. */
 export async function skillCard(ticketId) {
   const [employee] = await listEmployees({ ticketId })
-  if (!employee) throw fail(404, 'Employee not found.')
+  if (!employee) throw fail(404, 'Employee not found')
   const held = await query('SELECT ec.cluster_id, c.name, ec.proficiency, ec.active, ec.first_assigned_at FROM org_employee_clusters ec JOIN org_skill_clusters c ON c.id = ec.cluster_id WHERE ec.ticket_id = ? ORDER BY c.name', [ticketId])
   const history = await query('SELECT at, event, detail FROM org_employee_history WHERE ticket_id = ? ORDER BY id', [ticketId])
   const view = (h) => ({ id: h.cluster_id, name: h.name, level: PROFICIENCY[h.proficiency - 1], since: fromDt(h.first_assigned_at) })
@@ -481,10 +501,10 @@ export async function skillCard(ticketId) {
 /** Records the level someone has reached in a cluster they hold. The assessment flow will call this once it is connected. */
 export function setClusterLevel(ticketId, clusterId, level) {
   const proficiency = PROFICIENCY.indexOf(level) + 1
-  if (!proficiency) throw fail(400, `Level must be one of ${PROFICIENCY.join(', ')}.`)
+  if (!proficiency) throw fail(400, `Level must be one of ${PROFICIENCY.join(', ')}`)
   return tx(async (conn) => {
     const held = await one(conn, 'SELECT ec.proficiency, c.name FROM org_employee_clusters ec JOIN org_skill_clusters c ON c.id = ec.cluster_id WHERE ec.ticket_id = ? AND ec.cluster_id = ? AND ec.active = 1', [ticketId, clusterId])
-    if (!held) throw fail(404, 'This person does not currently hold that skill cluster.')
+    if (!held) throw fail(404, 'This person does not currently hold that skill cluster')
     if (held.proficiency !== proficiency) {
       await conn.query('UPDATE org_employee_clusters SET proficiency = ?, updated_at = ? WHERE ticket_id = ? AND cluster_id = ?', [proficiency, now(), ticketId, clusterId])
       await log(conn, ticketId, 'cluster_level_changed', { cluster: held.name, from: PROFICIENCY[held.proficiency - 1], level })

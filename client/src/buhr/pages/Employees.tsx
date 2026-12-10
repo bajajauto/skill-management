@@ -82,7 +82,7 @@ export function BuEmployees({ data }: { data: PublishedBu }) {
   return (
     <Card
       title={`Employees (${rows.length})`}
-      description="Everyone in your business units with their progress. Select a name for the full picture."
+      description="Everyone in your business units with their progress. Select a name for the full picture"
       action={
         <div className="btn-row">
           <Button size="sm" onClick={exportCsv} disabled={!rows.length}>
@@ -178,7 +178,7 @@ export function BuEmployees({ data }: { data: PublishedBu }) {
             {!rows.length && (
               <tr>
                 <td colSpan={8} className="table-empty">
-                  No one matches these filters.
+                  No one matches these filters
                 </td>
               </tr>
             )}

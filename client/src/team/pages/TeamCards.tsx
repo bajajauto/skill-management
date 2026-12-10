@@ -32,7 +32,7 @@ export function TeamCards() {
 
   return (
     <>
-      <PageHead title="Team skill cards" sub="Each direct report's strengths and development areas on one page. Open a card to read it in full or print it." />
+      <PageHead title="Team skill cards" sub="Each direct report's strengths and development areas on one page. Open a card to read it in full or print it" />
       {published.length === 0 ? (
         <NotPublished />
       ) : (
@@ -44,7 +44,7 @@ export function TeamCards() {
             </span>
           </div>
           {shown.length === 0 ? (
-            <p className="muted">No one in your team matches "{q.trim()}".</p>
+            <p className="muted">No one in your team matches "{q.trim()}"</p>
           ) : (
             <SkillCardsGrid
               hrefFor={(id) => `#/cards/${id}`}
@@ -81,9 +81,9 @@ export function TeamCardDetail({ id }: { id: string }) {
         <a className="back-link" href="#/cards">
           Back to team skill cards
         </a>
-        <p className="muted">That person isn't in your team.</p>
+        <p className="muted">That person isn't in your team</p>
       </div>
     )
   }
-  return <SkillCardView key={m.id} m={m.snapshot} empId={m.id} title={`${m.snapshot.employee.name}'s skill card`} sub="A one-page summary of strengths and development areas." back={{ href: '#/cards', label: 'Team skill cards' }} />
+  return <SkillCardView key={m.id} m={m.snapshot} empId={m.id} title={`${m.snapshot.employee.name}'s skill card`} sub="A one-page summary of strengths and development areas" back={{ href: '#/cards', label: 'Team skill cards' }} />
 }

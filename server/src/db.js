@@ -63,6 +63,14 @@ export async function ensureSchema() {
   const file = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'db', 'schema.sql')
   const sql = (await readFile(file, 'utf8')).split('\n').filter((l) => !l.trim().startsWith('--')).join('\n')
   for (const statement of sql.split(';').map((s) => s.trim()).filter(Boolean)) await getPool().query(statement)
+  await addMissingColumns('org_employees', {"email":"VARCHAR(190) NOT NULL DEFAULT ''","department":"VARCHAR(160) NOT NULL DEFAULT ''","manager_name":"VARCHAR(160) NOT NULL DEFAULT ''","manager_email":"VARCHAR(190) NOT NULL DEFAULT ''","buhr_ticket_id":"VARCHAR(40) NOT NULL DEFAULT ''","buhr_name":"VARCHAR(160) NOT NULL DEFAULT ''","buhr_email":"VARCHAR(190) NOT NULL DEFAULT ''","bu_head_ticket_id":"VARCHAR(40) NOT NULL DEFAULT ''","bu_head_name":"VARCHAR(160) NOT NULL DEFAULT ''","bu_head_email":"VARCHAR(190) NOT NULL DEFAULT ''"})
+}
+
+/** CREATE TABLE IF NOT EXISTS leaves an older table as it was, so columns added later are added here. */
+async function addMissingColumns(table, columns) {
+  const [have] = await getPool().query('SELECT COLUMN_NAME AS name FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?', [table])
+  const present = new Set(have.map((r) => r.name))
+  for (const [name, type] of Object.entries(columns)) if (!present.has(name)) await getPool().query(`ALTER TABLE ${table} ADD COLUMN ${name} ${type}`)
 }
 
 /* ------------------------------ value helpers ------------------------------ */

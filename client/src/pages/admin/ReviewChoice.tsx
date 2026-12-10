@@ -25,7 +25,7 @@ export function ReviewChoice({ area, subject }: { area: keyof Reviewed; subject:
     <section className="review-choice" ref={ref} aria-label={`Review the ${subject}`}>
       <div>
         <p className="strong">Use the default {subject}, or make your own?</p>
-        <p className="muted">Sensible defaults are already filled in. Accept them as they are, or change anything below. Either way this step is then marked done.</p>
+        <p className="muted">Sensible defaults are already filled in. Accept them as they are, or change anything below. Either way this step is then marked done</p>
       </div>
       <div className="btn-row">
         <Button variant="primary" onClick={() => dispatch({ type: 'review', area, value: true })}>

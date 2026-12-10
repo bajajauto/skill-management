@@ -10,7 +10,7 @@ import { useNewCohort } from './cohorts/useNewCohort'
 import { SetupStart } from './pages/SetupStart'
 import { Home } from './pages/Home'
 import { Cohorts, type CohortView } from './pages/Cohorts'
-import { Uploads, UploadsHome } from './pages/Uploads'
+import { UploadsLayout } from './pages/UploadsLayout'
 import { KINDS } from './lib/masterUpload'
 import { ADMIN_SECTIONS, TdAdmin } from './pages/TdAdmin'
 import type { AdminSection } from './types'
@@ -28,7 +28,7 @@ function parseHash(): Route {
   const [page, second, third] = location.hash.replace(/^#\/?/, '').split('/')
   if (page !== 'admin') return { page: 'home' }
   if (second === 'start') return { page: 'start' }
-  if (second === 'uploads') return { page: 'uploads', kind: KINDS.find((k) => k.id === third)?.id ?? null }
+  if (second === 'uploads') return { page: 'uploads', kind: third === 'teams' ? 'teams' : (KINDS.find((k) => k.id === third)?.id ?? null) }
   if (second === 'cohorts') return { page: 'cohorts', view: COHORT_VIEWS.find((v) => v.key === third)?.key ?? 'all' }
   return { page: 'admin', section: ADMIN_SECTIONS.find((s) => s.key === second)?.key ?? 'overview' }
 }
@@ -106,7 +106,7 @@ function Shell({ user, onSignOut }: { user: User; onSignOut: () => void }) {
           </>
         }
       >
-        <p>This cohort has no organization and business unit yet. If you leave now, what you have entered will be lost and it will not be saved as a draft.</p>
+        <p>This cohort has no organization and business unit yet. If you leave now, what you have entered will be lost and it will not be saved as a draft</p>
       </Dialog>
       <aside className="sidebar">
         <div className="brand">
@@ -175,7 +175,7 @@ function Shell({ user, onSignOut }: { user: User; onSignOut: () => void }) {
       <main className="main">
         {(route.page === 'home' || !isAdmin) && <Home />}
         {route.page === 'start' && isAdmin && <SetupStart />}
-        {route.page === 'uploads' && isAdmin && (route.kind ? <Uploads key={route.kind} kind={route.kind} /> : <UploadsHome />)}
+        {route.page === 'uploads' && isAdmin && <UploadsLayout step={route.kind ?? 'employees'} />}
         {route.page === 'cohorts' && isAdmin && <Cohorts view={route.view} />}
         {route.page === 'admin' && isAdmin && state && <TdAdmin section={route.section} onNavigate={(s) => (location.hash = `/admin/${s}`)} />}
         {route.page === 'admin' && isAdmin && !state && (
@@ -183,7 +183,7 @@ function Shell({ user, onSignOut }: { user: User; onSignOut: () => void }) {
             <p className="empty-title">{cohorts ? 'No cohort to set up yet' : 'Loading…'}</p>
             {cohorts && (
               <div className="empty-body">
-                Skill framework setup works on a cohort. Create one first.
+                Skill framework setup works on a cohort. Create one first
                 <div className="btn-row center">
                   <button type="button" className="btn btn-primary" disabled={newCohort.busy} onClick={newCohort.start}>
                     <Plus size={14} /> New cohort

@@ -43,7 +43,7 @@ try {
 } catch (e) {
   const c = dbConfig()
   console.error(`Cannot reach MySQL at ${c.host}:${c.port} (database ${c.database}, user ${c.user}): ${e.message}`)
-  console.error('Check the DB_* settings in server/.env (see server/.env.example) and that MySQL is running.')
+  console.error('Check the DB_* settings in server/.env (see server/.env.example) and that MySQL is running')
   process.exit(1)
 }
 await loadSkipMapping()

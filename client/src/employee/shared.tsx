@@ -30,7 +30,7 @@ export function NotPublished() {
   return (
     <div className="empty">
       <p className="empty-title">Your skill framework isn't ready yet</p>
-      <div className="empty-body">The Talent Development team is still setting things up. Check back soon: your skills and assessments will appear here once it's published.</div>
+      <div className="empty-body">The Talent Development team is still setting things up. Check back soon: your skills and assessments will appear here once it's published</div>
     </div>
   )
 }

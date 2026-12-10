@@ -55,11 +55,11 @@ export function BuCompletion({ data }: { data: PublishedBu }) {
   return (
     <Card
       title="Completion"
-      description="Who is behind, and where. Sorted with the furthest behind first."
+      description="Who is behind, and where. Sorted with the furthest behind first"
       action={<Segmented label="Group by" value={dim} onChange={setDim} options={DIMS.filter((d) => d.value !== 'businessUnit' || data.scope.businessUnits.length > 1).map((d) => ({ value: d.value, label: d.label }))} />}
     >
       {!rows.length ? (
-        <p className="muted">No one matches these filters.</p>
+        <p className="muted">No one matches these filters</p>
       ) : (
         <div className="table-wrap">
           <table className="table track">
@@ -118,7 +118,7 @@ export function BuCompletion({ data }: { data: PublishedBu }) {
           </table>
         </div>
       )}
-      <p className="field-hint">Reminders are recorded here. Email and in-app delivery come with the notifications work.</p>
+      <p className="field-hint">Reminders are recorded here. Email and in-app delivery come with the notifications work</p>
     </Card>
   )
 }

@@ -8,12 +8,12 @@ const fail = (status, message) => Object.assign(new Error(message), { status, ex
 
 // Demo identity: only TD admins manage the organisation tables. Real authorisation must replace this.
 orgRouter.use((req, _res, next) => {
-  if (req.get('x-user-id') !== 'u4') return next(fail(403, 'Only TD admins can manage teams and employees.'))
+  if (req.get('x-user-id') !== 'u4') return next(fail(403, 'Only TD admins can manage teams and employees'))
   next()
 })
 
 const id = (value) => {
-  if (!/^\d+$/.test(value)) throw fail(404, 'Not found.')
+  if (!/^\d+$/.test(value)) throw fail(404, 'Not found')
   return Number(value)
 }
 
@@ -38,7 +38,8 @@ orgRouter.get('/employees/export', async (_req, res) => {
 orgRouter.post('/employees/import', async (req, res) => res.json(await org.importEmployees(req.body?.rows)))
 orgRouter.put('/employees/:ticketId', async (req, res) => {
   const { name, level, businessUnit, location, jobProfile, managerTicketId } = req.body ?? {}
-  res.json(await org.saveEmployee(req.params.ticketId, { name, level, businessUnit, location, jobProfile, managerTicketId }))
+  const details = Object.fromEntries(org.DETAIL_FIELDS.filter((k) => req.body?.[k] !== undefined).map((k) => [k, req.body[k]]))
+  res.json(await org.saveEmployee(req.params.ticketId, { name, level, businessUnit, location, jobProfile, managerTicketId, ...details }))
 })
 orgRouter.delete('/employees/:ticketId', async (req, res) => res.json(await org.deleteEmployee(req.params.ticketId)))
 

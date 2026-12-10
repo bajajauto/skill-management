@@ -24,13 +24,13 @@ export const ADMIN_SECTIONS: { key: AdminSection; label: string; icon: AppIconNa
 ]
 
 const BLURB: Record<AdminSection, string> = {
-  overview: 'See the current setup status and understand the complete framework workflow.',
-  deadlines: 'Set the cycle dates and the last day for each part of the assessment.',
-  framework: 'Choose how deep skills go, how people are rated and what proficiency levels exist.',
-  skills: 'Bring in the skills and tasks learners will be assessed on.',
-  questions: 'Build the question bank that powers the objective test.',
-  scoring: 'Decide how ratings turn into scores, gaps and progress.',
-  publish: 'Check everything over and make it live.',
+  overview: 'See the current setup status and understand the complete framework workflow',
+  deadlines: 'Set the cycle dates and the last day for each part of the assessment',
+  framework: 'Choose how deep skills go, how people are rated and what proficiency levels exist',
+  skills: 'Bring in the skills and tasks learners will be assessed on',
+  questions: 'Build the question bank that powers the objective test',
+  scoring: 'Decide how ratings turn into scores, gaps and progress',
+  publish: 'Check everything over and make it live',
 }
 
 const TITLE: Record<AdminSection, string> = {
@@ -132,7 +132,7 @@ function StepFooter({ section, onNavigate }: { section: AdminSection; onNavigate
       return
     }
     if (toPublish && validate(state).some((x) => x.severity === 'error')) {
-      toast('Resolve the errors above before publishing.', 'error')
+      toast('Resolve the errors above before publishing', 'error')
       return
     }
     setBusy(true)
@@ -140,7 +140,7 @@ function StepFooter({ section, onNavigate }: { section: AdminSection; onNavigate
       if (toPublish) await publishNow()
       else await saveNow()
     } catch {
-      toast(toPublish ? "Couldn't publish. Try again." : "Couldn't save your changes. Try again.", 'error')
+      toast(toPublish ? "Couldn't publish. Try again" : "Couldn't save your changes. Try again", 'error')
       setBusy(false)
       return
     }
@@ -150,11 +150,11 @@ function StepFooter({ section, onNavigate }: { section: AdminSection; onNavigate
       // Say what is still missing, so the step doesn't just seem stuck.
       const blocker = validate(state).find((x) => x.area === section && x.severity === 'error')
       const unset = section === 'deadlines' && [state.config.cycleStartDate, state.config.cycleEndDate, state.config.selfAssessmentDeadline, state.config.testDeadline, state.config.evaluationDeadline, state.config.calibrationDeadline].some((d) => !d)
-      toast(unset ? 'Saved. Configure all deadlines before moving to the next step.' : blocker ? `Saved. To move on: ${blocker.message}` : 'Saved. Finish this step to move on to the next.')
+      toast(unset ? 'Saved. Configure all deadlines before moving to the next step' : blocker ? `Saved. To move on: ${blocker.message}` : 'Saved. Finish this step to move on to the next')
       return
     }
     const unnamed = !state.config.organization?.trim() || !state.config.businessUnit?.trim()
-    if (unnamed) toast('Dates noted. They are saved once you choose the organization and business unit on the next step.')
+    if (unnamed) toast('Dates noted. They are saved once you choose the organization and business unit on the next step')
     else toast(toPublish ? `Published version ${(state.publication?.version ?? 0) + 1}` : 'Saved')
     // The last step has nowhere further in the setup, so finish at the cohort list.
     if (next) onNavigate(next.key)
@@ -171,7 +171,7 @@ function StepFooter({ section, onNavigate }: { section: AdminSection; onNavigate
         ) : null}
         {section !== 'overview' && (
           <span className="muted" data-save={save} role="status">
-            {!state.config.organization?.trim() || !state.config.businessUnit?.trim() ? 'Not saved yet. Choose the organization and business unit first.' : SAVE_TEXT[save]}
+            {!state.config.organization?.trim() || !state.config.businessUnit?.trim() ? 'Not saved yet. Choose the organization and business unit first' : SAVE_TEXT[save]}
           </span>
         )}
       </div>

@@ -57,7 +57,7 @@ export function EvaluationEditor({ empId }: { empId: string }) {
         <a className="back-link" href="#/team/validations">
           <ArrowLeft size={14} /> All evaluations
         </a>
-        <p className="muted">That person isn't in your team.</p>
+        <p className="muted">That person isn't in your team</p>
       </div>
     )
   }
@@ -111,12 +111,12 @@ export function EvaluationEditor({ empId }: { empId: string }) {
       </header>
 
       {closed ? (
-        <p className="callout callout-warn">Evaluations closed on {fmtDate(snap.evaluation.deadline)}. You can read this one but no longer change it.</p>
+        <p className="callout callout-warn">Evaluations closed on {fmtDate(snap.evaluation.deadline)}. You can read this one but no longer change it</p>
       ) : (
-        locked && <p className="callout callout-warn">Your manager has reviewed this evaluation, so it is locked. You can read it but no longer change it.</p>
+        locked && <p className="callout callout-warn">Your manager has reviewed this evaluation, so it is locked. You can read it but no longer change it</p>
       )}
-      {!closed && !locked && <p className="muted">You can evaluate until {fmtDate(snap.evaluation.deadline)}.</p>}
-      {revising && !locked && <p className="callout callout-warn">You've already evaluated {first}. Submitting again replaces the earlier result.</p>}
+      {!closed && !locked && <p className="muted">You can evaluate until {fmtDate(snap.evaluation.deadline)}</p>}
+      {revising && !locked && <p className="callout callout-warn">You've already evaluated {first}. Submitting again replaces the earlier result</p>}
 
       <nav className="section-tabs" aria-label="Evaluation sections">
         {sections.map((s) => (
@@ -165,7 +165,7 @@ export function EvaluationEditor({ empId }: { empId: string }) {
               ))}
 
               <div className="row-between eval-result">
-                <span className="muted">{s.applicable ? `${outOf(s.yes, s.applicable)} applicable tasks` : 'Answer the tasks to see this section’s result.'}</span>
+                <span className="muted">{s.applicable ? `${outOf(s.yes, s.applicable)} applicable tasks` : 'Answer the tasks to see this section’s result'}</span>
                 <span className="eval-score">
                   <ScoreChip score={s.score} />
                   {nameOf(snap, s.score)}
@@ -187,7 +187,7 @@ export function EvaluationEditor({ empId }: { empId: string }) {
                   placeholder="What have you seen that supports this rating?"
                 />
                 {s.needsComment && !s.commentOk && (
-                  <p className="field-hint">{snap.evidence.always ? 'Your organisation requires a comment on every section.' : `A comment is ${describeEvidence(snap.evidence)}.`}</p>
+                  <p className="field-hint">{snap.evidence.always ? 'Your organisation requires a comment on every section' : `A comment is ${describeEvidence(snap.evidence)}`}</p>
                 )}
               </div>
             </div>

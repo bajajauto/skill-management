@@ -15,27 +15,27 @@ export function Scoring() {
   return (
     <div className="stack">
       <SetupGuide step="Step 5 of 6 · Set calculation rules" title="Define how assessment results are interpreted" icon="scoring">
-        Confirm score bands, question difficulty weights, development-gap triggers and the minimum result needed for progression. Use the simulator to test the rules before publishing.
+        Confirm score bands, question difficulty weights, development-gap triggers and the minimum result needed for progression. Use the simulator to test the rules before publishing
       </SetupGuide>
       <ReviewChoice area="scoring" subject="scoring rules" />
       <Card
         title="Score bands"
-        description="Convert a 0–100% result into a 1–4 proficiency score: named as set on the Framework step. 0 is reserved for “not assessed”."
+        description="Convert a 0–100% result into a 1–4 proficiency score: named as set on the Framework step. 0 is reserved for “not assessed”"
       >
         <div className="bands">
           <BandEditor
             title="Manager evaluation"
-            hint={config.scale.type === 'binary' ? 'Share of applicable tasks marked positive.' : 'Average rating, normalised to 0–100%.'}
+            hint={config.scale.type === 'binary' ? 'Share of applicable tasks marked positive' : 'Average rating, normalised to 0–100%'}
             bands={s.manager}
             onChange={(manager) => set({ manager })}
           />
-          <BandEditor title="Objective test" hint="Weighted test score as a percentage." bands={s.test} onChange={(test) => set({ test })} />
+          <BandEditor title="Objective test" hint="Weighted test score as a percentage" bands={s.test} onChange={(test) => set({ test })} />
         </div>
         <Simulator />
       </Card>
 
-      <Card title="Gap & progression rules" description="Applied to the manager and test scores. Self-rating is reflection only and never counts.">
-        <Field label="A skill is cleared when both scores reach" hint="If either the manager score or the test score is below this, the skill is a development gap.">
+      <Card title="Gap & progression rules" description="Applied to the manager and test scores. Self-rating is reflection only and never counts">
+        <Field label="A skill is cleared when both scores reach" hint="If either the manager score or the test score is below this, the skill is a development gap">
           <Segmented
             label="Target score"
             value={s.progressionMin}
@@ -44,7 +44,7 @@ export function Scoring() {
             options={[1, 2, 3, 4].map((v) => ({ value: v as 1 | 2 | 3 | 4, label: String(v) }))}
           />
         </Field>
-        <Field label="A different target for a level" hint="Optional. Where a proficiency level needs a higher or lower bar than the one above, set it here.">
+        <Field label="A different target for a level" hint="Optional. Where a proficiency level needs a higher or lower bar than the one above, set it here">
           <div className="stack-xs">
             {config.levels.map((l) => (
               <label key={l.id} className="row-between">
@@ -69,7 +69,7 @@ export function Scoring() {
             ))}
           </div>
         </Field>
-        <Field label="When a score is missing" hint="Strict rule: no gap decision fires until both inputs exist, unless you choose otherwise.">
+        <Field label="When a score is missing" hint="Strict rule: no gap decision fires until both inputs exist, unless you choose otherwise">
           <Segmented
             label="Missing input"
             value={s.missingInput}
@@ -82,7 +82,7 @@ export function Scoring() {
         </Field>
       </Card>
 
-      <Card title="Question difficulty weights" description="Points per correct answer when computing the weighted test score.">
+      <Card title="Question difficulty weights" description="Points per correct answer when computing the weighted test score">
         <div className="grid-3">
           {(['easy', 'medium', 'hard'] as Difficulty[]).map((d) => (
             <Field key={d} label={d[0].toUpperCase() + d.slice(1)} htmlFor={`w-${d}`}>
@@ -124,7 +124,7 @@ function BandEditor({ title, hint, bands, onChange }: { title: string; hint: str
         <span style={{ flexGrow: Math.max(0, bands.s3Max - bands.s2Max) }} data-score="3" />
         <span style={{ flexGrow: Math.max(0, 100 - bands.s3Max) }} data-score="4" />
       </div>
-      <p className="band-instruction">Set the highest percentage for Scores 1, 2 and 3. The next range updates automatically.</p>
+      <p className="band-instruction">Set the highest percentage for Scores 1, 2 and 3. The next range updates automatically</p>
       <div className="band-rows">
         {rows.map((r) => (
           <div key={r.score} className="band-row">
@@ -139,7 +139,7 @@ function BandEditor({ title, hint, bands, onChange }: { title: string; hint: str
           <span className="auto-value">Calculated automatically</span>
         </div>
       </div>
-      {invalid && <p className="field-error">Each band must end above the previous one and below 100%.</p>}
+      {invalid && <p className="field-error">Each band must end above the previous one and below 100%</p>}
     </div>
   )
 }

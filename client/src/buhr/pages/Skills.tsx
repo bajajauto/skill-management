@@ -14,7 +14,7 @@ const avg = (xs: (number | null)[]) => {
 
 export function BuSkills({ data }: { data: PublishedBu }) {
   const { filtered } = useBu()
-  if (!filtered.length) return <p className="muted">No one matches these filters.</p>
+  if (!filtered.length) return <p className="muted">No one matches these filters</p>
 
   const rows = data.skills
     .map((s) => {
@@ -38,7 +38,7 @@ export function BuSkills({ data }: { data: PublishedBu }) {
 
   return (
     <div className="stack">
-      <Card title="Skill gaps across the unit" description="Ranked by the share of people with a result who are below target. Awaiting results aren't counted as gaps.">
+      <Card title="Skill gaps across the unit" description="Ranked by the share of people with a result who are below target. Awaiting results aren't counted as gaps">
         <ul className="skill-split">
           {rows.map(({ s, counts, decided, mgr, test }) => (
             <li key={s.id} className="skill-split-row">
@@ -68,7 +68,7 @@ export function BuSkills({ data }: { data: PublishedBu }) {
         </div>
       </Card>
 
-      <Card title="Gap rate by function" description="How many people in each function are below target in each skill, out of those with a result. Darker means a bigger gap.">
+      <Card title="Gap rate by function" description="How many people in each function are below target in each skill, out of those with a result. Darker means a bigger gap">
         <div className="heat-wrap">
           <table className="heat heat-pct">
             <thead>

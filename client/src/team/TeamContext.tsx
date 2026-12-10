@@ -21,7 +21,7 @@ export function TeamProvider({ children }: { children: ReactNode }) {
       setError(null)
       setMembers((await teamApi.list()).members)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not load your team.')
+      setError(e instanceof Error ? e.message : 'Could not load your team')
     }
   }, [])
 

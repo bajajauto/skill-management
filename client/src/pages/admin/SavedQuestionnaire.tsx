@@ -48,7 +48,7 @@ export function SavedQuestionnaire({ open, onClose }: { open: boolean; onClose: 
         }
       }
       if (!items.length) {
-        toast('No questions could be read from that version.', 'error')
+        toast('No questions could be read from that version', 'error')
         return
       }
       if (mode === 'replace' && questions.length) dispatch({ type: 'questions/delete', ids: questions.map((q) => q.id) })
@@ -57,7 +57,7 @@ export function SavedQuestionnaire({ open, onClose }: { open: boolean; onClose: 
       toast(`Loaded ${items.length} question${items.length === 1 ? '' : 's'} from ${uploadTitle(upload)}${unmapped ? ` · ${unmapped} still to map to a skill and level` : ''}`)
       onClose()
     } catch (e) {
-      toast(e instanceof Error ? e.message : "Couldn't load that version. Try again.", 'error')
+      toast(e instanceof Error ? e.message : "Couldn't load that version. Try again", 'error')
     } finally {
       setBusy(false)
     }
@@ -91,7 +91,7 @@ export function SavedQuestionnaire({ open, onClose }: { open: boolean; onClose: 
       {list === null ? (
         <p className="muted">Loading…</p>
       ) : list.length === 0 ? (
-        <p className="muted">Nothing saved yet. Upload a questionnaire in Data Uploads first.</p>
+        <p className="muted">Nothing saved yet. Upload a questionnaire in Data Uploads first</p>
       ) : (
         <div className="table-wrap">
           <table className="table">

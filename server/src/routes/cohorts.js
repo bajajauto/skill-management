@@ -8,13 +8,13 @@ const fail = (status, message) => Object.assign(new Error(message), { status, ex
 
 // Demo identity: only TD admins manage cohorts. Real authorisation must replace this.
 cohortsRouter.use((req, _res, next) => {
-  if (req.get('x-user-id') !== 'u4') return next(fail(403, 'Only TD admins can manage cohorts.'))
+  if (req.get('x-user-id') !== 'u4') return next(fail(403, 'Only TD admins can manage cohorts'))
   next()
 })
 
 const load = async (id) => {
   const c = await loadCohort(id)
-  if (!c) throw fail(404, 'Cohort not found.')
+  if (!c) throw fail(404, 'Cohort not found')
   return c
 }
 
