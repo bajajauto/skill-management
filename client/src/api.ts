@@ -118,6 +118,8 @@ export interface SavedUpload {
   /** A name the person gave this version; null shows it by its number. */
   name: string | null
   favourite: boolean
+  /** The version the employee directory was last replaced from. */
+  current?: boolean
   kind: string
   fileName: string
   uploadedBy: string
@@ -175,6 +177,10 @@ export interface EmployeeRecord {
   ticketId: string
   name: string
   email?: string
+  hireDate?: string
+  company?: string
+  sector?: string
+  function?: string
   businessUnit?: string
   department?: string
   level?: string
@@ -185,9 +191,15 @@ export interface EmployeeRecord {
   buhrTicketId?: string
   buhrName?: string
   buhrEmail?: string
-  buHeadTicketId?: string
   buHeadName?: string
-  buHeadEmail?: string
+}
+
+export interface ImportResult {
+  created: number
+  updated: number
+  removed: number
+  errors: string[]
+  warnings: string[]
 }
 
 export const orgApi = {
@@ -200,7 +212,31 @@ export const orgApi = {
   employees: (teamId?: number) => json<{ employees: OrgEmployee[] }>(request(`/org/employees${teamId ? `?teamId=${teamId}` : ''}`)).then((r) => r.employees),
   /** An empty name takes the job profile away. */
   setJobProfile: (ticketId: string, jobProfile: string) => json<{ ticketId: string }>(request(`/org/employees/${encodeURIComponent(ticketId)}`, send('PUT', { jobProfile }))),
-  importEmployees: (rows: EmployeeRecord[]) => json<{ created: number; updated: number; errors: string[]; warnings: string[] }>(request('/org/employees/import', send('POST', { rows }))),
+  /** Adds one employee, or changes them if the ticket ID is already there. */
+  saveEmployee: (ticketId: string, fields: Omit<EmployeeRecord, 'ticketId'>) => json<{ ticketId: string; created: boolean }>(request(`/org/employees/${encodeURIComponent(ticketId)}`, send('PUT', fields))),
+  /** Adds to the directory, updating anyone already there. With `replace`, whoever is not in the rows (or in `keep`) is removed. */
+  importEmployees: async (rows: EmployeeRecord[], opts: { replace?: boolean; keep?: string[]; sourceId?: number; onProgress?: (done: number, total: number) => void } = {}) => {
+    const { onProgress, ...body } = opts
+    const { jobId } = await json<{ jobId: string; total: number }>(request('/org/employees/import', send('POST', { rows, ...body })))
+    // The import runs on the server; ask how far it has got until it finishes.
+    let misses = 0
+    for (;;) {
+      await new Promise((r) => setTimeout(r, 600))
+      let s: { state: 'running' | 'done' | 'failed'; done: number; total: number; result?: ImportResult; error?: string } | null = null
+      try {
+        s = await json(request(`/org/employees/import/${jobId}`))
+        misses = 0
+      } catch (e) {
+        // A dropped poll is tried again; the server forgetting the job is not.
+        if (e instanceof Error && /no longer on record/.test(e.message)) throw e
+        if (++misses > 20) throw new Error('Lost touch with the server while the import was running. Check the employee list to see what was saved')
+      }
+      if (!s) continue
+      onProgress?.(s.done, s.total)
+      if (s.state === 'failed') throw new Error(s.error ?? 'The import failed')
+      if (s.state === 'done' && s.result) return s.result
+    }
+  },
 }
 
 export const api = {
