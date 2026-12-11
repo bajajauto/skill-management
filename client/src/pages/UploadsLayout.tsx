@@ -17,10 +17,9 @@ const STEP: Record<(typeof UPLOAD_STEPS)[number], { icon: AppIconName; label?: s
 }
 
 /** What a step holds right now. These are never "done": versions are added and removed all the time. */
-type Status = { text: string; flag?: string }
+type Status = { text: string; flag?: string; done?: boolean }
 
 const plural = (n: number, one: string, many: string) => `${n.toLocaleString()} ${n === 1 ? one : many}`
-const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
 
 /** Data uploads: the steps down the left, each with what it currently holds, and the chosen step's screen on the right. */
 export function UploadsLayout({ step }: { step: string }) {
@@ -35,13 +34,13 @@ export function UploadsLayout({ step }: { step: string }) {
           if (id === 'teams') {
             const [teams, people] = await Promise.all([orgApi.teams(), orgApi.employees()])
             const open = people.filter((p) => p.teamId && p.tag !== 'assigned').length
-            out[id] = { text: teams.length ? plural(teams.length, 'team', 'teams') : 'No teams yet', flag: open ? `${open.toLocaleString()} to assign` : undefined }
+            out[id] = { text: teams.length ? plural(teams.length, 'team', 'teams') : 'No teams yet', done: teams.length > 0, flag: open ? `${open.toLocaleString()} to assign` : undefined }
             return
           }
           const versions = await uploadApi.list(id)
           const latest = versions[0]
           const k = kindOf(id)!
-          out[id] = { text: latest ? `${plural(latest.records, k.noun[0], k.noun[1])} · updated ${day(latest.uploadedAt)}` : 'Nothing uploaded yet' }
+          out[id] = { text: latest ? `${plural(latest.records, k.noun[0], k.noun[1])}` : 'Nothing uploaded yet', done: !!latest }
         } catch {
           out[id] = { text: '' }
         }
@@ -74,7 +73,7 @@ export function UploadsLayout({ step }: { step: string }) {
                     <span className="upl-step-text">
                       <span className="upl-kicker">Step {i + 1}</span>
                       <strong>{STEP[id].label ?? kindOf(id)!.label}</strong>
-                      <span className="upl-status">
+                      <span className={`upl-status${s?.text ? (s.done ? ' done' : ' none') : ''}`}>
                         {s?.text ?? ' '}
                         {s?.flag && <span className="upl-flag">{s.flag}</span>}
                       </span>

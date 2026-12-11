@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Eye, Pencil, Search, Star, Trash2 } from 'lucide-react'
+import { Eye, Pencil, RefreshCw, Search, Star, Trash2 } from 'lucide-react'
 import { uploadApi, uploadTitle, type SavedUpload } from '../api'
 import { readQuestionSheet, type Row } from '../lib/importers'
 import type { kindOf } from '../lib/masterUpload'
@@ -181,13 +181,28 @@ function VersionViewer({ upload, kind, onClose }: { upload: SavedUpload; kind: K
 }
 
 /** The saved versions of one kind of upload: search them, mark favourites, open one, rename or delete it. */
-export function SavedUploads({ kind, uploads, onChange }: { kind: Kind; uploads: SavedUpload[]; onChange: (uploads: SavedUpload[]) => void }) {
+export function SavedUploads({
+  kind,
+  uploads,
+  onChange,
+  onUse,
+  busy,
+}: {
+  kind: Kind
+  uploads: SavedUpload[]
+  onChange: (uploads: SavedUpload[]) => void
+  /** Makes a version the whole employee directory. Only the employee directory has this. */
+  onUse?: (u: SavedUpload) => void
+  busy?: boolean
+}) {
   const toast = useToast()
   const [find, setFind] = useState('')
   const [favouritesOnly, setFavouritesOnly] = useState(false)
   const [viewing, setViewing] = useState<SavedUpload | null>(null)
   const [deleting, setDeleting] = useState<SavedUpload | null>(null)
 
+  // The employee directory has an extra button, so its rows are tighter: the file and date sit under the version and count.
+  const compact = !!onUse
   const needle = find.trim().toLowerCase()
   const shown = uploads.filter((u) => (!favouritesOnly || u.favourite) && (!needle || [u.name ?? '', `v${u.version}`, u.fileName].some((v) => v.toLowerCase().includes(needle))))
   const change = (id: number, patch: Partial<SavedUpload>) => onChange(uploads.map((u) => (u.id === id ? { ...u, ...patch } : u)))
@@ -214,7 +229,7 @@ export function SavedUploads({ kind, uploads, onChange }: { kind: Kind; uploads:
   }
 
   return (
-    <Card title="Saved uploads" description="Every upload is kept as its own version. Pick the one to use for a cohort in Skill Framework Setup">
+    <Card title="Saved uploads" description={onUse ? 'Every file that replaced the directory is kept as a version. Use one as the directory to bring it back' : 'Every upload is kept as its own version. Pick the one to use for a cohort in Skill Framework Setup'}>
       <div className="viewer-bar">
         <label className="saved-search">
           <Search size={16} aria-hidden />
@@ -233,10 +248,10 @@ export function SavedUploads({ kind, uploads, onChange }: { kind: Kind; uploads:
               <tr>
                 <th className="col-check" />
                 <th>Version</th>
-                <th>File</th>
-                <th>Sheets</th>
+                {!compact && <th>File</th>}
+                {!compact && <th>Sheets</th>}
                 <th>{kind.noun[1][0].toUpperCase() + kind.noun[1].slice(1)}</th>
-                <th>Saved</th>
+                {!compact && <th>Saved</th>}
                 <th />
               </tr>
             </thead>
@@ -250,13 +265,27 @@ export function SavedUploads({ kind, uploads, onChange }: { kind: Kind; uploads:
                   </td>
                   <td>
                     <RenameVersion upload={u} onRenamed={(name) => change(u.id, { name })} />
+                    {compact && <div className="muted saved-sub">{u.fileName}</div>}
+                    {u.current && <Badge tone="good">Current directory</Badge>}
                   </td>
-                  <td className="cell-text">{u.fileName}</td>
-                  <td>{u.sheets}</td>
-                  <td>{u.records}</td>
-                  <td>{new Date(u.uploadedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</td>
+                  {!compact && <td className="cell-text saved-file">{u.fileName}</td>}
+                  {!compact && <td>{u.sheets}</td>}
+                  <td style={{ whiteSpace: 'nowrap' }} title={new Date(u.uploadedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}>
+                    {u.records}
+                    {compact && <div className="muted saved-sub">{new Date(u.uploadedAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}</div>}
+                  </td>
+                  {!compact && (
+                    <td style={{ whiteSpace: 'nowrap' }} title={new Date(u.uploadedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}>
+                      {new Date(u.uploadedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+                    </td>
+                  )}
                   <td>
                     <span className="saved-actions">
+                      {onUse && (
+                        <Button size="sm" disabled={busy || u.current} title={u.current ? 'The directory was last replaced from this version' : 'Replace the whole directory with this version'} onClick={() => onUse(u)}>
+                          <RefreshCw size={14} /> Use as directory
+                        </Button>
+                      )}
                       <Button size="sm" onClick={() => setViewing(u)}>
                         <Eye size={14} /> Open
                       </Button>
