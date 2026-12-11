@@ -35,7 +35,8 @@ orgRouter.get('/employees', async (req, res) => res.json({ employees: await org.
 orgRouter.get('/employees/export', async (_req, res) => {
   res.attachment('employees.csv').type('text/csv; charset=utf-8').send(`﻿${await org.exportEmployees()}`)
 })
-orgRouter.post('/employees/import', async (req, res) => res.json(await org.importEmployees(req.body?.rows)))
+orgRouter.post('/employees/import', async (req, res) => res.status(202).json(org.startImport(req.body?.rows, { replace: req.body?.replace === true, keep: req.body?.keep, sourceId: Number.isInteger(req.body?.sourceId) ? req.body.sourceId : undefined })))
+orgRouter.get('/employees/import/:jobId', async (req, res) => res.json(org.importStatus(req.params.jobId)))
 orgRouter.put('/employees/:ticketId', async (req, res) => {
   const { name, level, businessUnit, location, jobProfile, managerTicketId } = req.body ?? {}
   const details = Object.fromEntries(org.DETAIL_FIELDS.filter((k) => req.body?.[k] !== undefined).map((k) => [k, req.body[k]]))

@@ -22,15 +22,16 @@ const present = async (id) => (await query('SELECT 1 FROM upload_batches b WHERE
 export async function listUploads(kind) {
   // Numbered before deleted ones are left out, so a version keeps its number.
   const rows = await query(
-    `SELECT v.*, l.label, f.batch_id IS NOT NULL AS favourite
+    `SELECT v.*, l.label, f.batch_id IS NOT NULL AS favourite, d.batch_id IS NOT NULL AS is_current
      FROM (SELECT id, kind, file_name, uploaded_by, uploaded_at, sheet_count, record_count, ROW_NUMBER() OVER (ORDER BY id) AS version FROM upload_batches WHERE kind = ?) v
      LEFT JOIN upload_labels l ON l.batch_id = v.id
      LEFT JOIN upload_favourites f ON f.batch_id = v.id
+     LEFT JOIN org_directory_source d ON d.batch_id = v.id AND v.kind = 'employees'
      WHERE NOT EXISTS (SELECT 1 FROM upload_removed r WHERE r.batch_id = v.id)
      ORDER BY v.id DESC LIMIT 500`,
     [kind],
   )
-  return rows.map((r) => ({ id: r.id, version: Number(r.version), name: r.label ?? null, favourite: Boolean(r.favourite), kind: r.kind, fileName: r.file_name, uploadedBy: r.uploaded_by, uploadedAt: fromDt(r.uploaded_at), sheets: r.sheet_count, records: r.record_count }))
+  return rows.map((r) => ({ id: r.id, version: Number(r.version), name: r.label ?? null, favourite: Boolean(r.favourite), current: Boolean(r.is_current), kind: r.kind, fileName: r.file_name, uploadedBy: r.uploaded_by, uploadedAt: fromDt(r.uploaded_at), sheets: r.sheet_count, records: r.record_count }))
 }
 
 /** Marks or unmarks a version as a favourite. Returns false when there is no such upload. */

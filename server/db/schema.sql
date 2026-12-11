@@ -365,6 +365,14 @@ CREATE TABLE IF NOT EXISTS org_job_profile_clusters (
   CONSTRAINT fk_org_jpc_cluster FOREIGN KEY (cluster_id) REFERENCES org_skill_clusters (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+-- Which saved upload the employee directory was last replaced from, so it can be marked as the current one.
+CREATE TABLE IF NOT EXISTS org_directory_source (
+  id          TINYINT UNSIGNED NOT NULL,
+  batch_id    BIGINT UNSIGNED NULL,
+  applied_at  DATETIME(3) NOT NULL,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB;
+
 -- The employee table. Whether a job profile is assigned, and who the skip manager is, are worked out when read.
 CREATE TABLE IF NOT EXISTS org_employees (
   ticket_id          VARCHAR(40)  NOT NULL,
@@ -377,6 +385,10 @@ CREATE TABLE IF NOT EXISTS org_employees (
   manager_ticket_id  VARCHAR(40)  NULL,
   email              VARCHAR(190) NOT NULL DEFAULT '',
   department         VARCHAR(160) NOT NULL DEFAULT '',
+  hire_date          VARCHAR(20)  NOT NULL DEFAULT '',
+  company            VARCHAR(160) NOT NULL DEFAULT '',
+  sector             VARCHAR(160) NOT NULL DEFAULT '',
+  function_name      VARCHAR(200) NOT NULL DEFAULT '',
   manager_name       VARCHAR(160) NOT NULL DEFAULT '',
   manager_email      VARCHAR(190) NOT NULL DEFAULT '',
   buhr_ticket_id     VARCHAR(40) NOT NULL DEFAULT '',

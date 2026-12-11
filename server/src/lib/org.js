@@ -48,11 +48,15 @@ const LISTS = {
 }
 
 /** The id for a name in one of the lists, adding it if it isn't there yet (names match regardless of case). */
-async function idFor(conn, list, value) {
+async function idFor(conn, list, value, cache) {
   const { table, what, max } = LISTS[list]
   const name = clean(value, what, max)
+  const key = `${list}:${name.toLowerCase()}`
+  if (cache?.has(key)) return cache.get(key)
   await conn.query(`INSERT IGNORE INTO ${table} (name) VALUES (?)`, [name])
-  return (await one(conn, `SELECT id FROM ${table} WHERE name = ?`, [name])).id
+  const id = (await one(conn, `SELECT id FROM ${table} WHERE name = ?`, [name])).id
+  cache?.set(key, id)
+  return id
 }
 
 export async function picklists() {
@@ -309,7 +313,7 @@ export async function listEmployees({ ticketId, teamId } = {}) {
   if (ticketId) (where.push('e.ticket_id = ?'), params.push(ticketId))
   if (teamId) (where.push('e.team_id = ?'), params.push(teamId))
   const people = await query(
-    `SELECT e.ticket_id, e.name, e.level, e.team_id, e.job_profile_id, e.manager_ticket_id, e.email, e.department, e.manager_name AS given_manager_name, e.manager_email AS given_manager_email, e.buhr_ticket_id, e.buhr_name, e.buhr_email, e.bu_head_ticket_id, e.bu_head_name, e.bu_head_email,
+    `SELECT e.ticket_id, e.name, e.level, e.team_id, e.job_profile_id, e.manager_ticket_id, e.email, e.department, e.hire_date, e.company, e.sector, e.function_name, e.manager_name AS given_manager_name, e.manager_email AS given_manager_email, e.buhr_ticket_id, e.buhr_name, e.buhr_email, e.bu_head_ticket_id, e.bu_head_name, e.bu_head_email,
             p.name AS job_profile, b.name AS business_unit, l.name AS location,
             m.name AS manager_name, m.manager_ticket_id AS skip_ticket_id, s.name AS skip_name
      FROM org_employees e
@@ -342,6 +346,10 @@ export async function listEmployees({ ticketId, teamId } = {}) {
       manager: r.manager_name || r.given_manager_name || null,
       email: r.email,
       department: r.department,
+      hireDate: r.hire_date,
+      company: r.company,
+      sector: r.sector,
+      function: r.function_name,
       managerEmail: r.given_manager_email || null,
       buhrTicketId: r.buhr_ticket_id,
       buhrName: r.buhr_name,
@@ -361,36 +369,39 @@ export async function listEmployees({ ticketId, teamId } = {}) {
  * `conn` is a transaction.
  */
 // Contact and reporting details kept as given in the employee directory.
-const DETAILS = {"email":["email",190],"department":["department",160],"managerName":["manager_name",160],"managerEmail":["manager_email",190],"buhrTicketId":["buhr_ticket_id",40],"buhrName":["buhr_name",160],"buhrEmail":["buhr_email",190],"buHeadTicketId":["bu_head_ticket_id",40],"buHeadName":["bu_head_name",160],"buHeadEmail":["bu_head_email",190]}
+const DETAILS = {"email":["email",190],"department":["department",160],"hireDate":["hire_date",20],"company":["company",160],"sector":["sector",160],"function":["function_name",200],"managerName":["manager_name",160],"managerEmail":["manager_email",190],"buhrTicketId":["buhr_ticket_id",40],"buhrName":["buhr_name",160],"buhrEmail":["buhr_email",190],"buHeadTicketId":["bu_head_ticket_id",40],"buHeadName":["bu_head_name",160],"buHeadEmail":["bu_head_email",190]}
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export const DETAIL_FIELDS = Object.keys(DETAILS)
 
-async function writeEmployee(conn, ticket, { name, level, businessUnit, location, jobProfile, managerTicketId, ...details }) {
+async function writeEmployee(conn, ticket, { name, level, businessUnit, location, jobProfile, managerTicketId, ...details }, cache) {
   const ticketId = clean(ticket, 'Ticket ID', 40)
   const before = await one(conn, 'SELECT * FROM org_employees WHERE ticket_id = ?', [ticketId])
-  if (!before) {
-    await conn.query('INSERT INTO org_employees (ticket_id, name, updated_at) VALUES (?, ?, ?)', [ticketId, clean(name, 'Name'), now()])
-  } else if (name !== undefined) {
-    await conn.query('UPDATE org_employees SET name = ?, updated_at = ? WHERE ticket_id = ?', [clean(name, 'Name'), now(), ticketId])
-  }
+  if (!before) await conn.query('INSERT INTO org_employees (ticket_id, name, updated_at) VALUES (?, ?, ?)', [ticketId, clean(name, 'Name'), now()])
+
+  // Everything plain goes in one UPDATE.
+  const set = {}
+  if (before && name !== undefined) set.name = clean(name, 'Name')
   for (const [key, [column, max]] of Object.entries(DETAILS)) {
     if (details[key] === undefined) continue
     const value = String(details[key] ?? '').trim().slice(0, max)
     if (value && key.toLowerCase().endsWith('email') && !EMAIL.test(value)) throw fail(400, `${value} is not a valid email address`)
-    await conn.query(`UPDATE org_employees SET ${column} = ?, updated_at = ? WHERE ticket_id = ?`, [value, now(), ticketId])
+    set[column] = value
   }
-  if (level !== undefined) await conn.query('UPDATE org_employees SET level = ?, updated_at = ? WHERE ticket_id = ?', [String(level ?? '').trim().slice(0, 60), now(), ticketId])
+  if (level !== undefined) set.level = String(level ?? '').trim().slice(0, 60)
   if (managerTicketId !== undefined) {
     const manager = String(managerTicketId ?? '').trim() || null
     if (manager && manager.toLowerCase() === ticketId.toLowerCase()) throw fail(400, 'A person cannot be their own manager')
-    await conn.query('UPDATE org_employees SET manager_ticket_id = ?, updated_at = ? WHERE ticket_id = ?', [manager, now(), ticketId])
+    set.manager_ticket_id = manager
   }
-
   let unitId = before?.business_unit_id ?? null
   let locationId = before?.location_id ?? null
-  if (businessUnit !== undefined) unitId = businessUnit ? await idFor(conn, 'businessUnits', businessUnit) : null
-  if (location !== undefined) locationId = location ? await idFor(conn, 'locations', location) : null
-  await conn.query('UPDATE org_employees SET business_unit_id = ?, location_id = ? WHERE ticket_id = ?', [unitId, locationId, ticketId])
+  if (businessUnit !== undefined) unitId = businessUnit ? await idFor(conn, 'businessUnits', businessUnit, cache) : null
+  if (location !== undefined) locationId = location ? await idFor(conn, 'locations', location, cache) : null
+  set.business_unit_id = unitId
+  set.location_id = locationId
+  set.updated_at = now()
+  await conn.query(`UPDATE org_employees SET ${Object.keys(set).map((c) => `${c} = ?`).join(', ')} WHERE ticket_id = ?`, [...Object.values(set), ticketId])
+
   const team = await teamFor(conn, unitId, locationId)
   const was = before?.team_id ?? null
   if (team !== was) await moveToTeam(conn, ticketId, was, await teamName(conn, was), team)
@@ -421,39 +432,56 @@ export async function deleteEmployee(ticketId) {
  * joins as soon as a team is set up to cover them. A blank cell leaves that detail as it is. Each row stands alone: a bad
  * one is reported and the rest still go in. A job profile the team doesn't offer is reported and left unassigned.
  */
-export async function importEmployees(list) {
+export async function importEmployees(list, { replace = false, keep = [], sourceId, onProgress } = {}) {
   if (!Array.isArray(list) || !list.length) throw fail(400, 'There are no rows to import')
   if (list.length > 50000) throw fail(400, 'Import at most 50,000 rows at a time')
-  const out = { created: 0, updated: 0, errors: [], warnings: [] }
+  const out = { created: 0, updated: 0, removed: 0, errors: [], warnings: [] }
   const managers = new Map()
   const uncovered = new Map()
-  for (const [i, raw] of list.entries()) {
-    const row = i + 1
-    const text = (key) => String(raw?.[key] ?? '').trim()
-    try {
-      const done = await tx(async (conn) => {
-        const fields = {}
-        for (const key of ['name', 'level', 'businessUnit', 'location', 'managerTicketId', ...DETAIL_FIELDS]) if (text(key)) fields[key] = text(key)
-        const saved = await writeEmployee(conn, text('ticketId'), fields)
-        const placed = await one(conn, 'SELECT e.team_id, b.name AS unit, l.name AS location FROM org_employees e LEFT JOIN org_business_units b ON b.id = e.business_unit_id LEFT JOIN org_locations l ON l.id = e.location_id WHERE e.ticket_id = ?', [saved.ticketId])
-        if (!placed.team_id) {
-          const where = placed.unit && placed.location ? `${placed.unit} at ${placed.location}` : 'people missing a business unit or location'
-          uncovered.set(where, (uncovered.get(where) ?? 0) + 1)
+  const names = new Map()
+  // Rows go in 100 at a time in one transaction (committing each separately is slow); a bad row is rolled back alone.
+  for (let start = 0; start < list.length; start += 100) {
+    await tx(async (conn) => {
+      for (let i = start; i < Math.min(start + 100, list.length); i++) {
+        const raw = list[i]
+        const row = i + 1
+        const text = (key) => String(raw?.[key] ?? '').trim()
+        await conn.query('SAVEPOINT import_row')
+        try {
+          const fields = {}
+          for (const key of ['name', 'level', 'businessUnit', 'location', 'managerTicketId', ...DETAIL_FIELDS]) if (text(key)) fields[key] = text(key)
+          const saved = await writeEmployee(conn, text('ticketId'), fields, names)
+          const placed = await one(conn, 'SELECT e.team_id, b.name AS unit, l.name AS location FROM org_employees e LEFT JOIN org_business_units b ON b.id = e.business_unit_id LEFT JOIN org_locations l ON l.id = e.location_id WHERE e.ticket_id = ?', [saved.ticketId])
+          if (!placed.team_id) {
+            const where = placed.unit && placed.location ? `${placed.unit} at ${placed.location}` : 'people missing a business unit or location'
+            uncovered.set(where, (uncovered.get(where) ?? 0) + 1)
+          }
+          if (text('jobProfile')) {
+            const person = await one(conn, 'SELECT team_id FROM org_employees WHERE ticket_id = ?', [saved.ticketId])
+            const profile = await one(conn, 'SELECT id FROM org_job_profiles WHERE name = ?', [text('jobProfile')])
+            if (profile && (await teamHas(conn, person.team_id, profile.id))) await writeEmployee(conn, saved.ticketId, { jobProfile: text('jobProfile') })
+            else out.warnings.push(`Row ${row}: "${text('jobProfile')}" is not a job profile of this team, so none was assigned from this row`)
+          }
+          saved.created ? out.created++ : out.updated++
+          onProgress?.(i + 1)
+          if (text('managerTicketId')) managers.set(text('managerTicketId').toLowerCase(), text('managerTicketId'))
+        } catch (e) {
+          if (!e.expose) throw e
+          await conn.query('ROLLBACK TO SAVEPOINT import_row')
+          names.clear() // ids the failed row created are gone
+          out.errors.push(`${text('ticketId') || `row ${row}`}: ${e.message}`)
         }
-        if (text('jobProfile')) {
-          const person = await one(conn, 'SELECT team_id FROM org_employees WHERE ticket_id = ?', [saved.ticketId])
-          const profile = await one(conn, 'SELECT id FROM org_job_profiles WHERE name = ?', [text('jobProfile')])
-          if (profile && (await teamHas(conn, person.team_id, profile.id))) await writeEmployee(conn, saved.ticketId, { jobProfile: text('jobProfile') })
-          else out.warnings.push(`Row ${row}: "${text('jobProfile')}" is not a job profile of this team, so none was assigned from this row`)
-        }
-        return saved
-      })
-      done.created ? out.created++ : out.updated++
-      if (text('managerTicketId')) managers.set(text('managerTicketId').toLowerCase(), text('managerTicketId'))
-    } catch (e) {
-      if (!e.expose) throw e
-      out.errors.push(`Row ${row}: ${e.message}`)
-    }
+      }
+    })
+  }
+  // Replacing the directory removes whoever is not in the file. Anyone whose row was refused or held back stays, so a typo never removes a person.
+  if (replace) {
+    const stay = new Set([...list.map((r) => String(r?.ticketId ?? '').trim().toLowerCase()), ...(Array.isArray(keep) ? keep : []).map((k) => String(k).trim().toLowerCase())])
+    const gone = (await query('SELECT ticket_id FROM org_employees')).map((r) => r.ticket_id).filter((id) => !stay.has(id.toLowerCase()))
+    for (let i = 0; i < gone.length; i += 500) await query('DELETE FROM org_employees WHERE ticket_id IN (?)', [gone.slice(i, i + 500)])
+    out.removed = gone.length
+    // Remember which saved upload the directory now comes from.
+    if (Number.isInteger(sourceId)) await query('INSERT INTO org_directory_source (id, batch_id, applied_at) VALUES (1, ?, ?) ON DUPLICATE KEY UPDATE batch_id = VALUES(batch_id), applied_at = VALUES(applied_at)', [sourceId, now()])
   }
   for (const [where, n] of uncovered) out.warnings.push(`No team covers ${where}: ${n} ${n === 1 ? 'person has' : 'people have'} no team yet`)
   if (managers.size) {
@@ -461,6 +489,32 @@ export async function importEmployees(list) {
     for (const [key, id] of managers) if (!known.has(key)) out.warnings.push(`Manager ${id} is not in the employee table, so their reports have no manager name or skip manager`)
   }
   return out
+}
+
+/**
+ * Imports run in the background: starting one returns at once with an id, and the screen asks how far it has got. A big file
+ * therefore never holds a request open, and a page refreshed mid-import doesn't stop it.
+ */
+const jobs = new Map()
+export function startImport(list, opts = {}) {
+  if (!Array.isArray(list) || !list.length) throw fail(400, 'There are no rows to import')
+  if (list.length > 50000) throw fail(400, 'Import at most 50,000 rows at a time')
+  for (const [id, j] of jobs) if (Date.now() - j.at > 3600_000 && j.state !== 'running') jobs.delete(id)
+  if ([...jobs.values()].some((j) => j.state === 'running')) throw fail(409, 'Another employee import is still running. Wait for it to finish')
+  const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
+  const job = { state: 'running', done: 0, total: list.length, at: Date.now() }
+  jobs.set(id, job)
+  importEmployees(list, { ...opts, onProgress: (n) => (job.done = n) })
+    .then((result) => Object.assign(job, { state: 'done', done: job.total, result, at: Date.now() }))
+    .catch((e) => Object.assign(job, { state: 'failed', error: e?.expose ? e.message : 'The import failed. Nothing from the failed batch was saved', at: Date.now() }))
+  return { jobId: id, total: job.total }
+}
+
+export function importStatus(id) {
+  const job = jobs.get(id)
+  if (!job) throw fail(404, 'That import is no longer on record. Check the employee list to see what was saved')
+  const { state, done, total, result, error } = job
+  return { state, done, total, ...(result ? { result } : {}), ...(error ? { error } : {}) }
 }
 
 /** Excel export: the employee table as CSV, which Excel opens directly. */
@@ -473,9 +527,9 @@ export async function exportEmployees() {
     if (/^[=+\-@]/.test(s)) s = `'${s}`
     return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
   }
-  const head = ['Ticket ID', 'Name', 'Email', 'Business Unit', 'Department', 'Level', 'Location', 'Manager Ticket ID', 'Manager Name', 'Manager Email', 'BUHR Ticket ID', 'BUHR Name', 'BUHR Email', 'BU Head Ticket ID', 'BU Head Name', 'BU Head Email', 'Job Profile', 'Tag', 'Skip Manager Ticket ID', 'Skip Manager', 'Skill Clusters']
+  const head = ['Employee Ticket ID', 'Employee Name', 'Hire Date', 'Position Level', 'Company', 'Sector', 'Business Unit', 'Function', 'Department', 'Base Location', 'Employee Email ID', 'Manager Ticket ID', 'Manager Name', 'Manager Email ID', 'BU-Head Name', 'BUHR Ticket ID', 'BU-HR Mapped Name', 'BUHR Email ID', 'Job Profile', 'Tag', 'Skip Manager Ticket ID', 'Skip Manager', 'Skill Clusters']
   const body = people.map((p) => [
-    p.ticketId, p.name, p.email, p.businessUnit, p.department, p.level, p.location, p.managerTicketId, p.manager, p.managerEmail, p.buhrTicketId, p.buhrName, p.buhrEmail, p.buHeadTicketId, p.buHeadName, p.buHeadEmail, p.jobProfile, p.tag, p.skipManagerTicketId, p.skipManager,
+    p.ticketId, p.name, p.hireDate, p.level, p.company, p.sector, p.businessUnit, p.function, p.department, p.location, p.email, p.managerTicketId, p.manager, p.managerEmail, p.buHeadName, p.buhrTicketId, p.buhrName, p.buhrEmail, p.jobProfile, p.tag, p.skipManagerTicketId, p.skipManager,
     clusters.filter((c) => c.ticket_id === p.ticketId).map((c) => `${c.name} (${PROFICIENCY[c.proficiency - 1]})`).join('; '),
   ])
   return [head, ...body].map((r) => r.map(cell).join(',')).join('\r\n')

@@ -63,7 +63,7 @@ export async function ensureSchema() {
   const file = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'db', 'schema.sql')
   const sql = (await readFile(file, 'utf8')).split('\n').filter((l) => !l.trim().startsWith('--')).join('\n')
   for (const statement of sql.split(';').map((s) => s.trim()).filter(Boolean)) await getPool().query(statement)
-  await addMissingColumns('org_employees', {"email":"VARCHAR(190) NOT NULL DEFAULT ''","department":"VARCHAR(160) NOT NULL DEFAULT ''","manager_name":"VARCHAR(160) NOT NULL DEFAULT ''","manager_email":"VARCHAR(190) NOT NULL DEFAULT ''","buhr_ticket_id":"VARCHAR(40) NOT NULL DEFAULT ''","buhr_name":"VARCHAR(160) NOT NULL DEFAULT ''","buhr_email":"VARCHAR(190) NOT NULL DEFAULT ''","bu_head_ticket_id":"VARCHAR(40) NOT NULL DEFAULT ''","bu_head_name":"VARCHAR(160) NOT NULL DEFAULT ''","bu_head_email":"VARCHAR(190) NOT NULL DEFAULT ''"})
+  await addMissingColumns('org_employees', {"hire_date":"VARCHAR(20) NOT NULL DEFAULT ''","company":"VARCHAR(160) NOT NULL DEFAULT ''","sector":"VARCHAR(160) NOT NULL DEFAULT ''","function_name":"VARCHAR(200) NOT NULL DEFAULT ''","email":"VARCHAR(190) NOT NULL DEFAULT ''","department":"VARCHAR(160) NOT NULL DEFAULT ''","manager_name":"VARCHAR(160) NOT NULL DEFAULT ''","manager_email":"VARCHAR(190) NOT NULL DEFAULT ''","buhr_ticket_id":"VARCHAR(40) NOT NULL DEFAULT ''","buhr_name":"VARCHAR(160) NOT NULL DEFAULT ''","buhr_email":"VARCHAR(190) NOT NULL DEFAULT ''","bu_head_ticket_id":"VARCHAR(40) NOT NULL DEFAULT ''","bu_head_name":"VARCHAR(160) NOT NULL DEFAULT ''","bu_head_email":"VARCHAR(190) NOT NULL DEFAULT ''"})
 }
 
 /** CREATE TABLE IF NOT EXISTS leaves an older table as it was, so columns added later are added here. */
